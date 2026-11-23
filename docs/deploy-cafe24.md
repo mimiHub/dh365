@@ -1,0 +1,156 @@
+# 카페24 이지업 서버호스팅 배포 절차
+
+> 작성일: 2026-11-23 · 대상 상품: **카페24 이지업 서버호스팅 StartUP** (1코어 · 1GB, 월 14,900원) — 2026-11-23 결정
+> 운영 중 주의 사항(환경 변수·백업·보안)은 `docs/admin-operations.md`
+
+## 방식 요약
+
+서버 메모리(1GB)로는 `next build`가 모자랄 수 있으므로 **빌드는 작업자 PC에서 하고, 결과물만 서버에 올린다.**
+
+```
+작업자 PC: npm run build → release/ 폴더 만들기 → 서버로 업로드
+서버:      node server.js 를 PM2가 실행 · Nginx가 HTTPS(443) → 3000 포트로 전달
+```
+
+- `next.config.ts`의 `output: 'standalone'`으로 `.next/standalone`에 실행에 필요한 파일만 모인다 (서버에서 `npm install` 불필요).
+- 빌드 PC(Mac 등)와 서버(리눅스 x64)가 달라도 되도록 `outputFileTracingIncludes`로 리눅스용 SQLite 바이너리(`better-sqlite3/prebuilds/linux-x64.node`)를 함께 넣는다.
+  - 2026-11-23 Mac(arm64)에서 빌드한 결과를 리눅스 x64 + Node 24 컨테이너에서 실행해 페이지 응답·SQLite 동작 확인.
+
+## 1. 서버 최초 준비 (한 번만)
+
+OS는 신청 시 **Ubuntu 24.04** 선택 기준 (Rocky 9도 가능하나 명령어가 다름).
+
+```bash
+# Node.js 24 (서버와 빌드 PC의 Node 메이저 버전을 맞춤)
+curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
+sudo apt-get install -y nodejs nginx
+sudo npm install -g pm2
+
+# 폴더 — 앱과 데이터(DB)를 분리해 재배포 때 DB가 지워지지 않게
+sudo mkdir -p /srv/dh365/app /srv/dh365/data
+sudo chown -R $USER /srv/dh365
+```
+
+`/srv/dh365/.env` 작성 (`.env.example` 참고):
+
+```bash
+NODE_ENV=production
+PORT=3000
+HOSTNAME=127.0.0.1           # 외부에서 3000 포트로 직접 접속 못 하게 — Nginx만 접근
+ADMIN_ID=...
+ADMIN_EMAIL=...
+ADMIN_INITIAL_PASSWORD=...
+APP_URL=https://도메인
+ADMIN_DB_PATH=/srv/dh365/data/admin.db
+SMTP_HOST=...                # 아래 4번 참고
+SMTP_PORT=587
+SMTP_USER=...
+SMTP_PASS=...
+MAIL_FROM=...
+```
+
+```bash
+chmod 600 /srv/dh365/.env
+```
+
+### 메모리 여유 (스왑 1GB — 권장)
+
+```bash
+sudo fallocate -l 1G /swapfile && sudo chmod 600 /swapfile
+sudo mkswap /swapfile && sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
+### 방화벽
+
+카페24 콘솔 방화벽과 서버 방화벽 모두 **22(SSH), 80, 443**만 연다. 3000 포트는 열지 않는다.
+
+## 2. Nginx + HTTPS
+
+`/etc/nginx/sites-available/dh365`:
+
+```nginx
+server {
+    listen 80;
+    server_name 도메인 www.도메인;
+
+    client_max_body_size 20m;   # 이후 자료실·이미지 업로드 대비
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+```bash
+sudo ln -s /etc/nginx/sites-available/dh365 /etc/nginx/sites-enabled/
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+
+# 무료 인증서 (Let's Encrypt) — 도메인 DNS가 서버 IP를 가리킨 뒤 실행. 443 설정·자동 갱신까지 처리
+sudo apt-get install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d 도메인 -d www.도메인
+```
+
+- 운영에서는 로그인 쿠키에 `Secure`가 붙으므로 **HTTPS가 없으면 관리자 로그인이 유지되지 않는다.**
+
+## 3. 배포 (매번)
+
+### 작업자 PC
+
+```bash
+npm ci
+npm run lint && npm run build
+
+rm -rf release && mkdir release
+cp -R .next/standalone/. release/
+cp -R .next/static release/.next/static
+cp -R public release/public
+
+# 업로드 (예: rsync — Windows면 WinSCP 등으로 release 폴더 내용을 그대로 올림)
+rsync -az --delete release/ 사용자@서버IP:/srv/dh365/app/
+```
+
+- `release/` 폴더는 커밋하지 않는다 (`.gitignore` 등록됨).
+- `--delete`는 `/srv/dh365/app/`만 정리한다. DB는 `/srv/dh365/data/`에 있어 영향 없음.
+
+### 서버
+
+```bash
+cd /srv/dh365/app
+# 처음 한 번
+pm2 start server.js --name dh365 --node-args="--env-file=/srv/dh365/.env"
+pm2 save && pm2 startup     # 출력되는 sudo 명령을 한 번 실행 → 재부팅 시 자동 시작
+
+# 이후 배포 때
+pm2 restart dh365
+```
+
+확인:
+
+```bash
+pm2 status
+pm2 logs dh365 --lines 50   # SMTP 미설정이면 메일 내용도 여기 찍힘
+curl -I https://도메인/admin  # 307 → /admin/login 이면 정상
+```
+
+## 4. 메일 발송 (확인 필요)
+
+- 카페24 이지업 상품 페이지에 외부 메일 발송(SMTP 포트) 허용 여부가 나와 있지 않다 → **카페24 고객센터 문의**.
+- 서버에서 메일 서버를 직접 운영하지 않고, 외부 SMTP(587 포트)를 쓰는 것을 권장: 회사 메일(네이버웍스·다음스마트워크 등) 또는 Gmail 앱 비밀번호.
+- 설정 후 관리자 로그인 화면의 '아이디 찾기'로 실제 수신 확인.
+
+## 5. 주의 사항 (이 상품 특성)
+
+| 항목 | 내용 |
+| --- | --- |
+| 서버 위치 | **일본**. 국내 접속은 약간 느릴 수 있음. 관리자 계정·견적문의 개인정보가 해외에 저장되므로 개인정보처리방침 반영 여부를 고객이 확인 |
+| 관리 책임 | OS 보안 업데이트(`sudo apt-get upgrade`), Node·PM2·Nginx 관리, 백업은 직접 해야 함 |
+| 백업 | `/srv/dh365/data/` 폴더(`admin.db`, `admin.db-wal`, `admin.db-shm`)와 `/srv/dh365/.env`를 정기적으로 서버 밖에 보관 |
+| 계약 만료 | 만료 시 서버 차단, **7일 후 데이터 삭제** — 자동 연장 설정 권장 |
+| 트래픽 | 기본 제공량 초과 시 GB당 110원 (서비스 중단은 없음) |
+| 메모리 | 1GB — 서버에서 빌드하지 않는다. 그래도 부족하면 이지업 EASY A(2GB, 월 33,000원)로 변경 |

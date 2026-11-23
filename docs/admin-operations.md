@@ -21,16 +21,18 @@
 
 ## 2. 호스팅 요건
 
-- **Node.js 서버 실행이 필요**하다 (`npm run build` → `npm run start`). 정적 호스팅에서는 로그인이 동작하지 않는다.
-- **SQLite 파일을 쓸 수 있는 영구 디스크**가 필요하다. 서버리스(Vercel 등)처럼 파일이 배포마다 초기화되는 환경에서는 계정·세션이 사라진다.
-- 카페24 호스팅에서 위 두 가지가 가능한지 계약 전 확인한다 (`docs/tasks-by-menu.md` TASK 7 「확인 필요」).
-- 네이티브 모듈 `better-sqlite3`를 쓴다. 서버 OS/CPU용 미리 빌드된 파일이 패키지에 들어 있으나, 맞는 것이 없으면 서버에서 빌드 도구(node-gyp)가 필요하다.
-- HTTPS로 서비스한다. 운영(`NODE_ENV=production`)에서는 로그인 쿠키에 `Secure`가 붙어 HTTP에서는 로그인이 유지되지 않는다.
-- 리버스 프록시(nginx 등) 뒤에서 여러 서버로 나눠 띄우지 않는다 — SQLite 파일 하나를 서버 한 대가 쓰는 구성을 전제로 한다.
+> 호스팅: **카페24 이지업 서버호스팅 StartUP** (1코어 · 1GB, 월 14,900원) — 2026-11-23 결정. 설치·배포 절차는 `docs/deploy-cafe24.md`
+
+- **Node.js 서버 실행이 필요**하다 (`node server.js`를 PM2로 실행). 정적 호스팅에서는 로그인이 동작하지 않는다.
+- **SQLite 파일을 쓸 수 있는 영구 디스크**가 필요하다 — 이지업은 단독 가상서버라 충족. DB는 앱 폴더와 분리된 `/srv/dh365/data/`에 둔다.
+- 빌드는 작업자 PC에서 한다 (서버 메모리 1GB). `output: 'standalone'` 결과에 리눅스 x64용 `better-sqlite3` 바이너리가 함께 들어가도록 `next.config.ts`에 설정되어 있다.
+- HTTPS로 서비스한다 (Let's Encrypt). 운영(`NODE_ENV=production`)에서는 로그인 쿠키에 `Secure`가 붙어 HTTP에서는 로그인이 유지되지 않는다.
+- 서버 한 대로 운영한다 — SQLite 파일 하나를 서버 한 대가 쓰는 구성을 전제로 한다.
+- 서버 위치가 **일본**이다. 개인정보처리방침에 국외 저장 반영 여부를 고객이 확인한다.
 
 ## 3. 데이터 백업
 
-- `data/admin.db`와 같은 폴더의 `admin.db-wal`, `admin.db-shm`을 함께 백업한다 (WAL 모드).
+- `ADMIN_DB_PATH`로 지정한 DB 파일(운영: `/srv/dh365/data/admin.db`)과 같은 폴더의 `admin.db-wal`, `admin.db-shm`을 함께 백업한다 (WAL 모드).
 - 서버 이전·재배포 시 `data/` 폴더를 지우지 않는다. 지우면 다음 실행 때 `.env` 값으로 계정이 새로 만들어지고 바꾼 비밀번호는 사라진다.
 - `data/`는 `.gitignore`에 들어 있어 저장소로는 백업되지 않는다.
 

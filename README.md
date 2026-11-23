@@ -113,3 +113,7 @@ Next.js App Router — 주소마다 `src/app/` 아래 폴더 하나 + `page.tsx`
 - 처음 실행 전 `.env.example`을 `.env`로 복사해 `ADMIN_ID` / `ADMIN_EMAIL` / `ADMIN_INITIAL_PASSWORD`를 채움 — DB에 관리자가 없을 때 이 값으로 한 번 생성
 - `SMTP_HOST`를 비워 두면 아이디 찾기·비밀번호 재설정 메일 내용(링크 포함)이 `npm run dev` 터미널에 출력됨. 운영에서는 SMTP와 `APP_URL` 필수
 - 배포·백업·보안 동작 등 운영 시 주의 사항은 `docs/admin-operations.md`
+
+## 배포
+
+카페24 이지업 서버호스팅(StartUP)에 올림. 서버 메모리가 작아 PC에서 `npm run build`(standalone) 후 결과물만 업로드 — 절차는 `docs/deploy-cafe24.md`

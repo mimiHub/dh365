@@ -26,3 +26,6 @@ _to_delete/
 
 # Playwright MCP 스냅샷·스크린샷
 .playwright-mcp/
+
+# 배포용 묶음 (docs/deploy-cafe24.md)
+/release/
