@@ -19,3 +19,10 @@ _to_delete/
 # 환경 변수
 .env
 .env.*
+!.env.example
+
+# 관리자 DB (SQLite)
+/data/
+
+# Playwright MCP 스냅샷·스크린샷
+.playwright-mcp/

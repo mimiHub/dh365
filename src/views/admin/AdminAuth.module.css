@@ -1,0 +1,18 @@
+/* 관리자 로그인·비밀번호 찾기·재설정 — 연회색 바탕 가운데 흰 카드 */
+.page { display: grid; place-items: center; min-height: 100vh; padding: var(--space-6) 16px; background: var(--surface-alt); color: var(--ink); }
+.card { width: 100%; max-width: 400px; padding: var(--space-8, 40px) var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
+.brand { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin-bottom: var(--space-5); }
+.logo { width: 120px; height: auto; }
+.brandTag { padding: 2px 6px; border-radius: var(--radius-sm); background: var(--brand); font-size: 10px; font-weight: 700; letter-spacing: .12em; color: #ffffff; }
+.title { margin: 0 0 var(--space-2); font-size: 20px; line-height: 28px; font-weight: 700; text-align: center; }
+.desc { margin: 0 0 var(--space-5); font-size: 14px; line-height: 22px; color: var(--ink-muted); text-align: center; }
+.form { display: grid; gap: var(--space-4); }
+.submit { width: 100%; margin-top: var(--space-2); }
+.submit:disabled { opacity: .6; cursor: progress; }
+.links { display: flex; justify-content: center; gap: var(--space-4); margin-top: var(--space-5); font-size: 13px; }
+.links > * + * { position: relative; }
+.links > * + *::before { content: ''; position: absolute; left: calc(var(--space-4) / -2); top: 50%; width: 1px; height: 12px; background: var(--line-strong); transform: translateY(-50%); }
+.linkBtn { padding: 0; border: 0; background: none; font: inherit; color: var(--ink-muted); text-decoration: none; cursor: pointer; }
+.linkBtn:hover { color: var(--ink); text-decoration: underline; }
+.linkBtn:disabled { opacity: .6; cursor: progress; }
+.notice { margin-bottom: var(--space-4); }

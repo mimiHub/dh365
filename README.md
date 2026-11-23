@@ -78,6 +78,7 @@ Next.js App Router — 주소마다 `src/app/` 아래 폴더 하나 + `page.tsx`
 | `/design`, `/design/write`, `/design/:id` | `design/…` | `quote/*Page.tsx` (board = 설계문의) |
 | `/faq` | `faq/` | `FaqPage.tsx` |
 | `/library`, `/library/:category`, `/library/:category/:id` | `library/…` | `library/*Page.tsx` |
+| `/admin`, `/admin/login`, `/admin/password/forgot`, `/admin/password/reset` | `src/app/admin/…` (사이트 틀 바깥) | `admin/*Page.tsx` — `/admin`은 로그인 필요 |
 | `/notice`, `/notice/:id` | `notice/…` | `notice/*Page.tsx` |
 | `/components` | `src/app/components/` (사이트 틀 바깥) | `catalog/ComponentsPage.tsx` — 개발자용. 메뉴에 없고 검색엔진 수집 막음 |
 | 그 밖 | `src/app/not-found.tsx` | 메인을 보여 줌 (404 화면 정해지면 교체) |
@@ -105,3 +106,10 @@ Next.js App Router — 주소마다 `src/app/` 아래 폴더 하나 + `page.tsx`
 - 서버 통신 자리는 예시 화면에 `// 실제: await api…` 주석으로 표시 — 목업 데이터는 `views/catalog/examples/mock.ts`.
 
 **새 컴포넌트를 만들면** `views/catalog/entries/*.tsx` 배열에 항목 하나를 추가합니다(상태가 필요한 데모는 `views/catalog/demos/`에).
+
+## 관리자 사이트 (`/admin`)
+
+- 계정·세션은 SQLite 파일(`data/admin.db`, git 제외)에 저장. 서버 코드는 `src/lib/server/`, 서버 액션은 `src/views/admin/actions.ts`
+- 처음 실행 전 `.env.example`을 `.env`로 복사해 `ADMIN_ID` / `ADMIN_EMAIL` / `ADMIN_INITIAL_PASSWORD`를 채움 — DB에 관리자가 없을 때 이 값으로 한 번 생성
+- `SMTP_HOST`를 비워 두면 아이디 찾기·비밀번호 재설정 메일 내용(링크 포함)이 `npm run dev` 터미널에 출력됨. 운영에서는 SMTP와 `APP_URL` 필수
+- 배포·백업·보안 동작 등 운영 시 주의 사항은 `docs/admin-operations.md`
