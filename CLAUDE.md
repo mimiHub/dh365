@@ -15,6 +15,12 @@
 - `src/pages` 폴더는 만들지 않음 (Next의 pages 라우터로 인식되어 충돌)
 - 링크·이동은 `@/lib/router` (`Link`, `useNavigate`, `useParams` …), 이미지는 `public/images`에 두고 `'/images/파일명'`으로 사용
 
+## 보안 — 웹 개발 보안 지침
+
+- 개발할 때는 `docs/security-guide.md`(행안부·KISA 소프트웨어 개발보안 가이드 기준)를 따른다. 특히 고객 입력·파일 업로드·관리자 기능을 만들거나 고칠 때는 문서 끝의 「새 기능 개발 시 체크리스트」를 확인한다.
+- 브라우저 검사는 편의용이고 실제 차단은 서버에서 한다. 견적·설계문의 입력 규칙은 `src/lib/inquiry/rules.ts`를 브라우저와 서버가 함께 쓴다.
+- 고객 입력은 저장 전에 `sanitizeText()`로 정리하고, 화면 출력에 `dangerouslySetInnerHTML`을 쓰지 않는다.
+
 ## 프로젝트 플러그인
 
 `.claude/settings.json`에 팀 공용 플러그인이 등록되어 있다. 저장소를 처음 열 때(폴더 신뢰 승인 시) Claude Code가 설치를 안내한다.

@@ -42,6 +42,7 @@ ADMIN_EMAIL=...
 ADMIN_INITIAL_PASSWORD=...
 APP_URL=https://도메인
 ADMIN_DB_PATH=/srv/dh365/data/admin.db
+UPLOAD_DIR=/srv/dh365/data/uploads   # 견적·설계문의 첨부 파일 (공개 폴더 밖)
 SMTP_HOST=...                # 아래 4번 참고
 SMTP_PORT=587
 SMTP_USER=...
@@ -74,7 +75,7 @@ server {
     listen 80;
     server_name 도메인 www.도메인;
 
-    client_max_body_size 20m;   # 이후 자료실·이미지 업로드 대비
+    client_max_body_size 160m;  # 견적문의 첨부(이미지 5개×10MB + MP4 1개 100MB) — 앱 상한(약 152MB)보다 크게
 
     location / {
         proxy_pass http://127.0.0.1:3000;

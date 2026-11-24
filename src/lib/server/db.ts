@@ -5,7 +5,7 @@ import path from 'node:path';
 import { hashPassword } from './password';
 
 /**
- * 관리자 DB — SQLite 파일 하나 (기본 data/admin.db, ADMIN_DB_PATH로 변경).
+ * 사이트 DB(관리자·견적문의) — SQLite 파일 하나 (기본 data/admin.db, ADMIN_DB_PATH로 변경).
  * 처음 열 때 테이블을 만들고, 관리자 계정이 없으면 .env의 ADMIN_ID / ADMIN_EMAIL / ADMIN_INITIAL_PASSWORD로 한 번 만든다.
  */
 
@@ -46,6 +46,52 @@ function open(): Database.Database {
       expires_at INTEGER NOT NULL,
       used_at INTEGER
     );
+
+    -- 견적·설계문의 (status: received 접수 / checking 확인중 / answered 답변완료)
+    CREATE TABLE IF NOT EXISTS inquiries (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      board TEXT NOT NULL CHECK (board IN ('quote', 'design')),
+      status TEXT NOT NULL DEFAULT 'received' CHECK (status IN ('received', 'checking', 'answered')),
+      name TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      email TEXT,
+      sido TEXT NOT NULL,
+      sigungu TEXT,
+      products TEXT NOT NULL,
+      width TEXT,
+      height TEXT,
+      qty INTEGER,
+      message TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      ip_hash TEXT,
+      created_at INTEGER NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS inquiries_board ON inquiries (board, id);
+    -- 첨부 파일 — 실제 파일은 공개 폴더 밖(UPLOAD_DIR)에 무작위 이름으로 저장
+    CREATE TABLE IF NOT EXISTS inquiry_files (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      inquiry_id INTEGER NOT NULL REFERENCES inquiries(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL CHECK (kind IN ('image', 'video')),
+      original_name TEXT NOT NULL,
+      stored_path TEXT NOT NULL,
+      mime TEXT NOT NULL,
+      size INTEGER NOT NULL,
+      created_at INTEGER NOT NULL
+    );
+    -- 캡차 — 정답은 해시로만, 한 번 쓰면 삭제
+    CREATE TABLE IF NOT EXISTS captchas (
+      id_hash TEXT PRIMARY KEY,
+      answer_hash TEXT NOT NULL,
+      created_at INTEGER NOT NULL,
+      expires_at INTEGER NOT NULL
+    );
+    -- 요청 횟수 제한 기록 (key = 용도:IP 해시)
+    CREATE TABLE IF NOT EXISTS rate_events (
+      key TEXT NOT NULL,
+      at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS rate_events_key ON rate_events (key, at);
   `);
   seed(db);
   return db;
