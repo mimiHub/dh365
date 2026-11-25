@@ -1,7 +1,7 @@
 import { Alert, Field, FilterBar, ImageUpload, PageHeader, Panel, Select, StatCard, TextInput } from '../../../components/admin';
 import { Button, Icon } from '../../../components/ui';
 import { BannerFormScreen, BannerListScreen, DashboardScreen, InquiryScreen, QnaScreen } from '../examples/screens';
-import { FormDemo, ModalDemo, RowFormDemo, ShellDemo, TableDemo } from '../demos/AdminDemos';
+import { FormDemo, ModalDemo, RowFormDemo, ShellDemo, StatusDemo, TableDemo } from '../demos/AdminDemos';
 import type { Entry } from '../types';
 import s from '../Catalog.module.css';
 
@@ -250,6 +250,31 @@ const [open, setOpen] = useState(false);
       { name: 'title', type: 'string', required: true, desc: '창 제목' },
       { name: 'size / footer', type: `'sm' | 'md' | 'lg' / ReactNode`, default: `'md'`, desc: '폭 420/640/880 / 아래 버튼' },
       { name: 'ConfirmDialog.tone', type: `'default' | 'danger'`, default: `'default'`, desc: 'danger면 확인 버튼 빨강' },
+    ],
+  },
+  {
+    id: 'status-dialog',
+    name: 'StatusDialog',
+    group: 'admin',
+    from: FROM,
+    desc: '상태 안내 팝업 — 404·일시 장애·서비스 점검. Modal(align="center")을 조립한 것으로 status만 넘기면 아이콘·제목·문구·버튼이 정해짐.',
+    Demo: StatusDemo,
+    code: `import { StatusDialog } from '${FROM}';
+
+<StatusDialog open={open} onClose={close} status="notFound" />
+
+<StatusDialog open={open} onClose={close} status="error" onRetry={refetch} />
+
+<StatusDialog open={open} onClose={close} status="maintenance"
+  detail={<><strong>점검 일시</strong> 2026.12.01(화) 02:00 ~ 06:00</>} />`,
+    props: [
+      { name: 'open / onClose', type: 'boolean / () => void', required: true, desc: '열림은 부모 state가 결정' },
+      { name: 'status', type: `'notFound' | 'error' | 'maintenance'`, required: true, desc: '아이콘·색·코드·기본 문구·기본 버튼' },
+      { name: 'title / message', type: 'string / ReactNode', desc: '기본 문구 대신' },
+      { name: 'detail', type: 'ReactNode', desc: '회색 상자 — 점검 일시·문의 전화 등' },
+      { name: 'onRetry', type: '() => void', desc: "error의 '다시 시도' 버튼 (넘기면 나타남)" },
+      { name: 'actions', type: 'ReactNode', desc: '아래 버튼을 통째로 바꿀 때' },
+      { name: 'Modal.icon / Modal.align', type: `ReactNode / 'start' | 'center'`, default: `— / 'start'`, desc: 'Modal에 추가된 props — 가운데 정렬 팝업' },
     ],
   },
   {

@@ -11,4 +11,5 @@ export { Field, TextInput, Textarea, Select, Checkbox, RadioGroup, Switch, FormA
 export { useFieldControl } from './fieldContext';
 export { ImageUpload } from './ImageUpload';
 export { Modal, ConfirmDialog } from './Modal';
+export { StatusDialog, type StatusKind } from './StatusDialog';
 export { Alert } from './Alert';

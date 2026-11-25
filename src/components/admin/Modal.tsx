@@ -11,6 +11,10 @@ interface Props {
   footer?: ReactNode;
   /** 폭 — sm 420 / md 640 / lg 880 */
   size?: 'sm' | 'md' | 'lg';
+  /** 제목 위 아이콘 — 상태 안내 등 */
+  icon?: ReactNode;
+  /** 정렬 — center: 머리 줄 구분선 없이 아이콘·제목·본문·버튼을 가운데로 (상태 안내 팝업) */
+  align?: 'start' | 'center';
 }
 
 /**
@@ -18,7 +22,7 @@ interface Props {
  * 직접 만들면 챙겨야 하는 것(뒤 화면 막기, 포커스 가두기, Esc로 닫기, 닫으면 원래 버튼으로 포커스 복귀)을
  * 브라우저가 해 줌. 열림 여부는 부모 state(open)가 결정(제어 컴포넌트)
  */
-export function Modal({ open, onClose, title, children, footer, size = 'md' }: Props) {
+export function Modal({ open, onClose, title, children, footer, size = 'md', icon, align = 'start' }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -39,8 +43,9 @@ export function Modal({ open, onClose, title, children, footer, size = 'md' }: P
       // 바깥(어두운 막) 클릭으로 닫기 — 클릭 대상이 dialog 자신이면 막 영역
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className={s.box}>
+      <div className={cx(s.box, align === 'center' && s.center)}>
         <div className={s.head}>
+          {icon}
           <h2 id={titleId} className={s.title}>{title}</h2>
           <button type="button" className={s.close} aria-label="닫기" onClick={onClose}>
             <Icon name="close" size={18} />

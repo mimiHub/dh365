@@ -13,4 +13,19 @@
 .body { padding: var(--space-5); overflow-y: auto; }
 .foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--line); background: var(--surface-alt); }
 .message { font-size: 15px; line-height: 24px; color: var(--ink-muted); word-break: keep-all; }
+/* align="center" — 상태 안내 팝업 (사이트 접수완료·비밀글 카드와 같은 모양) */
+.dialog:has(.center) { max-width: 440px; border-radius: var(--radius-lg); }
+.center .head { position: relative; flex-direction: column; gap: var(--space-1); padding: var(--space-8) var(--space-5) 0; border-bottom: 0; text-align: center; }
+.center .title { font-size: 24px; line-height: 34px; letter-spacing: -0.02em; }
+.center .close { position: absolute; top: var(--space-4); right: var(--space-4); margin: 0; }
+.center .body { padding: var(--space-4) var(--space-5) var(--space-5); text-align: center; }
+/* 버튼 줄 위 구분선 — 본문 폭 안에서만 (좌우 여백을 margin으로) */
+.center .foot { justify-content: center; margin: 0 var(--space-5); padding: var(--space-5) 0 var(--space-6); border-top: 1px solid var(--line); background: none; }
+.center .foot > * { min-width: 140px; }
+@media (max-width: 767px) {
+  .center .head { padding-top: var(--space-6); }
+  .center .title { font-size: 20px; line-height: 30px; }
+  .center .foot { padding-bottom: var(--space-5); }
+  .center .foot > * { flex: 1; min-width: 0; }
+}
 @media (prefers-reduced-motion: reduce) { .dialog[open] { animation: none; } }

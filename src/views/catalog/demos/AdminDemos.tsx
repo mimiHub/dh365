@@ -8,6 +8,8 @@ import {
   Field,
   FormActions,
   Modal,
+  StatusDialog,
+  type StatusKind,
   Panel,
   RadioGroup,
   Select,
@@ -161,6 +163,27 @@ export function ModalDemo() {
         }}
         onCancel={() => setConfirm(false)}
       />
+    </div>
+  );
+}
+
+export function StatusDemo() {
+  const [status, setStatus] = useState<StatusKind | null>(null);
+  const close = () => setStatus(null);
+  return (
+    <div className={s.row}>
+      <Button size="sm" variant="secondary" onClick={() => setStatus('notFound')}>404 페이지 없음</Button>
+      <Button size="sm" variant="secondary" onClick={() => setStatus('error')}>일시 장애</Button>
+      <Button size="sm" variant="secondary" onClick={() => setStatus('maintenance')}>서비스 점검</Button>
+      {status && (
+        <StatusDialog
+          open
+          status={status}
+          onClose={close}
+          onRetry={close}
+          detail={status === 'maintenance' ? <><strong>점검 일시</strong> 2026.12.01(화) 02:00 ~ 06:00</> : undefined}
+        />
+      )}
     </div>
   );
 }
