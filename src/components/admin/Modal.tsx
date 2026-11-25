@@ -79,8 +79,8 @@ export function ConfirmDialog({ open, title, message, confirmLabel = '확인', t
       size="sm"
       footer={
         <>
-          <Button variant="secondary" size="sm" onClick={onCancel}>취소</Button>
-          <Button variant={tone === 'danger' ? 'danger' : 'solid'} size="sm" onClick={onConfirm}>{confirmLabel}</Button>
+          <Button variant="secondary" onClick={onCancel}>취소</Button>
+          <Button variant={tone === 'danger' ? 'danger' : 'primary'} onClick={onConfirm}>{confirmLabel}</Button>
         </>
       }
     >

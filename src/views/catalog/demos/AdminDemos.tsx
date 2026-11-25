@@ -148,7 +148,7 @@ export function ModalDemo() {
         </Button>
       </div>
       {done && <p className={s.note}>{done}</p>}
-      <Modal open={open} onClose={() => setOpen(false)} title="배너 미리보기" footer={<Button size="sm" variant="solid" onClick={() => setOpen(false)}>닫기</Button>}>
+      <Modal open={open} onClose={() => setOpen(false)} title="배너 미리보기" footer={<Button variant="primary" onClick={() => setOpen(false)}>닫기</Button>}>
         <p className={s.note}>Esc · 바깥 클릭 · 닫기 버튼으로 닫힙니다. 열려 있는 동안 Tab은 창 안에서만 돕니다.</p>
       </Modal>
       <ConfirmDialog

@@ -1,4 +1,4 @@
-.dialog { width: calc(100% - var(--space-6)); max-height: calc(100vh - var(--space-10)); padding: 0; border: 0; border-radius: var(--radius-md); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); }
+.dialog { width: calc(100% - var(--space-6)); max-height: calc(100vh - var(--space-10)); padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float); }
 .dialog::backdrop { background: var(--scrim); }
 .dialog[open] { animation: pop .25s cubic-bezier(.22,1,.36,1); }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -6,26 +6,33 @@
 .md { max-width: 640px; }
 .lg { max-width: 880px; }
 .box { display: flex; flex-direction: column; max-height: inherit; }
-.head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--line); }
-.title { font-size: 17px; line-height: 26px; font-weight: 700; }
-.close { display: grid; place-items: center; width: 32px; height: 32px; margin-right: -6px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: pointer; }
+/* 사이트 안내 카드(접수완료·비밀글)와 같은 모양 — 머리 줄 구분선 없음, 흰 버튼 줄 위에만 선 */
+.head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-6) var(--space-5) 0; }
+.title { font-size: 20px; line-height: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.close { flex-shrink: 0; display: grid; place-items: center; width: 32px; height: 32px; margin-right: -6px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); cursor: pointer; }
 .close:hover { background: var(--surface-alt); color: var(--ink); }
-.body { padding: var(--space-5); overflow-y: auto; }
-.foot { display: flex; justify-content: flex-end; gap: var(--space-2); padding: var(--space-3) var(--space-5); border-top: 1px solid var(--line); background: var(--surface-alt); }
-.message { font-size: 15px; line-height: 24px; color: var(--ink-muted); word-break: keep-all; }
-/* align="center" — 상태 안내 팝업 (사이트 접수완료·비밀글 카드와 같은 모양) */
-.dialog:has(.center) { max-width: 440px; border-radius: var(--radius-lg); }
-.center .head { position: relative; flex-direction: column; gap: var(--space-1); padding: var(--space-8) var(--space-5) 0; border-bottom: 0; text-align: center; }
-.center .title { font-size: 24px; line-height: 34px; letter-spacing: -0.02em; }
-.center .close { position: absolute; top: var(--space-4); right: var(--space-4); margin: 0; }
-.center .body { padding: var(--space-4) var(--space-5) var(--space-5); text-align: center; }
+.body { padding: var(--space-4) var(--space-5) var(--space-5); overflow-y: auto; }
 /* 버튼 줄 위 구분선 — 본문 폭 안에서만 (좌우 여백을 margin으로) */
-.center .foot { justify-content: center; margin: 0 var(--space-5); padding: var(--space-5) 0 var(--space-6); border-top: 1px solid var(--line); background: none; }
+.foot { display: flex; justify-content: flex-end; gap: var(--space-2); margin: 0 var(--space-5); padding: var(--space-5) 0 var(--space-6); border-top: 1px solid var(--line); }
+.foot > * { min-width: 120px; }
+.message { font-size: 15px; line-height: 24px; color: var(--ink-muted); word-break: keep-all; }
+
+/* align="center" — 상태 안내 팝업: 아이콘·제목·본문·버튼 가운데 */
+.dialog:has(.center) { max-width: 440px; }
+.center .head { position: relative; flex-direction: column; gap: var(--space-1); padding-top: var(--space-8); text-align: center; }
+.center .title { font-size: 24px; line-height: 34px; }
+.center .close { position: absolute; top: var(--space-4); right: var(--space-4); margin: 0; }
+.center .body { text-align: center; }
+.center .foot { justify-content: center; }
 .center .foot > * { min-width: 140px; }
+
 @media (max-width: 767px) {
+  .head { padding-top: var(--space-5); }
+  .title { font-size: 18px; line-height: 28px; }
+  .foot { padding-bottom: var(--space-5); }
+  .foot > * { flex: 1; min-width: 0; }
   .center .head { padding-top: var(--space-6); }
   .center .title { font-size: 20px; line-height: 30px; }
-  .center .foot { padding-bottom: var(--space-5); }
-  .center .foot > * { flex: 1; min-width: 0; }
+  .center .foot > * { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .dialog[open] { animation: none; } }

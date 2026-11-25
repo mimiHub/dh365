@@ -240,7 +240,7 @@ const a11y = useFieldControl({ id: props.id });   // → <input {...a11y} />`,
 
 const [open, setOpen] = useState(false);
 <Modal open={open} onClose={() => setOpen(false)} title="배너 미리보기" size="lg"
-  footer={<Button size="sm" onClick={() => setOpen(false)}>닫기</Button>}>…</Modal>
+  footer={<Button onClick={() => setOpen(false)}>닫기</Button>}>…</Modal>
 
 <ConfirmDialog open={confirm} tone="danger" title="배너 삭제"
   message="선택한 배너를 삭제할까요?" confirmLabel="삭제"
