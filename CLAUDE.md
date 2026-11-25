@@ -19,7 +19,8 @@
 
 - 개발할 때는 `docs/security-guide.md`(행안부·KISA 소프트웨어 개발보안 가이드 기준)를 따른다. 특히 고객 입력·파일 업로드·관리자 기능을 만들거나 고칠 때는 문서 끝의 「새 기능 개발 시 체크리스트」를 확인한다.
 - 브라우저 검사는 편의용이고 실제 차단은 서버에서 한다. 견적·설계문의 입력 규칙은 `src/lib/inquiry/rules.ts`를 브라우저와 서버가 함께 쓴다.
-- 고객 입력은 저장 전에 `sanitizeText()`로 정리하고, 화면 출력에 `dangerouslySetInnerHTML`을 쓰지 않는다.
+- 고객 입력은 저장 전에 `sanitizeText()`로 정리하고, 화면 출력에 `dangerouslySetInnerHTML`을 쓰지 않는다. 예외: 관리자 에디터 HTML은 `sanitizeAnswerHtml()`을 거친 값만 `RichContent`로 보여 준다.
+- 관리자 Server Action·Route Handler는 실행할 때마다 `getAdmin()`/`requireAdmin()`으로 로그인을 다시 확인한다.
 
 ## 프로젝트 플러그인
 

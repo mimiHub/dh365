@@ -21,13 +21,13 @@ const fail = (message: string, status = 400, extra: Partial<Extract<SubmitResult
  * 오류 문구는 사용자에게 필요한 만큼만 알려 주고, 내부 사정(경로·DB 오류 등)은 서버 로그에만 남김
  */
 export async function POST(req: Request) {
-  if (!isSameOrigin(req)) return fail('잘못된 요청입니다.', 403);
+  if (!isSameOrigin(req.headers)) return fail('잘못된 요청입니다.', 403);
   if (!req.headers.get('content-type')?.toLowerCase().startsWith('multipart/form-data')) return fail('잘못된 요청입니다.', 415);
   const length = Number(req.headers.get('content-length'));
   if (!length) return fail('잘못된 요청입니다.', 411);
   if (length > MAX_BODY_BYTES) return fail('첨부 파일 용량이 너무 큽니다.', 413);
 
-  const ip = ipKey(req);
+  const ip = ipKey(req.headers);
   if (!take(`quote-try:${ip}`, 10 * MINUTE, TRY_MAX)) return fail('요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.', 429);
   if (sinceLast(`quote-ok:${ip}`) < RETRY_GAP_MS || countSince(`quote-ok:${ip}`, 60 * MINUTE) >= HOURLY_MAX) {
     return fail('짧은 시간에 여러 번 등록할 수 없습니다. 잠시 후 다시 시도해 주세요.', 429);

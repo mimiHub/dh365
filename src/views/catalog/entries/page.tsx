@@ -117,7 +117,7 @@ const lq = useListQuery({ items, pageSize: 10, path: '/notice' });
       { name: 'title', type: '(row) => { to, text, icon?, after?, secret? }', required: true, desc: '제목 링크' },
       { name: 'highlight', type: '(row) => boolean', desc: '강조 줄 (고정 공지)' },
       { name: 'mobile (칸)', type: `'meta' | 'hide' | 'badge' | (row) => …`, desc: '모바일 카드에서 그 칸 처리' },
-      { name: 'StatusChip', type: '{ done?, solid? }', desc: '회색 / 연블루(done) / 네이비(solid) 칩' },
+      { name: 'StatusChip', type: '{ done?, progress?, solid? }', desc: '회색(접수) / 블루 테두리(progress·확인중) / 연블루(done·답변완료) / 네이비(solid) 칩' },
     ],
   },
   {

@@ -21,6 +21,7 @@
 .table tbody tr:hover .icon { background: var(--surface); }
 
 .chip { display: inline-block; min-width: 72px; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--surface-alt); border: 1px solid var(--line); font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ink-subtle); text-align: center; }
+.chipProgress { background: var(--surface); border-color: var(--accent); color: var(--accent-text); }
 .chipDone { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
 .chipSolid { background: var(--brand); border-color: transparent; color: #ffffff; }
 .metaLabel { display: none; }

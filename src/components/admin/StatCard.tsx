@@ -1,4 +1,4 @@
-import { Icon, cx, type IconName } from '../ui';
+import { Icon, SmartLink, cx, type IconName } from '../ui';
 import s from './StatCard.module.css';
 
 interface Props {
@@ -13,12 +13,16 @@ interface Props {
    * - good : 블루 / bad : 레드 / neutral : 회색
    */
   tone?: 'good' | 'bad' | 'neutral';
+  /** 누르면 이동할 주소 — 있으면 카드 전체가 링크 (예: 해당 상태로 거른 목록) */
+  href?: string;
+  /** 링크 이름(스크린리더) — 같은 이름의 카드가 여럿일 때 구분 (예: '견적문의 접수 3건 목록 보기') */
+  linkLabel?: string;
 }
 
-/** 대시보드 숫자 카드 — [아이콘 · 이름] / 큰 숫자 / 변화량 */
-export function StatCard({ label, value, unit, icon, delta, tone = 'neutral' }: Props) {
-  return (
-    <div className={s.card}>
+/** 대시보드 숫자 카드 — [아이콘 · 이름] / 큰 숫자 / 변화량. href가 있으면 카드 전체가 링크 */
+export function StatCard({ label, value, unit, icon, delta, tone = 'neutral', href, linkLabel }: Props) {
+  const body = (
+    <>
       <p className={s.label}>
         {icon && (
           <span className={s.icon}>
@@ -32,6 +36,16 @@ export function StatCard({ label, value, unit, icon, delta, tone = 'neutral' }: 
         {unit && <span className={s.unit}>{unit}</span>}
       </p>
       {delta && <p className={cx(s.delta, s[tone])}>{delta} <span className={s.since}>지난주 대비</span></p>}
-    </div>
+    </>
+  );
+  return href ? (
+    <SmartLink href={href} className={cx(s.card, s.link)} aria-label={linkLabel}>
+      {body}
+      <span className={s.go} aria-hidden="true">
+        <Icon name="right" size={16} />
+      </span>
+    </SmartLink>
+  ) : (
+    <div className={s.card}>{body}</div>
   );
 }

@@ -11,3 +11,4 @@ export { PostNav, type PostLink } from './PostNav';
 export { InfoList, type InfoRow } from './InfoList';
 export { CtaBand } from './CtaBand';
 export { StatusPage } from './StatusPage';
+export { RichContent } from './RichContent';

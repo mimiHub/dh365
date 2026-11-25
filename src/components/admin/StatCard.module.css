@@ -8,3 +8,10 @@
 .good { color: var(--accent-text); }
 .bad { color: var(--fire-text); }
 .neutral { color: var(--ink-muted); }
+
+/* 링크 카드 — 누르면 목록으로 */
+.link { position: relative; display: block; color: inherit; text-decoration: none; transition: border-color .2s ease, box-shadow .2s ease; }
+.link:hover { border-color: var(--accent); box-shadow: var(--shadow-card); }
+.link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.go { position: absolute; top: var(--space-5); right: var(--space-5); color: var(--ink-subtle); }
+.link:hover .go { color: var(--accent-text); }

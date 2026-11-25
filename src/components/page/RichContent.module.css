@@ -1,0 +1,17 @@
+/* 에디터 HTML 본문 — 답변(고객 상세·관리자 상세)과 에디터 입력칸이 같은 모양 */
+.rich { font-size: 15px; line-height: 1.75; color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+.rich > :first-child { margin-top: 0; }
+.rich > :last-child { margin-bottom: 0; }
+.rich p { margin: 0 0 0.75em; }
+.rich h2 { margin: 1.2em 0 0.5em; font-size: 20px; line-height: 1.4; font-weight: 700; }
+.rich h3 { margin: 1.1em 0 0.4em; font-size: 17px; line-height: 1.45; font-weight: 700; }
+.rich ul,
+.rich ol { margin: 0 0 0.75em; padding-left: 1.4em; }
+.rich ul { list-style: disc; }
+.rich ol { list-style: decimal; }
+.rich li { margin: 0.2em 0; }
+.rich li > p { margin: 0; }
+.rich blockquote { margin: 0 0 0.75em; padding: 0.4em 1em; border-left: 3px solid var(--line-strong); color: var(--ink-muted); }
+.rich a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.rich strong,
+.rich b { font-weight: 700; }

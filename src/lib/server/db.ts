@@ -93,8 +93,18 @@ function open(): Database.Database {
     );
     CREATE INDEX IF NOT EXISTS rate_events_key ON rate_events (key, at);
   `);
+  migrate(db);
   seed(db);
   return db;
+}
+
+/** 이미 만들어진 테이블에 나중에 추가한 칸 — 없으면 추가 */
+function migrate(db: Database.Database) {
+  const cols = (table: string) => new Set((db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((c) => c.name));
+  const inquiry = cols('inquiries');
+  // 담당자 답변 (관리자 화면에서 저장 — 2026-11-25 추가)
+  if (!inquiry.has('answer')) db.exec('ALTER TABLE inquiries ADD COLUMN answer TEXT');
+  if (!inquiry.has('answered_at')) db.exec('ALTER TABLE inquiries ADD COLUMN answered_at INTEGER');
 }
 
 function seed(db: Database.Database) {

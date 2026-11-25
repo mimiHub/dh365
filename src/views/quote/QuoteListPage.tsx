@@ -1,9 +1,11 @@
 'use client';
 
+import type { InquiryListItem } from '@/lib/inquiry/rules';
 import type { Board } from './boards';
 import { useListQuery } from '../../hooks/useListQuery';
 import { Button, Icon, Pagination, cx } from '../../components/ui';
-import { BoardTable, EmptyState, ListHead, SearchBox, StatusChip, SubHero } from '../../components/page';
+import { BoardTable, EmptyState, ListHead, SearchBox, SubHero } from '../../components/page';
+import { InquiryStatusChip } from './InquiryStatusChip';
 import s from './QuoteList.module.css';
 
 const PAGE_SIZE = 10;
@@ -13,8 +15,8 @@ const PAGE_SIZE = 10;
  * 목록 규칙(useListQuery)·머리(ListHead)·검색(SearchBox)·표(BoardTable)는 자료실과 같은 공용 조각.
  * 이 파일에는 '견적문의만의 것'(비밀글 안내, 글쓰기 버튼, 칸 구성)만 남음
  */
-export function QuoteListPage({ board }: { board: Board }) {
-  const lq = useListQuery({ items: board.items, pageSize: PAGE_SIZE, path: board.path });
+export function QuoteListPage({ board, items }: { board: Board; items: InquiryListItem[] }) {
+  const lq = useListQuery({ items, pageSize: PAGE_SIZE, path: board.path });
 
   return (
     <>
@@ -36,7 +38,7 @@ export function QuoteListPage({ board }: { board: Board }) {
 
         {lq.shown.length ? (
           <BoardTable
-            caption={`${board.title} 목록 — 번호, 제목, 처리 상태, 글쓴이, 조회수`}
+            caption={`${board.title} 목록 — 번호, 제목, 처리 상태(접수·확인중·답변완료), 글쓴이`}
             rows={lq.shown}
             rowKey={(it) => it.id}
             motionKey={`${lq.q}|${lq.page}`}
@@ -45,9 +47,8 @@ export function QuoteListPage({ board }: { board: Board }) {
             columns={[
               { key: 'no', header: '번호', width: 96, cell: (it) => it.id, mobile: 'meta' },
               { key: 'title', header: '제목', cell: () => null },
-              { key: 'state', header: '상태', width: 120, cell: (it) => <StatusChip done={it.answered}>{it.answered ? '답변완료' : '접수'}</StatusChip>, mobile: 'badge' },
+              { key: 'state', header: '상태', width: 120, cell: (it) => <InquiryStatusChip status={it.status} />, mobile: 'badge' },
               { key: 'author', header: '글쓴이', width: 180, cell: (it) => it.author, mobile: 'meta' },
-              { key: 'views', header: '조회', width: 88, cell: (it) => it.views, mobile: 'meta' },
             ]}
           />
         ) : (

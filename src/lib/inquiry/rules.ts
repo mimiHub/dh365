@@ -22,6 +22,42 @@ export type ProductKey = keyof typeof PRODUCT_LABELS;
 export const SIDO = ['서울특별시', '부산광역시', '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시', '세종특별자치시', '경기도', '강원특별자치도', '충청북도', '충청남도', '전북특별자치도', '전라남도', '경상북도', '경상남도', '제주특별자치도'];
 export const PHONE_PREFIX = ['010', '011', '016', '017', '018', '019', '02', '031', '032', '033', '041', '042', '043', '044', '051', '052', '053', '054', '055', '061', '062', '063', '064', '070'];
 
+/* ── 처리 상태 — DB inquiries.status와 같은 값 ── */
+
+/** received 접수(글 등록) → checking 확인중(담당자가 관리자 화면에서 처음 열람) → answered 답변완료(답변 저장) */
+export const INQUIRY_STATUS = ['received', 'checking', 'answered'] as const;
+export type InquiryStatus = (typeof INQUIRY_STATUS)[number];
+export const INQUIRY_STATUS_LABEL: Record<InquiryStatus, string> = {
+  received: '접수',
+  checking: '확인중',
+  answered: '답변완료',
+};
+
+/* ── 화면에 내려 주는 모양 (서버 → 브라우저) ── */
+
+/** 목록 한 줄 — 개인정보 없이 (제목은 자동 생성, 글쓴이는 가운데 가림) */
+export interface InquiryListItem {
+  id: number;
+  title: string;
+  author: string;
+  status: InquiryStatus;
+  secret: boolean;
+}
+
+/** 비밀번호를 확인한 뒤에만 내려 주는 글 내용 */
+export interface InquiryDetail {
+  name: string;
+  phone: string;
+  email: string;
+  region: string;
+  products: string[];
+  size: string;
+  files: string[];
+  video?: string;
+  message: string;
+  answer?: { body: string; at: number };
+}
+
 /* ── 길이·용량 제한 ── */
 
 export const LIMITS = {

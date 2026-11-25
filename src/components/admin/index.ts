@@ -13,3 +13,4 @@ export { ImageUpload } from './ImageUpload';
 export { Modal, ConfirmDialog } from './Modal';
 export { StatusDialog, type StatusKind } from './StatusDialog';
 export { Alert } from './Alert';
+export { RichEditor } from './RichEditor';

@@ -28,7 +28,6 @@
 @keyframes postIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .post { animation: none; } }
 
-.sample { margin-top: var(--space-5); padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); background: var(--surface-alt); font-size: 13px; color: var(--ink-subtle); }
 
 /* 작성 폼과 같은 항목 순서 — 라벨 | 값 */
 .info { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--space-5); border-top: 1px solid var(--line); }

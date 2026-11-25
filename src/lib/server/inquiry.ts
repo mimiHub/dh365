@@ -106,7 +106,7 @@ export function safeDisplayName(name: string, kind: FileKind): string {
 
 /* ── 저장 ── */
 
-function uploadRoot(): string {
+export function uploadRoot(): string {
   return path.resolve(/*turbopackIgnore: true*/ process.env.UPLOAD_DIR || 'data/uploads');
 }
 
@@ -124,15 +124,15 @@ export function saveInquiry({ board, fd, files, ipHash }: InquiryInput): number 
   };
   const now = Date.now();
   const month = new Date(now).toISOString().slice(0, 7);
-  const dir = path.join(uploadRoot(), board, month);
+  const dir = path.join(/*turbopackIgnore: true*/ uploadRoot(), board, month);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
 
   // 파일 먼저 디스크에 — 저장 이름은 무작위(UUID) + 서버가 판별한 확장자. 고객이 보낸 파일명은 경로에 쓰지 않음
   const written: { file: UploadedFile; rel: string; abs: string }[] = [];
   try {
     for (const file of files) {
-      const rel = path.join(board, month, `${randomUUID()}.${FILE_RULES[file.kind].exts[0]}`);
-      const abs = path.join(uploadRoot(), rel);
+      const rel = path.join(/*turbopackIgnore: true*/ board, month, `${randomUUID()}.${FILE_RULES[file.kind].exts[0]}`);
+      const abs = path.join(/*turbopackIgnore: true*/ uploadRoot(), rel);
       writeFileSync(abs, file.bytes, { mode: 0o600, flag: 'wx' }); // wx: 같은 이름이 있으면 덮어쓰지 않고 실패
       written.push({ file, rel, abs });
     }

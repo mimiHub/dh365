@@ -104,9 +104,10 @@ export function CommentCount({ count }: { count: number }) {
 /**
  * 상태 칩 — 표·상세에서 같이 씀
  * - 기본: 회색 (접수)
+ * - progress: 흰 바탕 + 블루 테두리 (확인중 — 처리 중) [가안: 디자인 확인 필요]
  * - done: 연한 블루 (답변완료·분류명)
  * - solid: 네이비 채움 (공지 — 연한 블루로 강조된 줄 위에서도 묻히지 않게)
  */
-export function StatusChip({ done, solid, children }: { done?: boolean; solid?: boolean; children: ReactNode }) {
-  return <span className={cx(s.chip, done && s.chipDone, solid && s.chipSolid)}>{children}</span>;
+export function StatusChip({ done, progress, solid, children }: { done?: boolean; progress?: boolean; solid?: boolean; children: ReactNode }) {
+  return <span className={cx(s.chip, progress && s.chipProgress, done && s.chipDone, solid && s.chipSolid)}>{children}</span>;
 }

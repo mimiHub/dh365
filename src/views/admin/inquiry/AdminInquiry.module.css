@@ -1,0 +1,33 @@
+/* 관리자 문의 — 목록·상세·답변 편집 */
+.titleLink { color: var(--ink); font-weight: 600; text-decoration: none; }
+.titleLink:hover { color: var(--accent-text); text-decoration: underline; }
+.titleLink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
+.headMeta { display: inline-flex; align-items: center; gap: var(--space-3); }
+/* 세로 간격은 Panel 공용 CSS(.panel + .panel)가 줌 — gap을 같이 쓰면 간격이 두 배 */
+.stack { margin-top: var(--space-5); }
+.muted { margin: 0; color: var(--ink-subtle); font-size: 14px; }
+
+.info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-6); margin: 0; }
+.info div { display: grid; grid-template-columns: 96px 1fr; gap: var(--space-3); font-size: 14px; line-height: 22px; }
+.info dt { color: var(--ink-subtle); }
+.info dd { margin: 0; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+
+.message { margin: 0; font-size: 15px; line-height: 1.75; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+
+.thumbs { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: 0 0 var(--space-4); padding: 0; list-style: none; }
+.thumb { display: block; width: 120px; height: 90px; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-alt); }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumb:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.files { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.files li { display: flex; align-items: center; gap: var(--space-2); color: var(--ink-subtle); }
+.files a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+
+/* 답변 편집 */
+.question { margin: 0; padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface-alt); font-size: 14px; line-height: 1.7; color: var(--ink-muted); white-space: pre-line; max-height: 200px; overflow: auto; }
+.editorActions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
+
+@media (max-width: 767px) {
+  .info { grid-template-columns: 1fr; }
+  .info div { grid-template-columns: 84px 1fr; }
+}

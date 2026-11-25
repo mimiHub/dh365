@@ -17,7 +17,7 @@
 | 가이드 항목 | 규칙 | 적용 위치 |
 | --- | --- | --- |
 | SQL 삽입 | DB 쿼리는 항상 `?` 자리표시자(prepared statement)로. 입력값을 SQL 문자열에 이어 붙이지 않는다 | `src/lib/server/*.ts` 전체 |
-| 크로스사이트 스크립트(XSS) | ① 저장 전 서버에서 새니타이저로 태그·스크립트 제거 ② 화면 출력은 React의 기본 이스케이프(`{값}`)만 사용 ③ `dangerouslySetInnerHTML` 금지(쓸 때는 검토 필수) | `sanitizeText()` (`src/lib/inquiry/rules.ts`), `/api/quote` |
+| 크로스사이트 스크립트(XSS) | ① 저장 전 서버에서 새니타이저로 태그·스크립트 제거 ② 화면 출력은 React의 기본 이스케이프(`{값}`)만 사용 ③ `dangerouslySetInnerHTML` 금지 — 예외는 에디터 HTML을 보여 주는 `RichContent` 하나뿐이며, 저장할 때와 보여 주기 직전에 허용 목록 새니타이저(`sanitizeAnswerHtml()`, sanitize-html)를 두 번 거친 값만 넘긴다. 링크는 http·https·mailto·tel만, 새 창 + `rel=noopener noreferrer nofollow` | `sanitizeText()` (`src/lib/inquiry/rules.ts`), `/api/quote`, `src/lib/server/richText.ts`, `src/components/page/RichContent.tsx` |
 | 위험한 형식 파일 업로드 | ① 확장자 허용 목록 ② 파일 앞부분 서명(매직 넘버) 확인 ③ 서버에서 구조 검사(이미지 크기 정보·MP4 상자) ④ 이미지 속 스크립트 문자열 검사 ⑤ 개수·용량 제한 ⑥ 무작위 이름으로 **공개 폴더(public) 밖**에 저장 ⑦ 실행 권한 없이(600) 저장 | `checkFile()`, `inspectFile()` (`src/lib/server/inquiry.ts`) |
 | 경로 조작 및 자원 삽입 | 사용자가 보낸 파일명·경로를 서버 경로에 쓰지 않는다. 표시용 이름만 정리해 DB에 저장 | `safeDisplayName()`, 저장 경로 = UUID |
 | 크로스사이트 요청 위조(CSRF) | 상태를 바꾸는 API는 `Origin` 헤더가 우리 사이트인지 확인. 관리자 기능은 Server Action(Next가 Origin 확인) 사용 | `isSameOrigin()` (`src/lib/server/request.ts`) |
@@ -28,15 +28,15 @@
 
 | 가이드 항목 | 규칙 | 적용 위치 |
 | --- | --- | --- |
-| 반복된 인증시도 제한 기능 부재 | 로그인·메일 발송·글 등록·캡차 발급은 IP별 횟수 제한 | `src/lib/server/rateLimit.ts`, 관리자 `actions.ts` |
+| 반복된 인증시도 제한 기능 부재 | 로그인·메일 발송·글 등록·캡차 발급은 IP별 횟수 제한. 비밀글 비밀번호는 틀린 횟수로 잠금 (같은 IP·같은 글 10분 5번, 같은 글 전체 20번, 같은 IP 전체 30번) | `src/lib/server/rateLimit.ts`, `openInquiry()` (`src/lib/server/inquiryRead.ts`), 관리자 `actions.ts` |
 | 솔트 없이 일방향 해시 함수 사용 | 비밀번호는 scrypt + 무작위 솔트 | `hashPassword()` (`src/lib/server/password.ts`) |
 | 적절하지 않은 난수 값 사용 | 토큰·캡차·파일명은 `node:crypto`(randomBytes·randomInt·randomUUID)만 사용. `Math.random()` 금지 | `password.ts`, `captcha.ts`, `inquiry.ts` |
 | 취약한 비밀번호 허용 | 관리자 비밀번호 최소 길이 강제. 문의 글 비밀번호는 현재 4자 이상 — **강화 여부 확인 필요** | `MIN_PASSWORD`, `LIMITS.passwordMin` |
 | 하드코드된 중요정보 | 계정·비밀번호·SMTP는 `.env`. 저장소에 올리지 않음 (`.gitignore`) | `.env.example` |
 | 암호화되지 않은 중요정보 | 운영은 HTTPS만. 로그인 쿠키 `Secure`·`HttpOnly`·`SameSite` | `session.ts`, Nginx |
 | 중요한 자원에 대한 잘못된 권한 설정 | 업로드 폴더 700, 파일 600. DB·업로드 폴더는 웹으로 직접 열 수 없는 위치 | `data/` (공개 폴더 밖) |
-| 적절한 인증 없는 중요 기능 허용 / 부적절한 인가 | 관리자 화면·API는 세션 확인 후에만 동작. 첨부 파일 내려받기는 관리자 확인 후 제공(구현 시) | `src/app/admin/layout.tsx` |
-| 개인정보 최소화 | IP는 원문 대신 해시로 저장 | `ipKey()` |
+| 적절한 인증 없는 중요 기능 허용 / 부적절한 인가 | 관리자 화면(page.tsx)은 `requireAdmin()`, 관리자 Server Action(삭제·답변 저장)은 실행할 때마다 `getAdmin()`으로 다시 확인 (Server Action은 주소만 알면 호출 가능). 첨부 파일은 관리자만 `/admin/files/:id`로 — 응답에 nosniff·CSP sandbox·no-store, 저장 경로가 업로드 폴더 밖이면 거부 | `src/app/admin/**/page.tsx`, `src/views/admin/inquiry/actions.ts`, `src/app/admin/files/[id]/route.ts` |
+| 개인정보 최소화 | IP는 원문 대신 해시로 저장. 공개 목록에는 글쓴이 가운데 가림(`maskName()`), 글 내용·연락처는 비밀번호 확인 후 서버에서만 내려 줌 (페이지 소스에 없음) | `ipKey()`, `inquiryRead.ts` |
 
 ## 3. 에러처리
 
@@ -49,7 +49,7 @@
 
 | 가이드 항목 | 규칙 | 적용 위치 |
 | --- | --- | --- |
-| 제거되지 않고 남은 디버그 코드 | 목업용 안내(예: 상세 화면의 "목업 확인용 비밀번호")는 백엔드 연동 시 제거 | `QuoteDetailPage.tsx` — **연동 시 제거** |
+| 제거되지 않고 남은 디버그 코드 | 목업용 데이터·안내는 백엔드 연동 시 제거 | 견적·설계문의 목업(`src/data/quotes.ts`, "목업 확인용 비밀번호") 2026-11-25 제거 |
 | 서버 전용 코드의 노출 | DB·비밀번호·메일 코드는 첫 줄에 `import 'server-only'` → 브라우저 번들에 섞이면 빌드 오류 | `src/lib/server/*` |
 | 시스템 정보 노출 | `X-Powered-By` 헤더 끔 | `next.config.ts` |
 

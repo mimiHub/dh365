@@ -1,9 +1,10 @@
 import { QuoteListPage } from '@/views/quote/QuoteListPage';
 import { BOARDS } from '@/views/quote/boards';
+import { listInquiries } from '@/lib/server/inquiryRead';
 
-// 검색어·페이지(?q= &page=)를 서버 렌더에서도 읽도록 요청마다 렌더
+// DB 글 목록 + 검색어·페이지(?q= &page=) — 요청마다 새로 읽음
 export const dynamic = 'force-dynamic';
 
 export default function Page() {
-  return <QuoteListPage board={BOARDS.quote} />;
+  return <QuoteListPage board={BOARDS.quote} items={listInquiries('quote')} />;
 }
