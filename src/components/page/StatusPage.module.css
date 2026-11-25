@@ -1,0 +1,90 @@
+/* 상태 안내 페이지 — 연회색 바탕 위 가운데 정렬 */
+.page { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - var(--header-height)); padding: var(--space-16) var(--gutter); background: var(--surface-alt); text-align: center; }
+.inner { width: 100%; max-width: 640px; }
+
+/* ── 방화셔터 일러스트 ──
+   셔터박스(네이비) / 가이드레일(양옆 실버) / 커튼(슬랫 줄무늬, 숫자) / 하장바(커튼 아래 블루) */
+.shutter { width: min(100%, 480px); margin: 0 auto; }
+.housing { position: relative; z-index: 1; display: block; height: 28px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--brand); box-shadow: 0 6px 12px rgba(10, 42, 102, .18); }
+.opening { height: 200px; overflow: hidden; border-inline: 5px solid var(--silver); background: rgba(10, 42, 102, .05); }
+.curtain { position: relative; display: grid; place-items: center; height: 100%; border-bottom: 8px solid var(--accent); background: var(--surface); }
+/* 슬랫 이음줄 — 숫자 위에도 그어져서 숫자가 셔터 판에 인쇄된 것처럼 보임 */
+.curtain::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, transparent 0 15px, var(--line) 15px 16px); pointer-events: none; }
+.code { font-size: 132px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; color: var(--brand); user-select: none; }
+
+.eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-8); font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-text); }
+.title { margin-top: var(--space-3); font-size: 36px; line-height: 50px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); word-break: keep-all; }
+.message { margin-top: var(--space-4); font-size: 18px; line-height: 27px; letter-spacing: -0.01em; color: var(--ink-muted); word-break: keep-all; white-space: pre-line; }
+
+.detail { display: inline-block; margin-top: var(--space-6); padding: var(--space-4) var(--space-6); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); font-size: 16px; line-height: 26px; color: var(--ink); }
+.detail strong { margin-right: var(--space-3); font-weight: 500; color: var(--ink-subtle); }
+
+.actions { display: flex; justify-content: center; gap: var(--space-3); margin-top: var(--space-8); }
+.actions > * { min-width: 160px; }
+/* 보조 버튼(이전 페이지·다시 시도)은 원래 투명 — 연회색 바탕 위에서 흐려 보여서 흰 배경 */
+.actions :global(.dh-btn-secondary) { background: var(--surface); }
+
+/* 연락처 — 바닥글처럼 작고 연하게 한 줄 (견적상담 031-388-0023 | E-mail …) */
+.contact { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--space-1) 0; margin-top: var(--space-10); font-size: 13px; line-height: 20px; color: var(--ink-subtle); }
+.contact > div { display: flex; gap: var(--space-2); }
+.contact > div + div::before { content: ''; align-self: center; width: 1px; height: 10px; margin: 0 var(--space-3); background: var(--line-strong); opacity: .5; }
+.contact dt { font-weight: 400; }
+.contact dd a { font-weight: 500; color: var(--ink-muted); text-decoration: none; }
+.contact dd a:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* 장애만 레드 포인트 (eyebrow·하장바) — 숫자는 브랜드 네이비 유지 */
+.error .eyebrow { color: var(--fire-text); }
+.error .curtain { border-bottom-color: var(--fire); }
+
+/* ── 애니메이션 ──
+   1) 커튼: 셔터박스 아래에서 내려와 바닥에 닿으며 살짝 튕김
+   2) 글·버튼: 셔터가 닫힌 뒤 차례로 살짝 떠오름 */
+@keyframes rollDown { 0% { transform: translateY(-100%); } 82% { transform: translateY(3%); } 92% { transform: translateY(-1%); } 100% { transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* 3) 닫힌 뒤에도 5초마다 셔터가 살짝 올라갔다(점검하듯) 다시 내려옴 — 반복 */
+@keyframes idleLift {
+  0%, 100% { transform: none; }
+  18% { transform: translateY(-16%); }
+  40% { transform: translateY(-16%); }
+  56% { transform: translateY(2%); }
+  62% { transform: translateY(-1%); }
+  68% { transform: none; }
+}
+/* 셔터가 움직이는 동안 셔터박스가 미세하게 떨림 (모터 진동) */
+@keyframes hum { 0%, 100% { transform: none; } 3%, 9%, 15%, 47%, 53% { transform: translateX(-.6px); } 6%, 12%, 50%, 56% { transform: translateX(.6px); } 60% { transform: none; } }
+.curtain { animation: rollDown 1.3s cubic-bezier(.45, 0, .25, 1) .15s both, idleLift 5s ease-in-out 3.4s infinite; }
+.housing { animation: hum 5s linear 3.4s infinite; }
+.eyebrow, .title, .message, .detail, .actions, .contact { animation: rise .6s cubic-bezier(.22, 1, .36, 1) both; }
+.eyebrow { animation-delay: 1.2s; }
+.title { animation-delay: 1.3s; }
+.message { animation-delay: 1.4s; }
+.detail { animation-delay: 1.5s; }
+.actions { animation-delay: 1.55s; }
+.contact { animation-delay: 1.65s; }
+/* 점검: 렌치 아이콘이 가볍게 돌림질 (2회) */
+@keyframes wrench { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-18deg); } 75% { transform: rotate(14deg); } }
+.maintenance .eyebrow svg { transform-origin: 70% 30%; animation: wrench .7s ease-in-out 1.8s 2; }
+
+@media (max-width: 1023px) {
+  .page { padding: var(--space-12) var(--gutter); }
+}
+@media (max-width: 767px) {
+  .page { min-height: auto; padding: var(--space-10) var(--space-5); }
+  .shutter { width: min(100%, 320px); }
+  .housing { height: 20px; }
+  .opening { height: 136px; border-inline-width: 4px; }
+  .curtain { border-bottom-width: 6px; }
+  .curtain::after { background: repeating-linear-gradient(180deg, transparent 0 11px, var(--line) 11px 12px); }
+  .code { font-size: 88px; }
+  .eyebrow { margin-top: var(--space-6); font-size: 12px; }
+  .title { font-size: 26px; line-height: 36px; }
+  .message { font-size: 15px; line-height: 22px; }
+  .detail { display: block; padding: var(--space-3) var(--space-4); font-size: 14px; }
+  .actions { margin-top: var(--space-6); }
+  .actions > * { flex: 1; min-width: 0; }
+  .contact { margin-top: var(--space-8); font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .housing, .curtain, .eyebrow, .title, .message, .detail, .actions, .contact, .maintenance .eyebrow svg { animation: none; }
+}

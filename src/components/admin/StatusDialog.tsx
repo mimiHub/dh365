@@ -1,36 +1,19 @@
 import type { ReactNode } from 'react';
-import { Button, Icon, type IconName } from '../ui';
+import { Button, Icon } from '../ui';
+import { STATUS, type StatusKind } from '@/data/status';
 import { Modal } from './Modal';
 import s from './StatusDialog.module.css';
 
-export type StatusKind = 'notFound' | 'error' | 'maintenance';
-
-/** 상태별 기본값 — 아이콘·색·영문 eyebrow·제목·문구. 화면마다 title·message로 덮어쓸 수 있음 */
-const PRESET: Record<StatusKind, { icon: IconName; code: string; title: string; message: string }> = {
-  notFound: {
-    icon: 'search',
-    code: '404 Not Found',
-    title: '페이지를 찾을 수 없습니다',
-    message: '주소가 잘못 입력되었거나,\n페이지가 이동·삭제되었을 수 있습니다.',
-  },
-  error: {
-    icon: 'alert',
-    code: 'System Error',
-    title: '일시 장애가 발생했습니다',
-    message: '잠시 후 다시 시도해 주세요.\n문제가 계속되면 고객센터로 문의해 주세요.',
-  },
-  maintenance: {
-    icon: 'wrench',
-    code: 'Maintenance',
-    title: '서비스 점검중입니다',
-    message: '더 나은 서비스를 위해 점검을 진행하고 있습니다.\n이용에 불편을 드려 죄송합니다.',
-  },
-};
+export type { StatusKind };
 
 interface Props {
   open: boolean;
   onClose: () => void;
   status: StatusKind;
+  /** 폭 — Modal과 같음. 기본 sm(420) */
+  size?: 'sm' | 'md' | 'lg';
+  /** 직접 지정하는 최대 폭 — 숫자는 px, 문자열은 CSS 값 */
+  width?: number | string;
   title?: string;
   message?: ReactNode;
   /** 문구 아래 회색 상자 — 점검 일시, 오류 코드, 문의 전화 등 */
@@ -45,8 +28,8 @@ interface Props {
  * 상태 안내 팝업 — 404·일시 장애·점검. Modal(align="center")을 조립한 것.
  * 기본 버튼: notFound 이전 페이지/메인으로 · error 닫기/다시 시도 · maintenance 확인
  */
-export function StatusDialog({ open, onClose, status, title, message, detail, onRetry, actions }: Props) {
-  const p = PRESET[status];
+export function StatusDialog({ open, onClose, status, size = 'sm', width, title, message, detail, onRetry, actions }: Props) {
+  const p = STATUS[status];
 
   const defaultActions = {
     notFound: (
@@ -72,7 +55,8 @@ export function StatusDialog({ open, onClose, status, title, message, detail, on
     <Modal
       open={open}
       onClose={onClose}
-      size="sm"
+      size={size}
+      width={width}
       align="center"
       title={title ?? p.title}
       icon={
@@ -80,7 +64,7 @@ export function StatusDialog({ open, onClose, status, title, message, detail, on
           <span className={`${s.circle} ${s[status]}`}>
             <Icon name={p.icon} size={24} strokeWidth={1.8} />
           </span>
-          <span className={`${s.eyebrow} ${s[status]}`}>{p.code}</span>
+          <span className={`${s.eyebrow} ${s[status]}`}>{p.eyebrow}</span>
         </span>
       }
       footer={actions ?? defaultActions}

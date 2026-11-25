@@ -133,7 +133,7 @@ export function BannerListScreen({ onCreate }: { onCreate?: () => void }) {
         open={confirm}
         tone="danger"
         title="배너 삭제"
-        message={`선택한 배너 ${selected.length}개를 삭제할까요? 삭제한 배너는 되돌릴 수 없습니다.`}
+        message={`선택한 배너 ${selected.length}개를 삭제할까요?\n삭제한 배너는 되돌릴 수 없습니다.`}
         confirmLabel="삭제"
         onConfirm={remove}
         onCancel={() => setConfirm(false)}

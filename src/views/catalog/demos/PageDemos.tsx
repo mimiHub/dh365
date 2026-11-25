@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useSearchParams } from '@/lib/router';
-import { CategoryNav, ListHead, SearchBox } from '../../../components/page';
+import { CategoryNav, ListHead, SearchBox, StatusPage } from '../../../components/page';
+import { Button } from '../../../components/ui';
+import { MAINTENANCE_PERIOD, type StatusKind } from '@/data/status';
 import s from '../Catalog.module.css';
 
 // 상태가 있는 데모 — entries/page.tsx에서 씀
@@ -30,5 +32,40 @@ export function ListHeadDemo() {
     <ListHead title="공지사항" total={q ? 1 : 8} q={q} page={1} pages={1}>
       <SearchBox key={q} id="demo-q" label="공지 제목 검색" placeholder="제목으로 검색" defaultValue={q} onSearch={setQ} />
     </ListHead>
+  );
+}
+
+export function StatusPageDemo() {
+  const [status, setStatus] = useState<StatusKind>('notFound');
+  const tabs: { key: StatusKind; name: string }[] = [
+    { key: 'notFound', name: '404 페이지 없음' },
+    { key: 'error', name: '일시 장애' },
+    { key: 'maintenance', name: '서비스 점검' },
+  ];
+  return (
+    <div className={s.col}>
+      <div className={s.row}>
+        {tabs.map((t) => (
+          <Button key={t.key} size="sm" variant={status === t.key ? 'solid' : 'secondary'} aria-pressed={status === t.key} onClick={() => setStatus(t.key)}>
+            {t.name}
+          </Button>
+        ))}
+      </div>
+      <div className={s.statusDemo}>
+        {/* key: 탭을 바꿀 때마다 등장 애니메이션을 다시 */}
+        <StatusPage
+          key={status}
+          status={status}
+          onRetry={() => undefined}
+          detail={status === 'maintenance' ? <><strong>점검 일시</strong>{MAINTENANCE_PERIOD}</> : undefined}
+        />
+      </div>
+      <div className={s.row}>
+        <span className={s.note}>실제 페이지 보기</span>
+        <Button size="sm" variant="secondary" href="/page-not-found" arrow>404 페이지</Button>
+        <Button size="sm" variant="secondary" href="/error-preview" arrow>일시 장애 페이지</Button>
+        <Button size="sm" variant="secondary" href="/maintenance" arrow>서비스 점검 페이지</Button>
+      </div>
+    </div>
   );
 }

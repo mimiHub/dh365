@@ -13,3 +13,10 @@
 /* 회색 정보 상자 — 비밀글 팝업의 제목·글쓴이 상자와 같은 모양 */
 .detail { margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--surface-alt); font-size: 14px; line-height: 22px; color: var(--ink); word-break: keep-all; }
 .detail strong { margin-right: var(--space-3); font-weight: 500; color: var(--ink-subtle); }
+
+/* 팝업이 뜬 뒤 아이콘 원이 톡 커지고, 아이콘이 살짝 흔들림 */
+@keyframes circleIn { from { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } to { transform: none; } }
+@keyframes nudge { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-12deg); } 70% { transform: rotate(10deg); } }
+.circle { animation: circleIn .45s cubic-bezier(.22, 1, .36, 1) .08s both; }
+.circle svg { animation: nudge .6s ease-in-out .5s; }
+@media (prefers-reduced-motion: reduce) { .circle, .circle svg { animation: none; } }

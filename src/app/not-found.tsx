@@ -1,11 +1,14 @@
+import type { Metadata } from 'next';
 import { SiteShell } from '@/components/layout/SiteShell';
-import { Home } from '@/views/Home';
+import { NotFoundPage } from '@/views/status/StatusPages';
 
-/** 없는 주소 — 시안 단계에서는 이전(react-router '*')과 같이 메인을 보여 줌. 404 화면이 정해지면 교체 */
+export const metadata: Metadata = { title: '페이지를 찾을 수 없습니다 | (주)대한방화' };
+
+/** 없는 주소 — 머리·바닥이 있는 404 화면 */
 export default function NotFound() {
   return (
     <SiteShell>
-      <Home />
+      <NotFoundPage />
     </SiteShell>
   );
 }

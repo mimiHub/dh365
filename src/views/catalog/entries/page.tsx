@@ -1,5 +1,5 @@
 import { AttachmentList, BoardTable, CommentCount, CtaBand, EmptyState, InfoList, PostHeader, PostNav, StatusChip, SubHero } from '../../../components/page';
-import { CategoryNavDemo, ListHeadDemo } from '../demos/PageDemos';
+import { CategoryNavDemo, ListHeadDemo, StatusPageDemo } from '../demos/PageDemos';
 import { Button, Icon } from '../../../components/ui';
 import type { Entry } from '../types';
 import s from '../Catalog.module.css';
@@ -194,6 +194,31 @@ const lq = useListQuery({ items, pageSize: 10, path: '/notice' });
       { name: 'rows', type: '{ label, value }[]', required: true, desc: 'value는 ReactNode (링크 가능)' },
       { name: 'variant', type: `'table' | 'card'`, default: `'table'`, desc: '선 있는 표 / 연회색 카드' },
       { name: 'cols', type: '1 | 2', default: '1', desc: 'PC 2열' },
+    ],
+  },
+  {
+    id: 'status-page',
+    name: 'StatusPage',
+    group: 'page',
+    from: FROM,
+    desc: '상태 안내 페이지 — 404·일시 장애·서비스 점검. 큰 숫자(404/500/503)를 방화셔터 슬랫 줄무늬로 표현. 문구는 팝업(StatusDialog)과 같은 data/status.ts를 씀.',
+    Demo: StatusPageDemo,
+    code: `import { StatusPage } from '${FROM}';
+
+// app/not-found.tsx
+<StatusPage status="notFound" />
+
+// app/(site)/error.tsx — reset을 '다시 시도'에 연결
+<StatusPage status="error" onRetry={reset} />
+
+// app/(site)/maintenance/page.tsx — 점검 일시는 data/status.ts의 MAINTENANCE_PERIOD
+<StatusPage status="maintenance" detail={<><strong>점검 일시</strong>{MAINTENANCE_PERIOD}</>} />`,
+    props: [
+      { name: 'status', type: `'notFound' | 'error' | 'maintenance'`, required: true, desc: '숫자·eyebrow·제목·문구·기본 버튼' },
+      { name: 'title / message', type: 'string / ReactNode', desc: '기본 문구 대신 (줄바꿈은 \\n)' },
+      { name: 'detail', type: 'ReactNode', desc: '흰 상자 — 점검 일시 등' },
+      { name: 'onRetry', type: '() => void', desc: "error의 '다시 시도' 버튼 (넘기면 나타남)" },
+      { name: 'actions', type: 'ReactNode', desc: '버튼 줄을 통째로 바꿀 때' },
     ],
   },
   {

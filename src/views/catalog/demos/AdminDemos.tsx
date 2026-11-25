@@ -155,7 +155,7 @@ export function ModalDemo() {
         open={confirm}
         tone="danger"
         title="배너 삭제"
-        message="선택한 배너 1개를 삭제할까요? 되돌릴 수 없습니다."
+        message={'선택한 배너 1개를 삭제할까요?\n되돌릴 수 없습니다.'}
         confirmLabel="삭제"
         onConfirm={() => {
           setConfirm(false);

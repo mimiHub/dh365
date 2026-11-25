@@ -239,6 +239,7 @@ const a11y = useFieldControl({ id: props.id });   // → <input {...a11y} />`,
     code: `import { Modal, ConfirmDialog } from '${FROM}';
 
 const [open, setOpen] = useState(false);
+// 폭: size="sm|md|lg" 또는 width={520} / width="60vw"
 <Modal open={open} onClose={() => setOpen(false)} title="배너 미리보기" size="lg"
   footer={<Button onClick={() => setOpen(false)}>닫기</Button>}>…</Modal>
 
@@ -249,6 +250,7 @@ const [open, setOpen] = useState(false);
       { name: 'open / onClose', type: 'boolean / () => void', required: true, desc: '열림은 부모 state가 결정' },
       { name: 'title', type: 'string', required: true, desc: '창 제목' },
       { name: 'size / footer', type: `'sm' | 'md' | 'lg' / ReactNode`, default: `'md'`, desc: '폭 420/640/880 / 아래 버튼' },
+      { name: 'width', type: 'number | string', desc: '직접 지정하는 최대 폭 — 숫자는 px, 문자열은 CSS 값. size보다 우선 (예: width={520})' },
       { name: 'ConfirmDialog.tone', type: `'default' | 'danger'`, default: `'default'`, desc: 'danger면 확인 버튼 빨강' },
     ],
   },
@@ -270,6 +272,7 @@ const [open, setOpen] = useState(false);
     props: [
       { name: 'open / onClose', type: 'boolean / () => void', required: true, desc: '열림은 부모 state가 결정' },
       { name: 'status', type: `'notFound' | 'error' | 'maintenance'`, required: true, desc: '아이콘·색·코드·기본 문구·기본 버튼' },
+      { name: 'size / width', type: `'sm' | 'md' | 'lg' / number | string`, default: `'sm' / —`, desc: '창 폭 — Modal과 같음' },
       { name: 'title / message', type: 'string / ReactNode', desc: '기본 문구 대신' },
       { name: 'detail', type: 'ReactNode', desc: '회색 상자 — 점검 일시·문의 전화 등' },
       { name: 'onRetry', type: '() => void', desc: "error의 '다시 시도' 버튼 (넘기면 나타남)" },
