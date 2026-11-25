@@ -91,4 +91,4 @@
 
 /* StatusPage 데모 — 실제 페이지의 화면 높이 채우기를 끄고 테두리 안에 */
 .statusDemo { justify-self: stretch; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); }
-.statusDemo > section { min-height: 0; padding: var(--space-10) var(--space-5); }
+.statusDemo > section { min-height: 0; padding: var(--space-10) var(--space-5); } /* 실제 페이지의 헤더 몫 위 여백도 끔 */
