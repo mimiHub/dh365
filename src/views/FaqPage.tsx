@@ -2,26 +2,26 @@
 
 import { useState } from 'react';
 import { COMPANY } from '../data/site';
-import { FAQS, FAQ_CATEGORIES, type FaqCategory } from '../data/faq';
-import { Button, SmartLink, Tabs, cx, type TabItem } from '../components/ui';
+import { FAQ_CATEGORIES, faqCategoryLabel, type FaqCategory, type FaqItem } from '../data/faq';
+import { Button, Tabs, cx, type TabItem } from '../components/ui';
 import { SubHero } from '../components/page';
 import s from './FaqPage.module.css';
 
 type Filter = 'all' | FaqCategory;
 const TABS: TabItem<Filter>[] = [{ value: 'all', label: '전체' }, ...FAQ_CATEGORIES];
-const labelOf = (c: FaqCategory) => FAQ_CATEGORIES.find((x) => x.value === c)?.label ?? '';
 
 /**
  * FAQ — /faq (고객센터)
  * 질문을 누르면 답이 펼쳐지는 아코디언. 여러 개를 함께 열 수 있음(비교하며 읽기 좋게).
+ * 글은 서버(page.tsx)가 DB에서 공개 글만 읽어 넘김 — 관리자 > FAQ 관리에서 편집
  */
-export function FaqPage() {
+export function FaqPage({ items }: { items: FaqItem[] }) {
   const [filter, setFilter] = useState<Filter>('all');
   // 열린 질문 id 모음 — 배열 대신 Set: '있나?' 확인이 바로 됨. 바꿀 땐 새 Set을 만들어야 React가 변경을 알아챔
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
-  const list = filter === 'all' ? FAQS : FAQS.filter((f) => f.category === filter);
+  const [open, setOpen] = useState<Set<number>>(() => new Set());
+  const list = filter === 'all' ? items : items.filter((f) => f.category === filter);
 
-  const toggle = (id: string) =>
+  const toggle = (id: number) =>
     setOpen((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -38,6 +38,7 @@ export function FaqPage() {
 
         <div id="faq-panel" role="tabpanel" aria-labelledby={`faq-tab-${filter}`}>
           {/* key: 분류를 바꾸면 목록을 새로 그려 등장 모션 재생 */}
+          {list.length === 0 && <p className={s.empty}>등록된 질문이 없습니다.</p>}
           <ul key={filter} className={s.list}>
             {list.map((f, i) => {
               const isOpen = open.has(f.id);
@@ -48,7 +49,7 @@ export function FaqPage() {
                     <button type="button" className={s.q} aria-expanded={isOpen} aria-controls={`faq-a-${f.id}`} id={`faq-q-${f.id}`} onClick={() => toggle(f.id)}>
                       <span className={s.mark} aria-hidden="true">Q</span>
                       <span className={s.qText}>
-                        {filter === 'all' && <span className={s.cat}>{labelOf(f.category)}</span>}
+                        {filter === 'all' && <span className={s.cat}>{faqCategoryLabel(f.category)}</span>}
                         {f.q}
                       </span>
                       <span className={s.chev} aria-hidden="true" />
@@ -62,12 +63,6 @@ export function FaqPage() {
                         <span className={cx(s.mark, s.markA)} aria-hidden="true">A</span>
                         <div className={s.aBody}>
                           <p>{f.a}</p>
-                          {f.link && (
-                            <SmartLink href={f.link.href} className={s.aLink}>
-                              {f.link.label}
-                              <span aria-hidden="true">→</span>
-                            </SmartLink>
-                          )}
                         </div>
                       </div>
                     </div>

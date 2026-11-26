@@ -28,12 +28,8 @@
 .a { display: flex; gap: var(--space-4); margin: 0 var(--space-2) var(--space-5); padding: var(--space-5); border-radius: var(--radius-md); background: var(--surface-alt); }
 .markA { background: var(--surface); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--line); }
 .aBody { flex: 1; min-width: 0; padding-top: 6px; }
+.empty { padding: var(--space-8) 0; text-align: center; font-size: 15px; color: var(--ink-subtle); }
 .aBody p { font-size: 15px; line-height: 26px; color: var(--ink-muted); white-space: pre-line; word-break: keep-all; }
-.aLink { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--space-3); font-size: 14px; font-weight: 600; color: var(--accent-text); text-decoration: none; }
-.aLink:hover { text-decoration: underline; text-underline-offset: 4px; }
-.aLink span { transition: transform .2s ease; }
-.aLink:hover span { transform: translateX(3px); }
-.aLink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-sm); }
 @media (prefers-reduced-motion: reduce) { .item { animation: none; } .aWrap, .chev { transition: none; } }
 
 /* 하단 문의 안내 */

@@ -2,10 +2,11 @@ import 'server-only';
 import Database from 'better-sqlite3';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { FAQ_SEED } from './faqSeed';
 import { hashPassword } from './password';
 
 /**
- * 사이트 DB(관리자·견적문의) — SQLite 파일 하나 (기본 data/admin.db, ADMIN_DB_PATH로 변경).
+ * 사이트 DB(관리자·견적문의·FAQ) — SQLite 파일 하나 (기본 data/admin.db, ADMIN_DB_PATH로 변경).
  * 처음 열 때 테이블을 만들고, 관리자 계정이 없으면 .env의 ADMIN_ID / ADMIN_EMAIL / ADMIN_INITIAL_PASSWORD로 한 번 만든다.
  */
 
@@ -93,7 +94,6 @@ function open(): Database.Database {
     );
     CREATE INDEX IF NOT EXISTS rate_events_key ON rate_events (key, at);
   `);
-  migrate(db);
   seed(db);
   return db;
 }
@@ -105,6 +105,35 @@ function migrate(db: Database.Database) {
   // 담당자 답변 (관리자 화면에서 저장 — 2026-11-25 추가)
   if (!inquiry.has('answer')) db.exec('ALTER TABLE inquiries ADD COLUMN answer TEXT');
   if (!inquiry.has('answered_at')) db.exec('ALTER TABLE inquiries ADD COLUMN answered_at INTEGER');
+}
+
+/**
+ * FAQ (2026-11-26 추가) — 테이블이 없을 때만 만들고 기존 글(faqSeed)을 한 번 넣음.
+ * 관리자가 글을 다 지워도 다시 채워지지 않도록 '테이블을 새로 만든 경우'에만 넣는다
+ */
+function createFaqs(db: Database.Database) {
+  if (db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'faqs'").get()) return;
+  db.transaction(() => {
+    db.exec(`
+      CREATE TABLE faqs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category TEXT NOT NULL CHECK (category IN ('product', 'inquiry', 'service')),
+        question TEXT NOT NULL,
+        answer TEXT NOT NULL,
+        hidden INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      );
+      CREATE INDEX faqs_created ON faqs (created_at);
+    `);
+    // 목록이 등록일 최신순이므로 위에 있던 글일수록 늦은 시각 → 예전 화면 순서 그대로
+    const now = Date.now();
+    const insert = db.prepare('INSERT INTO faqs (category, question, answer, hidden, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)');
+    FAQ_SEED.forEach((f, i) => {
+      const at = now - i * 1000;
+      insert.run(f.category, f.question, f.answer, f.hidden ? 1 : 0, at, at);
+    });
+  })();
 }
 
 function seed(db: Database.Database) {
@@ -124,8 +153,16 @@ function seed(db: Database.Database) {
   );
 }
 
+/** 이 파일이 (다시) 읽힌 뒤 칸·테이블 추가를 확인했는지 — dev에서 코드를 고치면 연결은 남고 이 값만 초기화됨 */
+let schemaChecked = false;
+
 /** dev 서버의 코드 교체(HMR) 때 연결이 쌓이지 않도록 전역에 하나만 둠 */
 export function getDb(): Database.Database {
   store.__dhAdminDb ??= open();
+  if (!schemaChecked) {
+    migrate(store.__dhAdminDb);
+    createFaqs(store.__dhAdminDb);
+    schemaChecked = true;
+  }
   return store.__dhAdminDb;
 }

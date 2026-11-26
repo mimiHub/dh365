@@ -5,4 +5,5 @@ export const ADMIN_MENU: AdminMenuItem[] = [
   { key: 'dashboard', label: '대시보드', icon: 'dashboard', href: '/admin' },
   { key: 'quote', label: '견적문의', icon: 'inbox', href: '/admin/quote' },
   { key: 'design', label: '설계문의', icon: 'file', href: '/admin/design' },
+  { key: 'faq', label: 'FAQ 관리', icon: 'help', href: '/admin/faq' },
 ];

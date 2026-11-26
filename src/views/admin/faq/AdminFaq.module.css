@@ -1,0 +1,21 @@
+/* 관리자 FAQ — 목록·편집 */
+.tabs { margin: var(--space-5) 0 var(--space-4); }
+
+/* 목록: 제목 아래 내용 미리보기 (최대 2줄, 넘치면 …) */
+.cell { min-width: 0; padding: var(--space-1) 0; }
+.titleLink { color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.titleLink:hover { color: var(--accent-text); text-decoration: underline; }
+.titleLink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+.preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--ink-subtle); white-space: pre-line; overflow-wrap: anywhere; }
+/* 숨긴 글 — 흐리게 */
+.dim .titleLink, .dim .preview { opacity: .5; }
+
+/* 편집 */
+.form { margin-top: var(--space-5); }
+.actionRow { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); }
+.actionRow > :last-child { margin-left: auto; }
+
+@media (max-width: 767px) {
+  .actionRow { flex-direction: column-reverse; align-items: stretch; }
+  .actionRow > :last-child { margin-left: 0; }
+}
