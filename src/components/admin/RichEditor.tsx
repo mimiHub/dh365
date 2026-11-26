@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
+import Image from '@tiptap/extension-image';
 import { Button, cx } from '../ui';
 import { Modal } from './Modal';
 import { TextInput } from './Form';
@@ -18,15 +19,26 @@ interface Props {
   label: string;
   placeholder?: string;
   disabled?: boolean;
+  /**
+   * 본문 이미지 넣기 (자료실 보도자료) — 주면 툴바에 [이미지] 버튼이 생김.
+   * 고른 파일을 서버에 올리고 돌려받은 주소(src)를 본문에 넣음. 실패하면 error 문구
+   */
+  image?: {
+    accept: string;
+    upload: (file: File) => Promise<{ src: string } | { error: string }>;
+    onError: (message: string) => void;
+  };
 }
 
 /**
- * 관리자 에디터 — Tiptap(기본 서식: 굵게·기울임·밑줄·취소선·제목·목록·인용·링크).
+ * 관리자 에디터 — Tiptap(기본 서식: 굵게·기울임·밑줄·취소선·제목·목록·인용·링크, image를 주면 본문 이미지).
  * 여기서 만든 HTML은 서버에서 허용 태그만 남기고 저장한다 (sanitizeAnswerHtml). 에디터의 제한은 편의일 뿐 보안 장치가 아님.
  * 입력칸 모양은 고객 화면 출력(RichContent)과 같은 CSS를 써서 '보이는 대로' 저장되게 함
  */
-export function RichEditor({ initialHtml = '', onChange, label, placeholder = '내용을 입력하세요', disabled = false }: Props) {
+export function RichEditor({ initialHtml = '', onChange, label, placeholder = '내용을 입력하세요', disabled = false, image }: Props) {
   const [linkOpen, setLinkOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const imageRef = useRef<HTMLInputElement>(null);
   const editor = useEditor({
     immediatelyRender: false, // 서버 렌더와 브라우저 첫 화면이 어긋나지 않게 브라우저에서만 그림 (Next 권장 설정)
     editable: !disabled,
@@ -38,6 +50,8 @@ export function RichEditor({ initialHtml = '', onChange, label, placeholder = '�
         horizontalRule: false,
         link: { openOnClick: false, autolink: true, protocols: ['http', 'https', 'mailto', 'tel'], defaultProtocol: 'https' },
       }),
+      // 이미지는 넣기 기능을 줄 때만 (붙여넣기·끌어 놓기로 바깥 이미지가 들어와도 서버에서 이 사이트 이미지만 남김)
+      ...(image ? [Image.configure({ inline: false, allowBase64: false })] : []),
     ],
     content: initialHtml,
     editorProps: {
@@ -46,16 +60,33 @@ export function RichEditor({ initialHtml = '', onChange, label, placeholder = '�
     onUpdate: ({ editor: e }) => onChange(e.isEmpty ? '' : e.getHTML()),
   });
 
+  const onPickImage = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // 같은 파일을 다시 고를 수 있게
+    if (!file || !image || !editor) return;
+    setUploading(true);
+    const res = await image.upload(file);
+    setUploading(false);
+    if ('error' in res) return image.onError(res.error);
+    // 대체 글자는 파일명(확장자 뺌) — 스크린리더가 읽음
+    editor.chain().focus().setImage({ src: res.src, alt: file.name.replace(/\.[^.]*$/, '').slice(0, 80) }).run();
+  };
+
   return (
     <div className={cx(s.editor, disabled && s.disabled)}>
-      {editor ? <Toolbar editor={editor} onLink={() => setLinkOpen(true)} /> : <div className={s.toolbar} aria-hidden="true" />}
+      {editor ? (
+        <Toolbar editor={editor} onLink={() => setLinkOpen(true)} onImage={image && (() => imageRef.current?.click())} imageBusy={uploading} />
+      ) : (
+        <div className={s.toolbar} aria-hidden="true" />
+      )}
+      {image && <input ref={imageRef} type="file" accept={image.accept} onChange={onPickImage} className="sr-only" tabIndex={-1} aria-hidden="true" />}
       <EditorContent editor={editor} className={s.area} />
       {editor && <LinkDialog open={linkOpen} editor={editor} onClose={() => setLinkOpen(false)} />}
     </div>
   );
 }
 
-function Toolbar({ editor, onLink }: { editor: Editor; onLink: () => void }) {
+function Toolbar({ editor, onLink, onImage, imageBusy }: { editor: Editor; onLink: () => void; onImage?: () => void; imageBusy?: boolean }) {
   // 커서 위치의 서식 상태 — 바뀔 때만 다시 그림
   const st = useEditorState({
     editor,
@@ -90,6 +121,11 @@ function Toolbar({ editor, onLink }: { editor: Editor; onLink: () => void }) {
       <Tool label="번호 목록" active={st.ordered} onClick={() => c().toggleOrderedList().run()}>1. 목록</Tool>
       <Tool label="인용" active={st.quote} onClick={() => c().toggleBlockquote().run()}>“ 인용</Tool>
       <Tool label={st.link ? '링크 수정' : '링크'} active={st.link} onClick={onLink}>링크</Tool>
+      {onImage && (
+        <Tool label={imageBusy ? '이미지 올리는 중' : '이미지'} disabled={imageBusy} onClick={onImage}>
+          {imageBusy ? '올리는 중…' : '이미지'}
+        </Tool>
+      )}
       <span className={s.sep} aria-hidden="true" />
       <Tool label="실행 취소" disabled={!st.undo} onClick={() => c().undo().run()}>↶</Tool>
       <Tool label="다시 실행" disabled={!st.redo} onClick={() => c().redo().run()}>↷</Tool>

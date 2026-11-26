@@ -29,6 +29,32 @@ export function sanitizeAnswerHtml(html: string): string {
   return sanitizeHtml(html, OPTIONS).trim();
 }
 
+/** 자료실 본문 이미지 주소 — 이 사이트가 저장한 이미지(/library/images/번호)만 */
+export const LIBRARY_IMAGE_SRC = /^\/library\/images\/(\d{1,9})$/;
+
+/**
+ * 자료실 본문 정리 — 답변 에디터와 같은 허용 목록 + 이 사이트에 올린 본문 이미지(<img>)만 추가로 허용.
+ * 바깥 주소·data: 이미지는 버림 (추적 이미지·외부 콘텐츠 삽입 차단)
+ */
+const LIBRARY_OPTIONS: sanitizeHtml.IOptions = {
+  ...OPTIONS,
+  allowedTags: [...(OPTIONS.allowedTags as string[]), 'img'],
+  allowedAttributes: { ...(OPTIONS.allowedAttributes as Record<string, string[]>), img: ['src', 'alt'] },
+  allowedSchemesByTag: { img: [] },
+  exclusiveFilter: (frame) => frame.tag === 'img' && !LIBRARY_IMAGE_SRC.test(frame.attribs.src ?? ''),
+};
+
+export function sanitizeLibraryHtml(html: string): string {
+  return sanitizeHtml(html, LIBRARY_OPTIONS).trim();
+}
+
+/** 본문에 들어 있는 이미지 번호 */
+export function libraryImageIds(html: string): number[] {
+  const ids = new Set<number>();
+  for (const m of html.matchAll(/<img[^>]*\ssrc="\/library\/images\/(\d{1,9})"/g)) ids.add(Number(m[1]));
+  return [...ids];
+}
+
 /** 태그를 뺀 글자 — 빈 답변인지 확인할 때 */
 export function htmlToText(html: string): string {
   return sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} }).replace(/&nbsp;/g, ' ').trim();

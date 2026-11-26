@@ -76,6 +76,7 @@ const PATHS = {
       <rect x="3" y="16" width="7" height="5" rx="1.5" />
     </>
   ),
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" />,
   megaphone: (
     <>
       <path d="M4 10v4a1 1 0 0 0 1 1h3l7 4V5L8 9H5a1 1 0 0 0-1 1Z" />

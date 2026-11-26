@@ -1,8 +1,7 @@
-import { LibraryPage } from '@/views/library/LibraryPage';
+import { redirect } from 'next/navigation';
+import { libraryPath } from '@/lib/library/rules';
 
-// 검색어·페이지(?q= &page=)를 서버 렌더에서도 읽도록 요청마다 렌더
-export const dynamic = 'force-dynamic';
-
+// 원본 사이트처럼 '전체'가 없으므로 첫 분류로
 export default function Page() {
-  return <LibraryPage />;
+  redirect(libraryPath('spec'));
 }

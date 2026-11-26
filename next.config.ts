@@ -9,7 +9,13 @@ const securityHeaders = [
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' }, // 다른 사이트가 iframe으로 감싸 클릭을 가로채는 것(클릭재킹) 차단
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
-  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
+  // frame-src: 페이지 안에 넣을 수 있는 외부 화면 — 오시는 길 지도(구글), 자료실 동영상(유튜브·비메오)만
+  {
+    key: 'Content-Security-Policy',
+    value:
+      "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; " +
+      "frame-src 'self' https://maps.google.com https://www.google.com https://www.youtube-nocookie.com https://player.vimeo.com",
+  },
 ];
 
 const nextConfig: NextConfig = {
@@ -27,6 +33,8 @@ const nextConfig: NextConfig = {
       { source: '/:path*', headers: securityHeaders },
       { source: '/notice/files/:id', headers: fileCsp },
       { source: '/admin/files/:id', headers: fileCsp },
+      { source: '/library/files/:id', headers: fileCsp },
+      { source: '/library/images/:id', headers: fileCsp },
     ];
   },
 };

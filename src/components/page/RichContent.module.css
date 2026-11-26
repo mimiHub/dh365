@@ -15,3 +15,6 @@
 .rich a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 .rich strong,
 .rich b { font-weight: 700; }
+/* 본문 이미지 (자료실 보도자료) — 글 폭에 맞춰 줄이고 비율 유지 */
+.rich img { display: block; max-width: 100%; height: auto; margin: 1em 0; border-radius: var(--radius-sm); }
+.rich img:global(.ProseMirror-selectednode) { outline: 2px solid var(--focus); outline-offset: 2px; }

@@ -1,0 +1,49 @@
+/* 관리자 자료실 — 목록·상세·편집 (공지사항 관리와 같은 모양) */
+.tabs { margin: var(--space-5) 0 var(--space-4); }
+.titleCell { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.titleLink { color: var(--ink); font-weight: 600; text-decoration: none; }
+.titleLink:hover { color: var(--accent-text); text-decoration: underline; }
+.titleLink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+.clip { display: inline-flex; color: var(--ink-subtle); flex: none; }
+
+.muted { margin: 0; color: var(--ink-subtle); font-size: 14px; }
+.hiddenTag { display: inline-block; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--surface-alt); color: var(--ink-muted); font-size: 13px; font-weight: 600; }
+.newTag { flex: none; font-size: 12px; font-weight: 600; color: var(--accent-text); }
+
+/* 세로 간격은 Panel 공용 CSS(.panel + .panel)가 줌 */
+.stack { margin-top: var(--space-5); }
+
+.switchRow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.switchRow > button { min-width: 96px; }
+
+.siteLink { font-size: 14px; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+
+/* 상세 — 고객 상세와 같은 조각을 관리자 패널 안에 */
+.post { max-width: 880px; }
+
+/* 편집 */
+.form { display: flex; flex-direction: column; gap: var(--space-5); }
+.catValue { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.fileList { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.fileList li { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); color: var(--ink-subtle); }
+.fileName { flex: 1; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
+.iconBtn { display: inline-flex; padding: var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-subtle); cursor: pointer; }
+.iconBtn:hover { color: var(--fire-text); background: var(--surface-alt); }
+.iconBtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.iconBtn:disabled { cursor: not-allowed; opacity: 0.5; }
+.note { margin: var(--space-3) 0 0; font-size: 13px; color: var(--ink-subtle); }
+.editorActions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
+
+/* 신문기사 링크 — 한 줄에 [제목][주소][삭제] */
+.linkRows { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+.linkRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: end; gap: var(--space-2); }
+.linkRow .iconBtn { margin-bottom: 8px; }
+@media (max-width: 767px) {
+  .linkRow { grid-template-columns: minmax(0, 1fr) auto; }
+  .linkRow > :nth-child(2) { grid-column: 1; }
+  .linkRow .iconBtn { grid-row: 1 / span 2; grid-column: 2; align-self: center; }
+}
+
+/* 동영상 주소 미리보기 안내 */
+.videoHint { margin: var(--space-2) 0 0; font-size: 13px; color: var(--ink-subtle); }
+.videoHint.ok { color: var(--accent-text); }

@@ -13,6 +13,7 @@ import {
   type NoticeFileInfo,
   type NoticeLink,
   type NoticeListItem,
+  type NoticeSig,
 } from '@/lib/notice/rules';
 import { getDb } from './db';
 import { inspectImage, uploadRoot } from './inquiry';
@@ -134,14 +135,14 @@ export function adminDeleteNotice(id: number): boolean {
   return true;
 }
 
-function removeStored(rels: string[]) {
+export function removeStored(rels: string[]) {
   // DB에서 지운 뒤 파일 삭제 — 파일 삭제가 실패해도 글은 지워진 상태 (남은 파일은 로그로 확인)
   for (const rel of rels) {
     const abs = safeUploadPath(rel);
     try {
       if (abs) unlinkSync(abs);
     } catch (err) {
-      console.error('[notice] file delete failed', rel, err);
+      console.error('[upload] file delete failed', rel, err);
     }
   }
 }
@@ -149,7 +150,7 @@ function removeStored(rels: string[]) {
 /* ── 첨부 파일 서버 검사 ── */
 
 const OLE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
-const startsWith = (b: Buffer, sig: number[] | string) => (typeof sig === 'string' ? b.toString('latin1', 0, sig.length) === sig : sig.every((v, i) => b[i] === v));
+export const startsWith = (b: Buffer, sig: number[] | string) => (typeof sig === 'string' ? b.toString('latin1', 0, sig.length) === sig : sig.every((v, i) => b[i] === v));
 
 /** ZIP 끝부분의 중앙 디렉터리 끝(EOCD) 기록이 있는지 — 앞부분만 ZIP처럼 꾸민 파일 거름 */
 function hasZipEnd(b: Buffer): boolean {
@@ -162,9 +163,16 @@ export function inspectNoticeFile(name: string, bytes: Buffer): string | null {
   const pre = precheckNoticeFile(name, bytes.length);
   if (pre) return pre;
   const ext = noticeExt(name);
-  const rule = NOTICE_FILE_RULES[ext];
-  const bad = '파일 내용이 확장자와 맞지 않거나 손상된 파일입니다. 확장자를 바꾼 파일은 첨부할 수 없습니다.';
-  switch (rule.sig) {
+  return checkDocSignature(NOTICE_FILE_RULES[ext].sig, ext, bytes);
+}
+
+/**
+ * 문서·이미지 서명 확인 — 공지·자료실 첨부 공용. 문제가 없으면 null, 있으면 안내 문구
+ * sig: pdf / ole(옛 오피스·HWP) / zip(새 오피스·HWPX·ZIP) / jpg / png
+ */
+export function checkDocSignature(sig: NoticeSig, ext: string, bytes: Buffer): string | null {
+  const bad = BAD_FILE;
+  switch (sig) {
     case 'pdf':
       if (!startsWith(bytes, '%PDF-') || !bytes.subarray(-2048).includes('%%EOF')) return bad;
       return null;
@@ -187,6 +195,8 @@ export function inspectNoticeFile(name: string, bytes: Buffer): string | null {
       return inspectImage('png', bytes);
   }
 }
+
+export const BAD_FILE = '파일 내용이 확장자와 맞지 않거나 손상된 파일입니다. 확장자를 바꾼 파일은 첨부할 수 없습니다.';
 
 /** 화면 표시용 파일명 — 경로 문자·제어 문자·태그 제거, 확장자는 소문자로 */
 export function noticeDisplayName(name: string): string {
