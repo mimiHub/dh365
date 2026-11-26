@@ -81,14 +81,21 @@ function isValidMp4(b: Buffer): boolean {
 // 압축된 이미지 데이터에 우연히 나올 수 있는 짧은 패턴(<?=, <% 등)은 정상 사진을 막으므로 쓰지 않음
 const EMBEDDED_CODE = /<\?php|<script|<iframe|javascript:/i;
 
+/** 이미지 구조 검사 — 가로·세로 정보가 정상인지, 숨긴 스크립트가 없는지. 문제가 있으면 안내 문구 (공지 첨부도 사용) */
+export function inspectImage(kind: 'jpg' | 'png' | 'gif', bytes: Buffer): string | null {
+  const size = imageSize(kind, bytes);
+  if (!size || size.w < 1 || size.h < 1 || size.w > MAX_IMAGE_SIDE || size.h > MAX_IMAGE_SIDE) return '이미지 파일이 손상되었거나 열 수 없는 형식입니다.';
+  if (EMBEDDED_CODE.test(bytes.toString('latin1'))) return '첨부할 수 없는 내용이 들어 있는 파일입니다.';
+  return null;
+}
+
 /** 서버 최종 검사 — 문제 없으면 판별한 형식, 있으면 안내 문구 */
 export function inspectFile(slot: 'image' | 'video', name: string, bytes: Buffer): { kind: FileKind } | { error: string } {
   const basic = checkFile(name, bytes.length, bytes.subarray(0, SNIFF_BYTES), slot);
   if ('error' in basic) return basic;
   if (slot === 'image') {
-    const size = imageSize(basic.kind, bytes);
-    if (!size || size.w < 1 || size.h < 1 || size.w > MAX_IMAGE_SIDE || size.h > MAX_IMAGE_SIDE) return { error: '이미지 파일이 손상되었거나 열 수 없는 형식입니다.' };
-    if (EMBEDDED_CODE.test(bytes.toString('latin1'))) return { error: '첨부할 수 없는 내용이 들어 있는 파일입니다.' };
+    const err = inspectImage(basic.kind as 'jpg' | 'png' | 'gif', bytes);
+    if (err) return { error: err };
   } else if (!isValidMp4(bytes)) {
     return { error: '동영상 파일이 손상되었거나 MP4 형식이 아닙니다.' };
   }

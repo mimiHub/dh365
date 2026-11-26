@@ -2,25 +2,24 @@
 
 // 히어로 사진: 노트·만년필 — 'Notes' 글씨와 펜촉이 보이게 세로 62% 지점 기준
 const heroImg = '/images/notice-hero.jpg';
-import { NOTICES, noticePath } from '../../data/notices';
+import { noticePath, type NoticeListItem } from '@/lib/notice/rules';
 import { useListQuery } from '../../hooks/useListQuery';
 import { Icon, Pagination, cx } from '../../components/ui';
-import { BoardTable, CommentCount, EmptyState, ListHead, SearchBox, StatusChip, SubHero } from '../../components/page';
+import { BoardTable, EmptyState, ListHead, SearchBox, StatusChip, SubHero } from '../../components/page';
 import s from './Notice.module.css';
 
 const PAGE_SIZE = 10;
-// 고정 공지는 맨 위로 (나머지는 데이터 순서 = 최신순 그대로). sort는 원본을 바꾸므로 복사본에서
-const ITEMS = [...NOTICES].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
 
 /**
  * 공지사항 — /notice (?q= &page=)  고객센터
  * 자료실·견적문의와 같은 조각(목록 머리·검색·게시판 표·페이지). 다른 점은 표에 넘기는 props뿐:
  * - highlight: 고정 공지 줄 강조
  * - 번호 칸: 고정 공지는 '공지' 칩, 모바일에서도 이름 없이 칩만(mobile 함수)
- * - title.after: 댓글 수
+ * - title.after: 첨부 파일 표시
+ * 목록은 서버(page.tsx)가 DB에서 숨김을 뺀 글을 순서대로(공지 먼저, 등록일 최신순) 읽어 넘김
  */
-export function NoticePage() {
-  const lq = useListQuery({ items: ITEMS, pageSize: PAGE_SIZE, path: noticePath() });
+export function NoticePage({ items }: { items: NoticeListItem[] }) {
+  const lq = useListQuery({ items, pageSize: PAGE_SIZE, path: noticePath() });
 
   return (
     <>
@@ -43,7 +42,11 @@ export function NoticePage() {
               text: it.title,
               state: { from: lq.here },
               icon: <Icon name="file" size={15} />,
-              after: <CommentCount count={it.comments ?? 0} />,
+              after: it.files ? (
+                <span className={s.clip} aria-label={`첨부 ${it.files}개`}>
+                  <Icon name="clip" size={14} />
+                </span>
+              ) : undefined,
             })}
             columns={[
               {

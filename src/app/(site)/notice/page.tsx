@@ -1,8 +1,9 @@
+import { listPublicNotices } from '@/lib/server/notice';
 import { NoticePage } from '@/views/notice/NoticePage';
 
-// 검색어·페이지(?q= &page=)를 서버 렌더에서도 읽도록 요청마다 렌더
+// DB 공지 목록(숨김 제외) + 검색어·페이지(?q= &page=) — 요청마다 새로 읽음
 export const dynamic = 'force-dynamic';
 
 export default function Page() {
-  return <NoticePage />;
+  return <NoticePage items={listPublicNotices()} />;
 }

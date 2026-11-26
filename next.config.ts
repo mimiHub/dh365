@@ -21,7 +21,13 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false, // 응답에 'X-Powered-By: Next.js'를 넣지 않음 (서버 정보 노출 최소화)
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    // 첨부 내려받기 — 공통 CSP가 라우트에서 넣은 값을 덮어쓰므로, 같은 키를 뒤에 다시 지정(뒤가 이김)해 스크립트 실행을 막음
+    const fileCsp = [{ key: 'Content-Security-Policy', value: "default-src 'none'; img-src 'self'; media-src 'self'; sandbox" }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/notice/files/:id', headers: fileCsp },
+      { source: '/admin/files/:id', headers: fileCsp },
+    ];
   },
 };
 

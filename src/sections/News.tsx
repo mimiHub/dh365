@@ -1,14 +1,20 @@
 import { ARCHIVES } from '../data/site';
-import { NOTICES, noticePath } from '../data/notices';
-
-// 메인에는 3건 — 고정 공지 먼저, 그다음 최신 순
-const LATEST = [...NOTICES].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)).slice(0, 3);
+import { formatNoticeDate, noticePath } from '@/lib/notice/rules';
 import { MoreLink, SmartLink, cx } from '../components/ui';
 import { useReveal } from '../hooks/useReveal';
 import s from './News.module.css';
 
+/** 메인에 보여 줄 공지 — 서버(app/(site)/page.tsx)가 DB에서 숨김을 뺀 앞 3건(공지 먼저, 최신순)을 넘김 */
+export interface NewsNotice {
+  id: number;
+  title: string;
+  createdAt: number;
+  /** 본문 첫 줄 */
+  summary: string;
+}
+
 /** 소식·자료실 — Navy 섹션. 왼쪽 공지사항 리스트, 오른쪽 자료실 바로가기 2×2 */
-export function News() {
+export function News({ notices }: { notices: NewsNotice[] }) {
   const ref = useReveal<HTMLElement>();
   return (
     <section id="news" data-theme="dark" className={cx('section', s.news)} ref={ref} aria-labelledby="news-title">
@@ -23,13 +29,12 @@ export function News() {
               <MoreLink href={noticePath()}>MORE</MoreLink>
             </div>
             <ul className={s.notices}>
-              {LATEST.map((n) => (
+              {notices.map((n) => (
                 <li key={n.id}>
                   <SmartLink href={noticePath(n.id)} className={s.notice}>
-                    {/* 등록일을 받으면 날짜, 그 전엔 고정 공지만 'NOTICE' 표시 */}
-                    {n.date ? <time className={s.date}>{n.date}</time> : n.pinned && <span className={s.date}>NOTICE</span>}
+                    <time className={s.date} dateTime={new Date(n.createdAt).toISOString().slice(0, 10)}>{formatNoticeDate(n.createdAt)}</time>
                     <span className={s.nTitle}>{n.title}</span>
-                    {n.body && <span className={s.summary}>{n.body.split('\n')[0]}</span>}
+                    {n.summary && <span className={s.summary}>{n.summary}</span>}
                   </SmartLink>
                 </li>
               ))}

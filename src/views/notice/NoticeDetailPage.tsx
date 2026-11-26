@@ -2,26 +2,21 @@
 
 // 히어로 사진: 노트·만년필 — 'Notes' 글씨와 펜촉이 보이게 세로 62% 지점 기준
 const heroImg = '/images/notice-hero.jpg';
-import { Navigate, useLocation, useParams } from '@/lib/router';
-import { NOTICES, noticePath } from '../../data/notices';
+import { useLocation } from '@/lib/router';
+import { formatFileSize, formatNoticeDate, noticeFilePath, noticePath, type NoticeDetail, type NoticeLink } from '@/lib/notice/rules';
 import { Button, cx } from '../../components/ui';
-import { PostHeader, PostNav, StatusChip, SubHero } from '../../components/page';
+import { AttachmentList, PostHeader, PostNav, RichContent, StatusChip, SubHero } from '../../components/page';
 import s from './Notice.module.css';
 
-const ITEMS = [...NOTICES].sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned)); // 목록과 같은 순서 → 이전·다음이 목록과 맞음
-
-/** 공지사항 상세 — /notice/:id */
-export function NoticeDetailPage() {
-  const { id } = useParams();
+/**
+ * 공지사항 상세 — /notice/:id
+ * 서버(page.tsx)가 숨기지 않은 글만 읽어(조회수 +1) 넘김. 본문 HTML은 서버에서 허용 태그만 남긴 값.
+ * 이전·다음 글은 목록과 같은 순서(공지 먼저, 등록일 최신순)
+ */
+export function NoticeDetailPage({ item, newer, older }: { item: NoticeDetail; newer?: NoticeLink; older?: NoticeLink }) {
   const location = useLocation();
-  const idx = ITEMS.findIndex((it) => it.id === Number(id));
-  const item = ITEMS[idx];
-  if (!item) return <Navigate to={noticePath()} replace />;
-
   const backTo = (location.state as { from?: string } | null)?.from ?? noticePath();
-  const newer = ITEMS[idx - 1];
-  const older = ITEMS[idx + 1];
-  const meta = [item.date, `조회 ${item.views.toLocaleString()}`, item.comments ? `댓글 ${item.comments}` : undefined].filter(Boolean) as string[];
+  const meta = [formatNoticeDate(item.createdAt), `조회 ${item.views.toLocaleString()}`];
 
   return (
     <>
@@ -35,10 +30,12 @@ export function NoticeDetailPage() {
             meta={meta}
           />
 
-          {item.body ? (
-            <p className={s.text}>{item.body}</p>
-          ) : (
-            <p className={s.sample}>원본 본문을 아직 옮기지 못했습니다. 실제 본문은 서버에서 불러옵니다.</p>
+          {item.html && <RichContent html={item.html} className={s.text} />}
+
+          {item.attachments.length > 0 && (
+            <div className={s.files}>
+              <AttachmentList items={item.attachments.map((f) => ({ name: f.name, size: formatFileSize(f.size), href: noticeFilePath(f.id) }))} />
+            </div>
           )}
 
           <PostNav
