@@ -1,0 +1,53 @@
+/* 관리자 시공사례 — 목록·순서 변경·편집 (자료실 관리와 같은 모양) */
+.tabs { margin: var(--space-5) 0 var(--space-4); }
+.titleLink { color: var(--ink); font-weight: 600; text-decoration: none; }
+.titleLink:hover { color: var(--accent-text); text-decoration: underline; }
+.titleLink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+.thumb { display: block; width: 88px; aspect-ratio: 4 / 3; margin: 0 auto; border-radius: var(--radius-sm); object-fit: cover; background: var(--surface-alt); flex: none; }
+.noThumb { display: grid; place-items: center; font-size: 12px; color: var(--ink-subtle); }
+.switchCell { display: inline-flex; }
+.muted { margin: 0; color: var(--ink-subtle); font-size: 14px; }
+.hiddenTag { display: inline-block; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--surface-alt); color: var(--ink-muted); font-size: 12px; font-weight: 600; }
+.siteLink { font-size: 14px; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
+
+/* 순서 변경 줄 */
+.orderRow { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+.orderRow .thumb { width: 72px; margin: 0; }
+.grip { color: var(--ink-subtle); letter-spacing: -3px; font-weight: 700; user-select: none; }
+.orderNo { min-width: 2ch; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink-muted); text-align: right; }
+.orderText { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); flex: 1; min-width: 0; font-size: 15px; }
+.orderCat { font-size: 12px; font-weight: 600; color: var(--accent-text); }
+.up { transform: rotate(90deg); }
+
+/* 편집 */
+.stack { margin-top: var(--space-5); }
+.form { display: flex; flex-direction: column; gap: var(--space-5); }
+.switchRow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.switchRow > button { min-width: 120px; }
+.note { margin: var(--space-3) 0 0; font-size: 13px; color: var(--ink-subtle); }
+.editorActions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
+.deleteBtn { margin-right: auto; }
+
+/* 사진 — 바탕화면에서 끌어다 놓기 영역 + 바둑판 */
+.dropZone { border-radius: var(--radius-md); transition: background-color .2s ease, outline-color .2s ease; outline: 2px dashed transparent; outline-offset: 4px; }
+.dropping { outline-color: var(--accent); background: var(--accent-soft); }
+.emptyDrop { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); width: 100%; min-height: 200px; border: 1.5px dashed var(--line-strong); border-radius: var(--radius-md); background: var(--surface-alt); font: inherit; color: var(--ink-muted); cursor: pointer; }
+.emptyDrop:hover { color: var(--accent-text); }
+.emptyDrop:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.emptyTitle { font-size: 14px; font-weight: 600; }
+
+.photo { margin: 0; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: var(--surface); }
+.photoError { border-color: var(--fire-text); }
+.photoThumb { position: relative; display: block; aspect-ratio: 4 / 3; background: #0b1424; }
+.photoThumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cover { position: absolute; top: 6px; left: 6px; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; }
+.photoState { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-2); background: rgb(11 20 36 / .65); color: #fff; font-size: 13px; font-weight: 600; text-align: center; }
+.photoError .photoState { background: rgb(120 20 20 / .75); }
+.photoBar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: 4px 4px 4px var(--space-2); }
+.photoNo { font-size: 13px; font-weight: 600; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.photoTools { display: inline-flex; gap: 2px; flex: none; }
+.iconBtn { display: inline-flex; padding: 6px; border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-subtle); cursor: pointer; }
+.iconBtn:hover:not(:disabled) { color: var(--accent-text); background: var(--surface-alt); }
+.iconBtn.danger:hover:not(:disabled) { color: var(--fire-text); }
+.iconBtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.iconBtn:disabled { cursor: not-allowed; opacity: 0.35; }

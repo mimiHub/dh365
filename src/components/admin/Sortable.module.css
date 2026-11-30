@@ -1,0 +1,17 @@
+/* 드래그 정렬 목록 — 사진 바둑판(grid) / 한 줄씩(rows) */
+.list { margin: 0; padding: 0; list-style: none; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--space-3); }
+.rows { display: flex; flex-direction: column; gap: var(--space-2); }
+
+.item { position: relative; cursor: grab; transition: opacity .15s ease; }
+.item[draggable='false'] { cursor: default; }
+.item:active { cursor: grabbing; }
+.dragging { opacity: 0.4; }
+
+/* 놓일 자리 표시 — 앞으로 끌면 왼쪽(위), 뒤로 끌면 오른쪽(아래)에 선 */
+.overBefore::before,
+.overAfter::after { content: ''; position: absolute; z-index: 2; background: var(--accent); border-radius: 2px; pointer-events: none; }
+.grid .overBefore::before { top: 0; bottom: 0; left: calc(var(--space-3) / -2 - 2px); width: 4px; }
+.grid .overAfter::after { top: 0; bottom: 0; right: calc(var(--space-3) / -2 - 2px); width: 4px; }
+.rows .overBefore::before { left: 0; right: 0; top: calc(var(--space-2) / -2 - 2px); height: 4px; }
+.rows .overAfter::after { left: 0; right: 0; bottom: calc(var(--space-2) / -2 - 2px); height: 4px; }

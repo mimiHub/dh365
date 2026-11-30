@@ -2,13 +2,14 @@ import 'server-only';
 import Database from 'better-sqlite3';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
+import { createCasesTables } from './casesSchema';
 import { createLibraryTables } from './librarySchema';
 import { createNoticeTables } from './noticeSchema';
 import { FAQ_SEED } from './faqSeed';
 import { hashPassword } from './password';
 
 /**
- * 사이트 DB(관리자·견적문의·공지사항·FAQ·자료실) — SQLite 파일 하나 (기본 data/admin.db, ADMIN_DB_PATH로 변경).
+ * 사이트 DB(관리자·견적문의·공지사항·FAQ·자료실·시공사례) — SQLite 파일 하나 (기본 data/admin.db, ADMIN_DB_PATH로 변경).
  * 처음 열 때 테이블을 만들고, 관리자 계정이 없으면 .env의 ADMIN_ID / ADMIN_EMAIL / ADMIN_INITIAL_PASSWORD로 한 번 만든다.
  */
 
@@ -166,6 +167,7 @@ export function getDb(): Database.Database {
     createFaqs(store.__dhAdminDb);
     createNoticeTables(store.__dhAdminDb); // 공지사항 (2026-11-26 추가)
     createLibraryTables(store.__dhAdminDb); // 자료실 (2026-11-26 추가)
+    createCasesTables(store.__dhAdminDb); // 시공사례 (2026-11-30 추가)
     schemaChecked = true;
   }
   return store.__dhAdminDb;

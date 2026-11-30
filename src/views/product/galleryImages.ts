@@ -1,7 +1,7 @@
 // 제품 상세 상단 갤러리 사진 — 제품(slug)별 여러 장. 첫 장이 대표 사진.
 // 사진은 모두 같은 4:3 칸에 object-fit: cover로 들어가므로 원본 비율이 달라도 크기가 같게 보임.
 // 구조 상세 사진(ProductPage의 DETAIL_IMAGES)은 여기 적지 않음 — 있으면 갤러리 2번째 장에 자동으로 들어감
-// [시공사례] 표시 사진은 메인 시공사례(site.ts CASES)에서 해당 제품으로 분류된 현장 사진 → 클라이언트 확인 필요
+// [시공사례] 표시 사진은 기존 시공사례(현재는 DB, 원본 목록은 src/lib/server/casesSeed.ts)에서 해당 제품으로 분류된 현장 사진 → 클라이언트 확인 필요
 const screenShutterImg = '/images/product-screen-shutter.png';
 const steelShutterImg = '/images/product-steel-shutter.png';
 const steelBannerImg = '/images/banner-steel-shutter.jpg';

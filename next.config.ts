@@ -35,6 +35,7 @@ const nextConfig: NextConfig = {
       { source: '/admin/files/:id', headers: fileCsp },
       { source: '/library/files/:id', headers: fileCsp },
       { source: '/library/images/:id', headers: fileCsp },
+      { source: '/cases/images/:id', headers: fileCsp },
     ];
   },
 };

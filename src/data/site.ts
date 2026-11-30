@@ -153,42 +153,7 @@ export const PRODUCTS: Product[] = [
   { key: 'security', name: '방범셔터', nameEn: 'Security Shutter', description: '상가·창고 출입구의 침입을 막는 방범용 셔터.', tags: ['방범'] },
 ];
 
-export interface CaseItem {
-  id: number;
-  product: string; // PRODUCTS.key
-  title: string;
-}
-
-// 시공사례 — 현재 사이트에 게시물이 없어 [가안] 자리표시
-export const CASES: CaseItem[] = [
-  { id: 1, product: 'screen', title: '인천남동물류센터 하역장 스크린방화셔터' },
-  { id: 2, product: 'steel', title: '자동차 부품공장 철재방화셔터' },
-  { id: 27, product: 'steel', title: '아산시 배방읍 세교리 근린생활 지하주차장' },
-  { id: 28, product: 'steel', title: '대구 골프연습장 철재방화셔터(인정제품)' },
-  { id: 3, product: 'smoke', title: '푸드코트 제연스크린 시공' },
-  { id: 4, product: 'screen', title: '안산성곡물류센터 하역장 스크린방화셔터' },
-  { id: 5, product: 'wind', title: '수소충전소 내풍압셔터 설치(방폭형)' },
-  { id: 6, product: 'security', title: '타공셔터' },
-  { id: 7, product: 'screen', title: '스크린방화셔터 무선제어기 시공' },
-  { id: 8, product: 'wired', title: '망입유리 설치현장' },
-  { id: 9, product: 'steel', title: 'OO식품 물류창고 철제방화셔터' },
-  { id: 10, product: 'smoke', title: '생명 본사 연화장 제연스크린 시공' },
-  { id: 12, product: 'wind', title: '인천 금곡동 푸드존 단열내풍압셔터' },
-  { id: 13, product: 'steel', title: '아파트 지하주차장 철제방화셔터' },
-  { id: 14, product: 'screen', title: '인천대학교 해양클러스터관' },
-  { id: 15, product: 'screen', title: '구미 사곡초등학교 철재→스크린 교체공사' },
-  { id: 16, product: 'screen', title: '공주대학교 사범대학 스크린방화셔터 시공' },
-  { id: 17, product: 'screen', title: '광주공고 스크린방화셔터(인정제품)' },
-  { id: 18, product: 'screen', title: '염작초등학교 스크린방화셔터 보수공사' },
-  { id: 19, product: 'smoke', title: '기업직원식당 제연스크린 시공' },
-  { id: 20, product: 'wired', title: '수피아연회장 망입유리 시공' },
-  { id: 21, product: 'wired', title: 'OO대학교 망입유리 시공' },
-  { id: 22, product: 'wind', title: '취수장 내풍압셔터' },
-  { id: 23, product: 'wind', title: '알루미늄 고속셔터' },
-  { id: 24, product: 'wind', title: 'OO차고지 내풍압셔터' },
-  { id: 25, product: 'security', title: '웨이브셔터' },
-  { id: 26, product: 'security', title: '파이프셔터' },
-];
+// 시공사례는 DB에서 관리 (관리자 > 시공사례, src/lib/server/cases.ts). 기존 27건은 src/lib/server/casesSeed.ts로 옮김
 
 export const ARCHIVES = [
   { label: '시방서·일람표 및 설계도면', en: 'SPECIFICATION', href: '/library/spec' },

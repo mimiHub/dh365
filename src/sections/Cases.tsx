@@ -1,23 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@/lib/router';
-import { CASES, PRODUCTS } from '../data/site';
+import { CASE_CATEGORIES, caseCategoryName, type CaseItem, type CaseKey } from '@/lib/cases/rules';
 import { Badge, Button, Media, MoreLink, SectionHeading, Tabs, cx, type TabItem } from '../components/ui';
 import { useReveal } from '../hooks/useReveal';
 import { MOBILE, useMediaQuery } from '../hooks/useMediaQuery';
-import { CASE_IMAGES } from '../data/caseImages';
 import s from './Cases.module.css';
 
-type Filter = 'all' | (typeof PRODUCTS)[number]['key'];
+type Filter = 'all' | CaseKey;
 
 // 처음에 보여줄 개수 = 더보기 한 번에 늘어나는 개수. 모바일은 카드가 1열로 길게 쌓이므로 2개씩
 const PAGE_SIZE = { desktop: 6, mobile: 2 };
-const TABS: TabItem<Filter>[] = [{ value: 'all', label: '전체' }, ...PRODUCTS.map((p) => ({ value: p.key, label: p.name }))];
-const nameOf = (key: string) => PRODUCTS.find((p) => p.key === key)?.name ?? '';
+const TABS: TabItem<Filter>[] = [{ value: 'all', label: '전체' }, ...CASE_CATEGORIES.map((c) => ({ value: c.key, label: c.name }))];
 
+/** 메인에 넘겨 줄 모양 — 카드에는 대표 사진(첫 장)만 씀 */
+export type HomeCase = Pick<CaseItem, 'id' | 'category' | 'title'> & { cover?: string };
 
-
-/** 시공사례 — 제품별 탭 필터 + 3열 그리드 + 더보기 */
-export function Cases() {
+/** 시공사례 — 제품별 탭 필터 + 3열 그리드 + 더보기 (사례는 DB에서, 관리자가 정한 순서) */
+export function Cases({ cases }: { cases: HomeCase[] }) {
   const [filter, setFilter] = useState<Filter>('all');
   const pageSize = useMediaQuery(MOBILE) ? PAGE_SIZE.mobile : PAGE_SIZE.desktop;
   // '몇 개'가 아니라 '몇 페이지'를 state로 둠 → 화면 폭이 바뀌어도 개수가 pageSize에 맞춰 자동 계산됨
@@ -27,8 +26,8 @@ export function Cases() {
   const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
   const focusFrom = useRef<number | null>(null);
 
-  // 필터 결과(파생 데이터)는 state가 아니라 계산으로 — 원본(CASES)과 filter만 state/상수로 둠
-  const list = useMemo(() => (filter === 'all' ? CASES : CASES.filter((c) => c.product === filter)), [filter]);
+  // 필터 결과(파생 데이터)는 state가 아니라 계산으로 — 원본(cases)과 filter만 state/props로 둠
+  const list = useMemo(() => (filter === 'all' ? cases : cases.filter((c) => c.category === filter)), [cases, filter]);
   const shown = list.slice(0, visible);
   const hasMore = list.length > visible;
 
@@ -68,14 +67,14 @@ export function Cases() {
                 {shown.map((c, i) => (
                   <li key={c.id} className={cx(i >= pageSize && s.added)}>
                     <Link
-                      to={`/cases/${c.product}`}
+                      to={`/cases/${c.category}`}
                       className={s.card}
                       ref={(el) => {
                         cardRefs.current[i] = el;
                       }}
                     >
-                      <Media className={s.media} src={CASE_IMAGES[c.id]} alt={CASE_IMAGES[c.id] ? c.title : undefined} label="IMAGE — 현장 사진" />
-                      <Badge tone="accent" className={s.badge}>{nameOf(c.product)}</Badge>
+                      <Media className={s.media} src={c.cover} alt={c.cover ? c.title : undefined} label="IMAGE — 현장 사진" />
+                      <Badge tone="accent" className={s.badge}>{caseCategoryName(c.category)}</Badge>
                       <h3 className={s.title}>{c.title}</h3>
                     </Link>
                   </li>
