@@ -20,6 +20,45 @@
 
 OS는 신청 시 **Ubuntu 24.04** 선택 기준 (Rocky 9도 가능하나 명령어가 다름).
 
+> 2026-12-02 실제 서버(`139.162.72.176`, Ubuntu 24.04.5, x86_64)에 아래 절차로 준비 완료.
+
+### 접속 — SSH 키 (비밀번호 저장 금지)
+
+root 비밀번호는 저장소·`.env`·메모 어디에도 적지 않는다 (비상용으로 비밀번호 관리자에만 보관). 작업자 PC에서 서버 전용 키로 접속한다.
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/dh365 -C "dh365-deploy"   # 키 암호는 비워 둠 (Claude Code가 접속할 수 있게)
+ssh-copy-id -i ~/.ssh/dh365.pub root@서버IP              # root 비밀번호는 이때 한 번만 입력
+```
+
+`~/.ssh/config`에 등록하면 `ssh dh365`로 접속된다.
+
+```
+Host dh365
+  HostName 서버IP
+  User root
+  IdentityFile ~/.ssh/dh365
+  IdentitiesOnly yes
+```
+
+- 카페24 서버에는 **fail2ban**이 미리 설치되어 있어 로그인을 여러 번 틀리면 접속한 IP가 한동안 차단된다. 비밀번호가 거부되면 한/영 입력 상태·복사한 값의 공백부터 확인한다.
+
+### 카페24가 미리 설치해 둔 서비스 — 끈다
+
+이 사이트는 Nginx + Node + SQLite만 쓴다. 아래는 쓰지 않으므로 끈다 (지우지 않으므로 `systemctl enable --now 이름`으로 다시 켤 수 있음).
+
+| 서비스 | 끄는 이유 |
+| --- | --- |
+| `vsftpd` (FTP, 21번 포트 외부 공개) | 배포는 SSH(rsync)로 함. FTP는 비밀번호가 암호화되지 않음 |
+| `mariadb` (MySQL, 서버 안에서만 접속) | DB는 SQLite. 메모리만 차지 |
+| `apache2` | 80번 포트를 Nginx와 다툼. 설치 상태로는 ModSecurity 설정 오류로 시작에 실패하지만 자동 시작이 켜져 있음. `/var/www/html/index.html`에 Apache 기본 페이지가 남아 있어, 배포 전 Nginx 기본 사이트가 이 페이지를 보여 줌 (Apache가 실행 중인 것이 아님) |
+
+```bash
+sudo systemctl disable --now vsftpd mariadb apache2
+```
+
+`fail2ban`은 그대로 둔다.
+
 ```bash
 # Node.js 24 (서버와 빌드 PC의 Node 메이저 버전을 맞춤)
 curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash -
@@ -56,6 +95,8 @@ chmod 600 /srv/dh365/.env
 
 ### 메모리 여유 (스왑 1GB — 권장)
 
+카페24 서버에는 스왑 파티션(496MB)이 이미 있다 (`swapon --show`로 확인). 합쳐서 1GB가 되도록 512MB 파일을 더했다 (2026-12-02). 스왑이 없는 서버면 아래처럼 1G로 만든다.
+
 ```bash
 sudo fallocate -l 1G /swapfile && sudo chmod 600 /swapfile
 sudo mkswap /swapfile && sudo swapon /swapfile
@@ -65,6 +106,13 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ### 방화벽
 
 카페24 콘솔 방화벽과 서버 방화벽 모두 **22(SSH), 80, 443**만 연다. 3000 포트는 열지 않는다.
+
+서버 방화벽(ufw)은 처음에 꺼져 있다. **SSH를 먼저 허용한 뒤** 켠다 (순서가 바뀌면 접속이 끊김).
+
+```bash
+sudo ufw allow OpenSSH && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp
+sudo ufw --force enable && sudo ufw status
+```
 
 ## 2. Nginx + HTTPS
 
@@ -111,10 +159,14 @@ rm -rf release && mkdir release
 cp -R .next/standalone/. release/
 cp -R .next/static release/.next/static
 cp -R public release/public
+# ⚠ standalone 빌드가 PC의 .env(개발용 비밀 값)를 같이 복사함 → 반드시 지움 (서버는 /srv/dh365/.env만 씀)
+rm -f release/.env*
 
 # 업로드 (예: rsync — Windows면 WinSCP 등으로 release 폴더 내용을 그대로 올림)
-rsync -az --delete release/ 사용자@서버IP:/srv/dh365/app/
+rsync -az --delete --exclude='.env*' release/ dh365:/srv/dh365/app/
 ```
+
+- `.next/standalone`에는 빌드한 PC의 `.env`가 들어간다 (2026-12-02 첫 배포 때 확인). 그대로 올리면 개발용 비밀번호가 서버에 남고, Next가 앱 폴더의 `.env`도 읽으므로 운영 값과 섞일 수 있다.
 
 - `release/` 폴더는 커밋하지 않는다 (`.gitignore` 등록됨).
 - `--delete`는 `/srv/dh365/app/`만 정리한다. DB는 `/srv/dh365/data/`에 있어 영향 없음.
@@ -138,6 +190,19 @@ pm2 status
 pm2 logs dh365 --lines 50   # SMTP 미설정이면 메일 내용도 여기 찍힘
 curl -I https://도메인/admin  # 307 → /admin/login 이면 정상
 ```
+
+## 현재 운영 상태 (2026-12-02 첫 배포)
+
+| 항목 | 상태 |
+| --- | --- |
+| 서버 | `139.162.72.176` (Ubuntu 24.04.5, Node 24.23, Nginx 1.24, PM2 — 재부팅 시 자동 시작 `pm2-root`) |
+| 접속 | `http://139.162.72.176` (HTTP만). Nginx 설정은 `default_server` + `server_name dh365.co.kr www.dh365.co.kr 139.162.72.176` |
+| `APP_URL` | 임시로 `http://139.162.72.176`. 앱이 같은 출처 검사를 `APP_URL`로 하므로 접속 주소와 같아야 문의 등록·관리자 처리가 됨 |
+| 관리자 로그인 | HTTPS 전이라 **로그인이 유지되지 않음** (운영 쿠키에 Secure) |
+| 관리자 계정 | 아이디·이메일은 작업자 PC `.env`와 같음. 초기 비밀번호는 서버 `/srv/dh365/.env`의 `ADMIN_INITIAL_PASSWORD`에만 있음 (`ssh dh365 grep ADMIN_INITIAL /srv/dh365/.env`로 확인 → 첫 로그인 후 변경) |
+| 데이터 | 서버 DB를 새로 만들어 기존 공지 8·자료실 12·FAQ 13·시공사례 27건이 자동으로 들어감 (작업자 PC의 DB는 올리지 않음) |
+
+**DNS 이전 날 할 일**: dh365.co.kr(·www) A 레코드를 서버 IP로 변경 → 반영 확인 → `certbot --nginx -d dh365.co.kr -d www.dh365.co.kr` → `/srv/dh365/.env`의 `APP_URL=https://dh365.co.kr` → `pm2 restart dh365`. DNS를 바꾸는 순간 기존 사이트가 내려가므로 날짜는 고객과 정한다.
 
 ## 4. 메일 발송 (확인 필요)
 
