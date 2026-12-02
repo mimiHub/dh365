@@ -1,5 +1,5 @@
 const logo = '/images/logo.png';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from '@/lib/router';
 import { NAV, COMPANY, type NavItem } from '../../data/site';
 import { Button, SmartLink, cx } from '../ui';
@@ -23,6 +23,31 @@ const isCurrentPage = (href: string, pathname: string) => {
 };
 
 /**
+ * 흰 배경 헤더 강제 — 히어로가 없는 화면(오류·404·점검 등 상태 페이지)이 켜 둠.
+ * 주소가 '/'인 채로 메인에서 오류가 나면 헤더가 '메인 히어로 위'로 판단해 투명+흰 글자가 되어
+ * 밝은 배경 위에서 로고·메뉴가 안 보였음 → 화면이 떠 있는 동안 요청 수를 세어 헤더가 구독
+ */
+let solidRequests = 0;
+const solidListeners = new Set<() => void>();
+const emitSolid = () => solidListeners.forEach((fn) => fn());
+const subscribeSolid = (fn: () => void) => {
+  solidListeners.add(fn);
+  return () => {
+    solidListeners.delete(fn);
+  };
+};
+export function useForceSolidHeader() {
+  useEffect(() => {
+    solidRequests += 1;
+    emitSolid();
+    return () => {
+      solidRequests -= 1;
+      emitSolid();
+    };
+  }, []);
+}
+
+/**
  * GNB — 히어로 위에서는 투명+흰 글자, 스크롤하거나 메뉴에 마우스를 올리면 흰 배경.
  * PC: 1뎁스 hover 시 전체 2뎁스를 한 번에 펼치는 '전체형 드롭다운'
  * 모바일(≤1024): 햄버거 → 전체화면 메뉴 + 아코디언
@@ -32,6 +57,7 @@ export function Header() {
   // 투명 헤더는 메인 히어로 위에서만. 하위 페이지는 상단에 흰 카테고리 탭이 붙으므로 처음부터 흰 배경
   const { pathname } = useLocation();
   const isHome = pathname === '/';
+  const forceSolid = useSyncExternalStore(subscribeSolid, () => solidRequests > 0, () => false);
   const currentIdx = NAV.findIndex((item) => isCurrentSection(item, pathname));
   const [megaOpen, setMegaOpen] = useState(false);
 
@@ -54,7 +80,7 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openIdx, setOpenIdx] = useState<number | null>(0);
   // 모바일 메뉴가 열리면 헤더는 투명 + 흰 글자(네이비 오버레이 위에 떠 있음)
-  const solid = (scrolled || megaOpen || !isHome) && !mobileOpen;
+  const solid = (scrolled || megaOpen || !isHome || forceSolid) && !mobileOpen;
 
   // 모바일 메뉴가 열려 있으면 배경 스크롤 잠금 + ESC로 닫기
   useEffect(() => {
