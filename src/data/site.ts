@@ -28,6 +28,7 @@ export const NAV: NavItem[] = [
       { label: '알루미늄셔터', href: '/products/aluminum' },
       { label: '스피드도어', href: '/products/speed-door' },
       { label: '오버헤드도어', href: '/products/overhead-door' },
+      { label: '단열내풍압셔터 / 복합셔터', href: '/products/new' },
     ],
   },
   {

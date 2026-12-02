@@ -26,6 +26,7 @@ const caseWindGeumgokImg = '/images/case-wind-geumgok-foodzone.png';
 const caseSecurityPipeImg = '/images/case-security-pipe.png';
 const waveImg = '/images/product-wave.jpg';
 const wave2Img = '/images/product-wave-2.jpg';
+const steelWindInsulatedImg = '/images/product-steel-wind-insulated.jpg';
 
 export interface GalleryImage {
   src: string;
@@ -80,4 +81,5 @@ export const PRODUCT_GALLERY: Partial<Record<string, GalleryImage[]>> = {
     { src: overheadDoorImg, alt: '오버헤드도어 정면' },
     { src: overheadBannerImg, alt: '물류창고 오버헤드도어 개방 모습' },
   ],
+  'steel-wind-insulated': [{ src: steelWindInsulatedImg, alt: '실내 출입구에 설치된 그레이 단열내풍압셔터' }],
 };

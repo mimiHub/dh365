@@ -7,7 +7,7 @@
 //   (카탈로그 문구 일부가 타사 브로슈어 문장 그대로라 원문 사용을 피함)
 // - todo : 카탈로그에 내용이 없거나 서로 맞지 않는 부분 (화면에는 표시하지 않음 — 클라이언트 확인 요청서로 정리)
 
-export type ProductCategory = 'screen' | 'steel' | 'aluminum' | 'speed-door' | 'overhead-door';
+export type ProductCategory = 'screen' | 'steel' | 'aluminum' | 'speed-door' | 'overhead-door' | 'new';
 
 export interface SpecRow {
   label: string;
@@ -35,6 +35,14 @@ export interface TestReport {
   /** 차열성: 60분 시점 평균·최대 온도와 기준 */
   heat?: { avg: number; avgLimit: number; max: number; maxLimit: number };
   note: string; // 성적서 원문 단서 조항
+  /** 제목 옆 배지 (기본: '60분 전 항목 적합' — 방화 성적서용) */
+  badge?: string;
+  /** 결과표 열 제목 바꾸기 (기본: 시험항목 / 기준 / 시간 / 결과) */
+  columns?: [string, string, string, string];
+  /** 원본 스캔 이미지가 몇 쪽인지 (기본: '3쪽') */
+  scanPage?: string;
+  /** 'cert'면 품질인정서 — 정보 라벨을 인정기관·인정번호·인정업체… 로 바꿔 표시 */
+  kind?: 'report' | 'cert';
 }
 
 export interface ProductDetail {
@@ -61,6 +69,18 @@ export interface ProductDetail {
   steps?: { title: string; heading: string; items: { title: string; body: string }[] };
   /** 선택 가능한 색상 — hex는 화면 표시용 근사색 */
   colors?: { name: string; nameEn: string; hex: string; vision?: boolean }[];
+  /** 색상 블록 제목·안내문 바꾸기 (기본: DOOR COLOR / 도어 색상 / 시트 색상 안내 — 스피드도어용) */
+  colorsHead?: { en: string; title: string; lead: string };
+  /** true면 색상을 별도 블록 대신 사양 섹션의 도면(사진) 아래에 견본으로 표시 — 제목은 colorsHead.title, 안내는 colorsHead.lead */
+  colorsInSpec?: boolean;
+  /** 비교 — [우리 제품 사진 카드 | 비교 대상 사진 카드] + 항목별 비교표 (사진은 ProductPage의 COMPARE_IMAGES, ours·others 순서) */
+  comparison?: {
+    title: string;
+    lead?: string;
+    ours: { label: string; caption: string };
+    others: { label: string; caption: string };
+    rows: { item: string; ours: string; others: string }[];
+  };
   /** 투시창(채광창) 안내 — 그림은 ProductPage의 WINDOW_IMAGES */
   window?: { title: string; spec: string; body: string };
   /** 부착 가능한 센서·조작 장치 */
@@ -80,6 +100,12 @@ export interface ProductDetail {
   slatGroups?: { name: string; nameEn: string; body: string; rows: { thickness: string; total: string; pitch: string }[] }[];
   /** 개폐 방식 — 헤드룸(천장 여유 공간)에 따라 고르는 타입 (그림은 OPEN_TYPE_IMAGES, 같은 순서) */
   openTypes?: { name: string; nameEn: string; headroom: string; body: string }[];
+  /** 작동 순서 — 도면 자리에 [셔터+방화문 그림 + 단계 선택]으로 표시 (복합셔터). 그림 상태는 단계 순서로 정해짐: 평상시·감지·닫힘·대피 */
+  operation?: { title: string; items: { title: string; body: string }[] };
+  /** 설계 시 유의사항 — 번호 카드 블록 */
+  designNotes?: { title: string; body: string }[];
+  /** 성적서 섹션 제목 바꾸기 (기본: TEST REPORT / 공인 시험성적서) */
+  reportsHead?: { en: string; title: string };
   todo?: string[];
 }
 
@@ -180,6 +206,15 @@ export const PRODUCT_CATEGORIES: CategoryInfo[] = [
     summary: '단열·방음·내풍압을 갖춘 패널형 산업용 도어',
     highlight: '*단열·방음·내풍압*을 패널 하나로 해결하는 물류창고·격납고용 도어입니다.',
     slugs: ['overhead-door'],
+  },
+  {
+    // 2026-12-02 추가 — 대한방화 신제품 안내 메일(단열내풍압셔터 소재 변경 · 복합셔터)
+    key: 'new',
+    label: '단열내풍압셔터 / 복합셔터',
+    labelEn: 'New Products',
+    summary: '이중스틸 단열내풍압셔터와 스크린+방화문 복합셔터',
+    highlight: '알루미늄보다 *경제적인 이중스틸 단열내풍압셔터*와, 방화문까지 한 세트로 닫히는 *복합셔터*를 새로 선보입니다.',
+    slugs: ['steel-wind-insulated', 'composite'],
   },
 ];
 
@@ -766,6 +801,195 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
       '협업 업체 상세 페이지의 최대 사이즈 "115,000(W) × 5,000(H)"는 115m라 오기로 보임(11,500?) → 확인 전까지 미표기',
       '협업 업체 이미지(패널·투시창·색상) 사용 허락 확인',
       'DOOR OPEN TYPE 설명 문구가 "HEAD ROOM이 OPEN HEIGHT + 600MM"로 그림 표기(HEAD ROOM : 600MM)와 다름 → 그림 기준으로 정리, 확인 필요',
+    ],
+  },
+  // ─────────────────────────── ⑹ 신제품 (2026-12-02 추가) ───────────────────────────
+  {
+    slug: 'steel-wind-insulated',
+    category: 'new',
+    name: '단열내풍압셔터',
+    nameEn: 'Double Steel Insulated Wind Resistant Shutter',
+    summary: '이중스틸 칼라강판으로 단열과 50m/s 내풍압을 갖춘 셔터',
+    // 출처: 신제품 안내 메일 + 「이중스틸 단열내풍압셔터 설명자료」 + SGS 시험성적서 2종
+    intro:
+      '칼라강판 0.5T 이중스틸 슬랫 속을 경질 폴리우레탄 폼으로 빈틈없이 채운 단열내풍압셔터입니다. 알루미늄 셔터보다 부식에 강하고 도장이 벗겨질 걱정이 적으며, 가격은 알루미늄 대비 약 70% 수준입니다.',
+    features: [
+      { title: '부식에 강한 이중스틸', body: '칼라강판 0.5T 이중스틸을 적용해 알루미늄보다 부식에 강하고 도장이 떨어질 우려가 없습니다.' },
+      { title: '알루미늄 대비 약 70% 가격', body: '같은 성능의 알루미늄 셔터보다 합리적인 가격으로 설계에 반영할 수 있습니다.' },
+      { title: '열관류율 0.815W/㎡K · 기밀 1등급', body: '슬랫 전체에 우레탄을 완전 충진해 측면만 채우는 방식보다 단열 성능이 뛰어납니다.' },
+      { title: '내풍압 50m/s', body: 'KS F 2296 내풍압 시험 160등급(최대 1,600Pa, 약 51m/s)을 통과했습니다.' },
+      { title: '간편한 시공', body: '조인트바를 볼트 없이 피스로 체결합니다.' },
+    ],
+    uses: ['물류센터·공장 출입구', '해안가 시설', '바람이 강한 지역의 외부 개구부'],
+    specs: [
+      { label: '슬랫 재질', value: '컬러강판(이중스틸) 0.5mm' },
+      { label: '슬랫 높이', value: '98mm' },
+      { label: '슬랫 두께', value: '16mm' },
+      { label: '충전재', value: '경질 폴리우레탄 폼(PU Foam)' },
+      { label: '표면마감', value: '분체도장 65μm' },
+      { label: '프레임', value: 'Steel, 폭 50mm (시험체 기준)' },
+      { label: '열관류율', value: '0.815 W/(㎡·K)' },
+      { label: '기밀성(10Pa)', value: '0.00 ㎥/(h·㎡)' },
+      { label: '내풍압', value: '160등급 · 최대 시험압력 1,600Pa (약 51.10m/s)' },
+    ],
+    colors: [
+      { name: '그레이', nameEn: 'GRAY', hex: '#9a9da2' },
+      { name: '그린 베이지', nameEn: 'GREEN BEIGE', hex: '#cdb98f' },
+    ],
+    colorsHead: {
+      en: 'COLOR',
+      title: '색상',
+      lead: '기본 색상 외 다양한 컬러강판 적용 가능 (별도 협의)',
+    },
+    colorsInSpec: true,
+    // 출처: 「이중스틸 단열내풍압셔터 설명자료」 비교표 — 원자료의 회사명(한국방화)은 제품명으로 바꿔 씀
+    comparison: {
+      title: '슬랫 전체가 빈틈없이 단열됩니다',
+      lead: '측면만 채우는 단열셔터와 달리, 슬랫 속 전체에 우레탄을 완전히 충진합니다.',
+      ours: { label: '스틸 단열내풍압셔터', caption: '슬랫 전체 우레탄 완전 충진' },
+      others: { label: '타사 단열셔터', caption: '중앙부 단열재 미충진' },
+      rows: [
+        { item: '슬랫 충진 방식', ours: '슬랫 전체 우레탄 완전 충진', others: '측면부 충진 구조 (내부 미충진)' },
+        { item: '가격 경쟁력', ours: '동급 대비 합리적인 가격', others: '상대적으로 높은 구매 비용' },
+        { item: '내구성 · 내식성', ours: '컬러강판 특유의 우수한 내식성·내구성', others: '환경에 따라 부식 발생 가능' },
+        { item: '유지관리', ours: '변형 및 손상에 강해 유지관리 용이', others: '변형 시 수리 및 교체 비용 발생 가능' },
+        { item: '시공성', ours: '조인트바 볼트 없이 피스 체결', others: '볼트 체결 방식' },
+        { item: '열관류율', ours: '0.815 W/(㎡·K)', others: '—' },
+      ],
+    },
+    certs: [
+      '열관류율·기밀성 시험성적서 (한국에스지에스, K-26-0560-R0)',
+      '내풍압 시험성적서 160등급 (한국에스지에스, K-26-0561-R0)',
+    ],
+    reports: [
+      {
+        title: '열관류율 · 기밀성 시험',
+        lab: '한국에스지에스(주) 건설시험연구원',
+        accreditation: 'KOLAS 공인시험기관',
+        reportNo: 'K-26-0560-R0',
+        client: '주식회사 한국방화',
+        subject: '98mm 스틸 단열(내풍압)셔터',
+        method: 'KS F 2278:2017 (열관류율) · KS F 2292:2019 (기밀성)',
+        testDate: '2026.10.21 ~ 2026.11.03',
+        issueDate: '2026.11.12',
+        specimen: '2,000 × 2,000mm, 프레임 Steel 폭 50mm',
+        results: [
+          { item: '열관류율', criterion: '측정불확도 0.022 (신뢰수준 약 95%, k=2)', time: 'KS F 2278', result: '0.815 W/(㎡·K)' },
+          { item: '기밀성(10Pa)', criterion: '측정불확도 0.01 (신뢰수준 약 95%, k=2)', time: 'KS F 2292', result: '0.00 ㎥/(h·㎡)' },
+        ],
+        note: '이 성적서는 의뢰자가 제시한 시료 및 시료명에 한정된 결과로서 전체제품에 대한 품질을 보증하지 않습니다. (성적서 원문)',
+        badge: '열관류율 0.815',
+        columns: ['시험항목', '측정불확도', '시험방법', '결과'],
+        scanPage: '1쪽',
+      },
+      {
+        title: '내풍압 시험',
+        lab: '한국에스지에스(주) 건설시험연구원',
+        accreditation: 'KOLAS 공인시험기관',
+        reportNo: 'K-26-0561-R0',
+        client: '주식회사 한국방화',
+        subject: '98mm 스틸 단열(내풍압)셔터',
+        method: 'KS F 2296:2019 (등급: KS F 3117 창세트 인용)',
+        testDate: '2026.11.03',
+        issueDate: '2026.11.12',
+        specimen: '성적서 본문 미제공',
+        results: [
+          { item: '내풍압', criterion: '160등급 · 최대 시험압력 1,600Pa (약 163.26kgf/㎡)', time: '풍속 환산', result: '약 51.10m/s' },
+        ],
+        note: '이 성적서는 의뢰자가 제시한 시료 및 시료명에 한정된 결과로서 전체제품에 대한 품질을 보증하지 않습니다. (성적서 원문)',
+        badge: '내풍압 160등급',
+        columns: ['시험항목', '등급 · 시험압력', '구분', '결과'],
+        scanPage: '1쪽',
+      },
+    ],
+    todo: [
+      '시험성적서 2종 의뢰인이 "(주)한국방화"로 되어 있음(대한방화 아님) → 사이트에 성적서 번호를 노출해도 되는지 확인',
+      '설명자료 비교표의 열관류율 칸이 "기입 예정"으로 비어 있음 → 성적서 수치 0.815로 표기함',
+      '성적서 파일명에 "레일 SUS"라 되어 있으나 본문엔 가이드레일 재질 없음 → 가이드레일 사양 확인',
+      '최대 제작 크기 미기재 → 확인',
+      '용도 목록은 안내 메일에 없어 임시로 작성 → 확인',
+      '기존 알루미늄 내풍압단열셔터(al-wind-insulated)를 계속 둘지 확인',
+      '기본 색상 외 컬러강판 색상은 별도 협의(설명자료) — hex는 화면 표시용 근사색',
+      '제품 사진 없음 → 설명자료 PDF가 스캔 이미지라 고해상도 사진 요청',
+      '시험성적서 원문에 "홍보, 선전, 광고 및 소송용으로 사용될 수 없음" 단서가 있음 → 사이트에 성적서 스캔·번호를 게시해도 되는지 반드시 확인',
+      '내풍압 성적서(K-26-0561)는 1쪽 표지와 SGS 안내 공문만 받음 → 시험체 크기 등 본문 페이지 요청',
+      '비교 블록: 설명자료의 "타사 단열셔터" 비교를 그대로 옮김(원자료 회사명 "한국방화"는 제품명으로 바꿈) — 타사 비교 문구를 사이트에 써도 되는지 확인. 열관류율 칸은 원자료가 "기입 예정"이라 우리 쪽은 성적서 수치, 타사는 "—"',
+      '슬랫 단면·비교 사진은 설명자료 PDF(스캔)에서 잘라낸 것 → 원본 사진 받으면 교체',
+    ],
+  },
+  {
+    slug: 'composite',
+    category: 'new',
+    name: '복합셔터',
+    nameEn: 'Composite Fire Shutter (Screen + Fire Door)',
+    summary: '스크린방화셔터와 방화문이 한 세트로 함께 닫히는 셔터',
+    // 출처: 신제품 안내 메일 + 「투시형 스크린 복합 방화셔터」 품질인정서(FDS-CDS26-0929-6)
+    intro:
+      '스크린방화셔터와 방화문을 한 세트로 구성한 복합셔터입니다. 평상시에는 방화문이 열려 있다가, 화재 신호를 받으면 방화셔터와 방화문이 동시에 닫힙니다. 방화셔터 가까이에 방화문을 따로 두어야 하는 설계 부담을 한 번에 덜 수 있습니다.',
+    maxSize: { width: 8000, height: 4000 },
+    features: [
+      { title: '셔터 + 방화문 일체형', body: '법적으로 방화셔터 3m 이내에 설치해야 하는 방화문을 셔터와 한 세트로 구성했습니다.' },
+      { title: '화재 시 동시 닫힘', body: '평상시 열려 있는 방화문이 화재 신호를 받으면 방화셔터와 함께 닫힙니다.' },
+      { title: '60분 품질인정', body: '복합 방화셔터(CDS) 60분 품질인정을 받은 제품입니다.' },
+      { title: '투시창 방화문', body: '방화문에 8mm 방화유리 투시창을 달아 문 너머를 확인할 수 있습니다.' },
+    ],
+    // 작동 순서 — 안내 메일 "평상시 열려 있다가 화재 시 동시에 닫힘" + 방화문은 피난용
+    operation: {
+      title: '작동 방식',
+      items: [
+        { title: '평상시', body: '스크린은 천장 속 박스에 감겨 있고, 방화문은 벽 쪽으로 열려 있어 통행에 지장이 없습니다.' },
+        { title: '화재 감지', body: '감지기가 연기·열을 감지하면 수신반이 셔터와 방화문에 화재 신호를 보냅니다.' },
+        { title: '동시 닫힘', body: '스크린이 내려오고 방화문도 함께 닫혀 방화구획을 완성합니다.' },
+        { title: '피난', body: '닫힌 방화문은 손으로 밀어 열고 대피할 수 있으며, 지나간 뒤에는 닫힘장치로 다시 닫힙니다.' },
+      ],
+    },
+    designNotes: [
+      { title: '폭 6,000mm 이내 권장', body: '인정 크기는 너비 8,000mm까지지만, 가능하면 폭 6,000mm 이내로 구성하는 것이 좋습니다.' },
+      { title: '배관·배선 공사 반영', body: '방화문이 평상시 열려 있다가 화재 신호를 받아 닫히므로 배관·배선 공사가 함께 필요합니다. 소방공사에 노무비와 자재비를 반영해 주세요.' },
+      { title: '벽체 구성', body: '방화문이 열려 있는 쪽에 벽체가 있어야 합니다.' },
+    ],
+    uses: ['건축물 방화구획 개구부', '피난 동선이 필요한 복도·홀'],
+    specs: [
+      { label: '인정 크기', value: '너비 8,000mm 이내 × 높이 4,000mm 이내' },
+      { label: '셔터면', value: '와이어글라스 코팅직물 0.7mm (보조슬렛 포함)' },
+      { label: '감기샤프트', value: 'SGT275 114.3 × 2mm, 139.8 × 3.2mm' },
+      { label: '셔터박스', value: '510 × 450mm, 전기아연도금 강판 1.55mm + 연기차단재 0.45mm' },
+      { label: '고정 가이드레일', value: '120 × 71mm, 전기아연도금 강판 1.55mm + STS304 1.2mm + 연기차단재 0.45mm' },
+      { label: '하단마감재', value: '65 × 45mm, STS304 1.5mm + SECC 1.55mm' },
+      { label: '문짝', value: '950 × 2,100 × 40mm, 아연도금 강판 0.8mm + 종이하니컴 + 투시창 8mm' },
+      { label: '문틀(선틀)', value: '150 × 80mm, 아연도금 강판 1.6mm + 발포가스켓' },
+      { label: '닫힘장치', value: '가스쇼바 50kgf' },
+      { label: '전동개폐기', value: '300kg' },
+    ],
+    certs: ['복합 방화셔터 품질인정서 60분 (FDS-CDS26-0929-6)'],
+    reportsHead: { en: 'CERTIFICATION', title: '품질 인정' },
+    reports: [
+      {
+        kind: 'cert',
+        title: '복합 방화셔터 품질인정',
+        lab: '한국건설기술연구원(KICT)',
+        reportNo: 'FDS-CDS26-0929-6',
+        client: '(주)현우엠앤에스',
+        subject: '투시형 스크린 복합 방화셔터 (SCSFS-HW7)',
+        method: '자동방화셔터 · 복합 방화셔터 [CDS] 60분',
+        testDate: '2026.09.29',
+        issueDate: '2031.09.28',
+        specimen: '너비 8,000mm 이내 × 높이 4,000mm 이내 · 건축물의 방화구획 개구부',
+        results: [
+          { item: '인정내용', criterion: '복합 방화셔터 [CDS]', time: '60분', result: '인정' },
+          { item: '유효기간', criterion: '2031년 9월 28일까지', time: '—', result: '유효' },
+        ],
+        note: '「건축법」 제52조의5에 의하여 품질인정자재등으로 인정 (인정서 원문). 진위 여부는 기업지원플러스(www.g4b.go.kr)에서 확인할 수 있습니다.',
+        badge: '60분 인정',
+        columns: ['구분', '내용', '시간', '결과'],
+        scanPage: '1쪽',
+      },
+    ],
+    todo: [
+      '품질인정서 인정업체가 "(주)현우엠앤에스"(모델 SCSFS-HW7)로 되어 있음 → 대한방화 사이트에 인정번호를 노출해도 되는지, 제품명을 "투시형 스크린 복합방화셔터"로 쓸지 확인',
+      '작동 방식 4단계 중 "화재 감지"(감지기·수신반)와 "피난"(손으로 밀어 열기) 설명은 일반적인 방화문 작동 기준으로 쓴 것 → 클라이언트 확인',
+      '제품 사진·상세도(dwg) 이미지 변환본 요청',
+      '품질 인정 블록에 인정서 스캔 노출 중 — 인정업체·대표자명·공장 주소가 함께 보임 → 노출 여부 확인',
     ],
   },
 ];

@@ -33,7 +33,7 @@
 .cardMedia { position: absolute; inset: 0; transition: transform .8s cubic-bezier(.22,1,.36,1), filter .4s ease; }
 .card:hover .cardMedia { transform: scale(1.05); }
 /* 선택 카드: 사진을 밝게(라이트) — 글자 자리만 아래쪽 옅은 그라데이션 */
-.card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 22, 52, 0) 40%, rgba(6, 22, 52, .45) 65%, rgba(6, 22, 52, .86) 100%) /* 밝은 사진 위에서도 글자가 읽히는 최소한 */; transition: background .4s ease; }
+.card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 22, 52, 0) 30%, rgba(6, 22, 52, .55) 55%, rgba(6, 22, 52, .92) 100%) /* 밝은 사진(은색 셔터 등) 위에서도 글자가 읽히게 — 글자 영역(아래 45%)은 충분히 어둡게 */; transition: background .4s ease; }
 .cardOn .cardMedia { filter: brightness(1.08) saturate(1.05); }
 /* 선택: 16px 떠오름 + 아래로 깊게 떨어지는 파란빛 그림자(멀리 퍼지는 것 + 가까운 것 2겹) */
 .cardOn { transform: translateY(-16px); box-shadow: 0 28px 48px -12px rgba(1, 99, 206, .45), 0 10px 20px -6px rgba(10, 42, 102, .35); }
@@ -43,8 +43,8 @@
 .card:not(.cardOn):hover::after { background: linear-gradient(180deg, rgba(6, 18, 44, .35) 0%, rgba(6, 18, 44, .55) 55%, rgba(6, 18, 44, .9) 100%); }
 .card:not(.cardOn):hover .cardMedia { filter: saturate(.85); }
 
-.cardText { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; padding: var(--space-6); color: #fff; }
-.cardNo { font-size: 13px; font-weight: 700; letter-spacing: .1em; color: #8fc2ff; }
+.cardText { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; padding: var(--space-6); color: #fff; text-shadow: 0 1px 12px rgba(4, 12, 32, .45); }
+.cardNo { font-size: 14px; font-weight: 800; letter-spacing: .1em; color: #b8d8ff; }
 .cardEn { margin-top: var(--space-3); font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: .06em; color: rgba(255, 255, 255, .65); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* 이름은 늘 2줄 높이 — 1줄 이름도 같은 칸을 차지해 모든 카드의 번호·영문명 높이가 같음 */
 .cardName { margin-top: 2px; min-height: 56px; font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; color: #fff; word-break: keep-all; }
@@ -710,3 +710,150 @@
   .drawingEmpty { min-height: 240px; }
 }
 @media (prefers-reduced-motion: reduce) { .component, .swatch { transition: none; } .component:hover, .color:hover .swatch { transform: none; } }
+
+/* ───── 비교 (단열내풍압셔터: 우리 제품 vs 타사) — 표 하나, 머리 칸에 작은 단면 사진 ───── */
+.compareScroll { overflow-x: auto; }
+.compareTable { width: 100%; min-width: 560px; table-layout: fixed; border-collapse: collapse; border-top: 2px solid var(--ink); font-size: 15px; line-height: 24px; }
+.compareItemCol { width: 160px; }
+.compareTable th, .compareTable td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.compareTable tbody th { font-weight: 700; color: var(--ink); background: var(--surface); }
+/* 타사 열은 회색 면 — 우리 제품(연한 파랑)과 한눈에 구분 */
+.compareTable td { color: var(--ink-muted); background: var(--surface-alt); }
+.compareTable td.compareOurs { color: var(--ink); font-weight: 600; background: var(--accent-soft); }
+.compareCorner { font-size: 14px; font-weight: 600; color: var(--ink-subtle); background: var(--surface); vertical-align: bottom !important; }
+.compareHead { padding: var(--space-4) !important; vertical-align: top !important; font-weight: 400; background: var(--surface-alt); }
+.compareHead.compareOurs { background: var(--accent-soft); box-shadow: inset 0 3px 0 var(--accent); }
+.compareLabel { display: block; font-size: 15px; font-weight: 700; color: var(--ink); }
+.compareOurs .compareLabel { color: var(--accent-text); }
+.compareImg { margin-top: var(--space-3); height: 120px; border-radius: var(--radius-sm); background: #fff; overflow: hidden; }
+.compareImg img { width: 100%; height: 100%; object-fit: contain; }
+.compareCaption { display: block; margin-top: var(--space-2); font-size: 13px; line-height: 20px; color: var(--ink-subtle); }
+/* 모바일: 3열 표 대신 [항목 이름 한 줄] + [우리 | 타사] 2칸 — 가로 스크롤 없이 화면 폭에 맞춤 */
+@media (max-width: 767px) {
+  .compareScroll { overflow: visible; }
+  .compareTable { min-width: 0; table-layout: auto; font-size: 14px; line-height: 21px; }
+  .compareTable colgroup { display: none; }
+  .compareTable thead, .compareTable tbody { display: block; }
+  .compareTable tr { display: grid; grid-template-columns: 1fr 1fr; }
+  .compareTable th, .compareTable td { display: block; padding: var(--space-3); }
+  .compareCorner { display: none !important; }
+  .compareHead { padding: var(--space-3) !important; }
+  .compareLabel { font-size: 14px; line-height: 20px; }
+  .compareImg { height: 64px; margin-top: var(--space-2); }
+  .compareCaption { font-size: 12px; line-height: 18px; }
+  /* 항목 이름 줄 — 내용보다 먼저 눈에 걸리게: 굵은 진한 글자 + 왼쪽 파란 막대 */
+  .compareTable tbody th { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-3) var(--space-2); font-size: 15px; line-height: 22px; font-weight: 700; color: var(--ink); background: var(--surface); border-bottom: 0; }
+  .compareTable tbody th::before { content: ''; flex: none; width: 3px; height: 14px; border-radius: 2px; background: var(--accent); }
+  .compareTable tbody tr + tr th { border-top: 1px solid var(--line-strong); }
+}
+
+/* 성적서 탭 (성적서가 2장 이상일 때) */
+.reportTabs { margin-bottom: var(--space-6); }
+
+/* ───── 슬랫 쇼케이스 (colorsInSpec): 색 셔터면 + 원형 단면 확대 + 색상 선택 ───── */
+.showcase { display: flex; flex-direction: column; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.showStage { position: relative; flex: 1; min-height: 380px; padding: var(--space-8); background: linear-gradient(160deg, var(--surface-alt) 0%, #ffffff 70%); overflow: hidden; }
+/* 셔터면 — 오른쪽에 세워 두고, 색은 --sheet */
+.showFace { position: absolute; right: 6%; top: 10%; bottom: 0; width: 42%; display: flex; flex-direction: column; filter: drop-shadow(0 24px 30px rgba(10, 42, 102, .18)); }
+.showBox { height: 13%; min-height: 28px; border-radius: 4px 4px 0 0; background: linear-gradient(#eef1f4, #d6dbe1); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .08); }
+.showSlats { flex: 1; border-left: 10px solid #c9cfd6; border-right: 10px solid #c9cfd6; background:
+  repeating-linear-gradient(to bottom, rgba(255, 255, 255, .28) 0 2px, transparent 2px 17px, rgba(0, 0, 0, .2) 17px 20px),
+  linear-gradient(to right, rgba(0, 0, 0, .08), transparent 30%, transparent 70%, rgba(0, 0, 0, .08)),
+  var(--sheet);
+  transition: background-color .35s ease; }
+/* 원형 확대 — 왼쪽 위, 셔터면 쪽으로 점선 연결 */
+.showLens { position: absolute; left: 6%; top: 46%; z-index: 1; width: 38%; aspect-ratio: 1; transform: translateY(-50%); display: grid; place-items: center; border-radius: 50%; background: #ffffff; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 7%, transparent), 0 18px 40px -16px rgba(10, 42, 102, .35); overflow: hidden; transition: transform .3s ease; }
+.showLens img { width: 62%; height: 62%; object-fit: contain; }
+.showLens:hover { transform: translateY(-50%) scale(1.03); }
+.showLens:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
+.showStage::before { content: ''; position: absolute; z-index: 1; left: 44%; top: 46%; width: 22%; border-top: 1.5px dashed color-mix(in srgb, var(--accent) 55%, transparent); }
+/* 점선 끝 — 셔터면에 닿는 작은 점 */
+.showStage::after { content: ''; position: absolute; z-index: 2; left: 66%; top: 46%; width: 9px; height: 9px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent); }
+.showLensTag { position: absolute; z-index: 2; left: 6%; top: var(--space-6); padding: 4px 12px; border-radius: var(--radius-pill); background: var(--brand); color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+.showSizes { position: absolute; z-index: 2; left: 6%; bottom: var(--space-5); display: flex; gap: var(--space-2); margin: 0; }
+.showSizes div { display: flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 1px var(--line); font-size: 13px; }
+.showSizes dt { color: var(--ink-subtle); }
+.showSizes dd { margin: 0; font-weight: 700; color: var(--ink); }
+/* 아래 색상 바 */
+/* 색상 바 — [COLOR + 색 이름] 한 줄, 그 아래 칩 한 줄로 고정: 색 이름 길이(그레이/그린 베이지)에 따라 칩이 줄바꿈되며 흔들리지 않게 */
+.showBar { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-5) var(--space-6); border-top: 1px solid var(--line); }
+.showBarHead { display: flex; align-items: baseline; gap: var(--space-3); white-space: nowrap; }
+.showBarHead :global(.dh-eyebrow) { margin: 0; }
+.showBarHead b { font-size: 17px; font-weight: 700; }
+.showPicker { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.showChip { display: inline-flex; align-items: center; gap: var(--space-2); padding: 6px 14px 6px 6px; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink-muted); font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .2s, color .2s, box-shadow .2s; }
+.showChip:hover { border-color: var(--line-strong); color: var(--ink); }
+.showChip[aria-checked="true"] { border-color: var(--accent); color: var(--ink); box-shadow: 0 0 0 1px var(--accent); }
+.showChip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.showChipDot { width: 26px; height: 26px; border-radius: 50%; background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .25) 0 1px, transparent 1px 6px, rgba(0, 0, 0, .18) 6px 7px), var(--sheet); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.showNote { font-size: 13px; line-height: 20px; color: var(--ink-subtle); }
+@media (max-width: 767px) {
+  .showStage { min-height: 260px; padding: var(--space-5); }
+  .showSizes { left: var(--space-4); bottom: var(--space-4); }
+  .showSizes div { padding: 4px 8px; font-size: 12px; }
+  .showLensTag { left: var(--space-4); top: var(--space-4); }
+  .showBar { padding: var(--space-4); }
+}
+@media (prefers-reduced-motion: reduce) { .showSlats, .showLens, .showChip { transition: none; } .showLens:hover { transform: translateY(-50%); } }
+
+/* ───── 작동 쇼케이스 (operation · 복합셔터): 셔터+방화문 SVG + 단계 버튼 ───── */
+.opShow { display: flex; flex-direction: column; margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.opStage { position: relative; flex: 1; display: flex; align-items: center; padding: var(--space-10) var(--space-6) var(--space-4); background: linear-gradient(160deg, var(--surface-alt) 0%, #ffffff 75%); }
+.opBadge { position: absolute; left: var(--space-6); top: var(--space-5); padding: 4px 12px; border-radius: var(--radius-pill); background: var(--brand); color: #ffffff; font-size: 12px; font-weight: 700; }
+.opSvg { display: block; width: 100%; height: auto; }
+.opSvg text { font-family: inherit; }
+.opLine { stroke: var(--line-strong); stroke-width: 1.5; }
+.opWall { fill: #dfe3e8; }
+.opLabel { font-size: 13px; font-weight: 600; fill: var(--ink-subtle); }
+.opLabelOnBox { font-size: 13px; font-weight: 700; fill: #ffffff; letter-spacing: .02em; }
+.opBox { fill: var(--brand); }
+.opRail { fill: #b9c1cb; }
+.opBottom { fill: #8f99a6; }
+.opFrame { fill: none; stroke: #8f99a6; stroke-width: 6; }
+.opLeaf { fill: #c6ced8; stroke: #a7b1bd; stroke-width: 1; }
+.opGlass { fill: #eaf3fc; stroke: #a7b1bd; }
+.opHandle { fill: #6b7684; }
+.opDetector { fill: #ffffff; stroke: var(--ink-muted); stroke-width: 2; }
+.opPulse { fill: none; stroke: #e0412f; stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.opSignal { fill: none; stroke: #e0412f; stroke-width: 1.5; stroke-dasharray: 5 5; opacity: 0; transition: opacity .3s; }
+.opArrow { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.opExit { opacity: 0; transition: opacity .4s; }
+/* 움직이는 부분 — transform-box: view-box 라 origin은 viewBox 좌표 */
+.opScreen { transform-box: view-box; transform-origin: 230px 62px; transform: scaleY(.03); transition: transform 1.1s cubic-bezier(.4, 0, .2, 1); }
+.opDoor { transform-box: view-box; transform-origin: 554px 0; transform: scaleX(.14); transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
+.opShow[data-step="1"] .opPulse { animation: opPulse 1.2s ease-out infinite; }
+.opShow[data-step="1"] .opSignal { opacity: 1; animation: opDash 1s linear infinite; }
+.opShow[data-step="1"] .opDetector { stroke: #e0412f; }
+.opShow[data-step="2"] .opScreen, .opShow[data-step="3"] .opScreen { transform: scaleY(1); }
+.opShow[data-step="2"] .opDoor { transform: scaleX(1); }
+.opShow[data-step="3"] .opDoor { transform: scaleX(.55); }
+.opShow[data-step="3"] .opExit { opacity: 1; }
+@keyframes opPulse { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(3.2); } }
+@keyframes opDash { to { stroke-dashoffset: -20; } }
+/* 아래 단계 바 */
+.opBar { padding: var(--space-5) var(--space-6); border-top: 1px solid var(--line); }
+.opSteps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+.opStep { width: 100%; display: flex; align-items: center; gap: var(--space-2); padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); color: var(--ink-muted); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; transition: border-color .2s, color .2s, background-color .2s; }
+.opStep:hover { border-color: var(--line-strong); color: var(--ink); }
+.opStep[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+.opStep:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.opStepNo { font-size: 12px; font-weight: 800; color: var(--accent-text); }
+.opDesc { margin-top: var(--space-3); min-height: 50px; font-size: 14px; line-height: 25px; color: var(--ink-muted); }
+@media (max-width: 767px) {
+  .opStage { padding: var(--space-10) var(--space-3) var(--space-3); }
+  .opBadge { left: var(--space-4); top: var(--space-4); }
+  .opBar { padding: var(--space-4); }
+  .opSteps { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opScreen, .opDoor, .opExit, .opSignal, .opStep { transition: none; }
+  .opShow[data-step="1"] .opPulse, .opShow[data-step="1"] .opSignal { animation: none; }
+}
+
+/* ───── 설계 시 유의사항 ───── */
+.notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+.note { position: relative; padding: var(--space-6); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-md); background: var(--surface); }
+.noteNo { font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--accent-text); }
+.noteTitle { margin-top: var(--space-2); font-size: 18px; line-height: 28px; font-weight: 700; }
+.noteBody { margin-top: var(--space-2); font-size: 15px; line-height: 25px; color: var(--ink-muted); }
+@media (max-width: 1023px) { .notes { grid-template-columns: 1fr; gap: var(--space-3); } }

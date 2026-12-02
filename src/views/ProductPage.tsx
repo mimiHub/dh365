@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from '@/lib/router';
 import {
   PRODUCT_CATEGORIES,
@@ -13,7 +13,7 @@ import {
   type TestReport,
 } from '../data/products';
 import { COMPANY } from '../data/site';
-import { Badge, Button, Media, SliderNav, cx } from '../components/ui';
+import { Badge, Button, Media, SliderNav, Tabs, cx } from '../components/ui';
 import { Contact } from '../sections/Contact';
 import { SafetyBand, SafetyDetails } from './product/SafetyBand';
 import { ProductTabBar } from './product/ProductTabBar';
@@ -58,6 +58,11 @@ const overheadGrayImg = '/images/color-overhead-gray.jpg';
 const overheadDrawingImg = '/images/drawing-overhead-door.jpg';
 const openStandardImg = '/images/opentype-standard.jpg';
 const alInsulatedDrawingImg = '/images/drawing-al-insulated.jpg';
+const steelWindInsulatedImg = '/images/product-steel-wind-insulated.jpg'; // 단열내풍압셔터 (와이드)
+const steelWindSlatImg = '/images/slat-steel-wind-insulated.jpg'; // 단열내풍압셔터 슬랫 단면 (설명자료에서 잘라냄)
+const compareOursImg = '/images/compare-steel-wind-ours.jpg';
+const compareOthersImg = '/images/compare-steel-wind-others.jpg';
+const compositeCertImg = '/images/reference-composite-cert.png'; // 복합셔터 품질인정서(클라이언트 제공)
 const slatExtrudedSetImg = '/images/slat-al-extruded-set.jpg';
 const partRailRearImg = '/images/part-al-rail-rear.jpg';
 const partRailSideImg = '/images/part-al-rail-side.jpg';
@@ -89,6 +94,7 @@ const HERO_IMAGES: Partial<Record<ProductCategory, string>> = {
   aluminum: aluminumCardImg, // 알루미늄셔터 정면 (하단 통풍 슬랫)
   'speed-door': speedDoorRedImg,
   'overhead-door': overheadDoorImg,
+  new: steelWindInsulatedImg, // 단열내풍압셔터 / 복합셔터 — 단열내풍압셔터 사진 (복합셔터 사진 받기 전까지 공용)
 };
 // 히어로 배너 전용 사진 — 가로로 긴 와이드 컷. 없으면 카드 사진(HERO_IMAGES)을 배너로도 씀
 const BANNER_IMAGES: Partial<Record<ProductCategory, string>> = {
@@ -97,6 +103,7 @@ const BANNER_IMAGES: Partial<Record<ProductCategory, string>> = {
   aluminum: aluminumBannerImg, // 알루미늄셔터 2연 (와이드)
   'speed-door': speedDoorImg, // 물류센터 외벽 스피드도어 (와이드)
   'overhead-door': overheadBannerImg, // 물류창고 오버헤드도어 개방 (와이드)
+  new: steelWindInsulatedImg, // 단열내풍압셔터 / 복합셔터 — 단열내풍압셔터 사진 (와이드)
 };
 
 // 제품 구조도(도면) — 있으면 사양표 옆에 나란히. caption은 도면 기준 치수 안내
@@ -119,12 +126,29 @@ const DRAWINGS: Partial<Record<string, { src?: string; caption: string; title?: 
     caption: '예시 도면 · 개구부 폭·높이는 현장에 맞춰 제작',
     alt: '알루미늄 단열셔터 구조도 — 브라켓, 셔터박스, 알루미늄 샤프트, 가이드레일, AL 슬랫, 하부 씰, 푸시버튼 스위치 위치',
   },
+  // 단열내풍압셔터 — 도면(dwg) 이미지 받기 전까지 슬랫 단면 사진을 도면 자리에
+  'steel-wind-insulated': {
+    src: steelWindSlatImg,
+    caption: '슬랫 단면 · 컬러강판 0.5mm 이중스틸 + 경질 폴리우레탄 폼 충진 (높이 98mm, 두께 16mm)',
+    title: '슬랫 단면 · 제품 사양',
+    alt: '단열내풍압셔터 슬랫 — 검은 컬러강판 두 장 사이를 베이지색 우레탄 폼이 빈틈없이 채운 단면',
+  },
+  // 복합셔터 — 도면 대신 작동 그림(OperationShowcase, SVG)을 이 자리에
+  composite: {
+    caption: '작동 예시 그림 · 실제 구성과 치수는 현장에 맞춰 설계',
+    title: '작동 방식 · 제품 사양',
+  },
   'overhead-door': {
     src: overheadDrawingImg, // wide 없음 → 박스 안 78%(최대 520px) + 여백
     caption: '구성도 · 개구부 폭·높이는 현장에 맞춰 제작 (OPEN WIDTH / HEIGHT = VAR.)',
     title: '구성도 · 제품 사양',
     alt: '오버헤드도어 구성도 — 드럼, 스프링, 샤프트, 모터, 수동 체인, 패널, 힌지·롤러, 채광창, 하부 실, 컨트롤 위치',
   },
+};
+
+// 비교 블록 사진 — [우리 제품, 비교 대상] 순서
+const COMPARE_IMAGES: Partial<Record<string, [string, string]>> = {
+  'steel-wind-insulated': [compareOursImg, compareOthersImg],
 };
 
 // 패널 종류 사진 (한 장) · 개폐 방식 그림 (openTypes와 같은 순서)
@@ -227,6 +251,9 @@ const DETAIL_IMAGES: Partial<Record<string, { src: string; caption: string; pins
 // 시험성적서 스캔 이미지 — 키는 성적서 번호
 const REPORT_IMAGES: Partial<Record<string, string>> = {
   '2020TSE0051-1-1': steelReportImg,
+  'K-26-0560-R0': '/images/report-steel-wind-insulated.png', // 단열내풍압셔터 열관류율·기밀성 (1쪽)
+  'K-26-0561-R0': '/images/report-steel-wind.png', // 단열내풍압셔터 내풍압 (1쪽)
+  'FDS-CDS26-0929-6': compositeCertImg, // 복합셔터 품질인정서 (1쪽)
 };
 
 // 가로로 긴 사진을 정사각형·4:3 칸에 넣을 때 남길 위치 (기본은 가운데)
@@ -261,6 +288,9 @@ function Highlight({ text }: { text: string }) {
 
 // 화면에 떠 있는 제품 페이지 수 — 스크롤 앵커링 on/off 판단용 (아래 ProductPage의 effect 참고)
 let productPagesMounted = 0;
+// 카드 트랙의 마지막 스크롤 위치 — 카테고리를 바꾸면 페이지가 새로 그려져 트랙이 0(맨 앞)부터 시작하는데,
+// 그러면 아래 '선택 카드 보이게' 이동이 매번 맨 앞에서 출발해 ‹ 를 눌러도 오른쪽으로 흘러가 보였음 → 직전 위치를 기억했다가 그려지자마자 복원
+let lastTrackScroll = 0;
 
 /**
  * 제품소개 페이지
@@ -338,6 +368,21 @@ export function ProductPage() {
       el.removeEventListener('scroll', onScroll);
     };
   }, [single, catIndex, selectAt]);
+
+  // 새로 그려진 트랙을 직전 스크롤 위치로 즉시 되돌림 (화면에 그려지기 전, 아래 이동 effect보다 먼저 실행)
+  // 이후 스크롤할 때마다 위치를 기억 — 다음 카테고리 화면이 이어받음
+  useLayoutEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    // behavior 'instant': 트랙 CSS의 scroll-behavior: smooth를 무시하고 바로 점프 (smooth면 0에서 흘러가 버림)
+    el.scrollTo({ left: lastTrackScroll, behavior: 'instant' });
+    // 위치는 스크롤 이벤트로만 기억 — 정리(cleanup) 때 저장하면 개발 모드의 두 번 그리기에서 복원 전 값(0)이 덮어씀
+    const save = () => {
+      lastTrackScroll = el.scrollLeft;
+    };
+    el.addEventListener('scroll', save, { passive: true });
+    return () => el.removeEventListener('scroll', save);
+  }, []);
 
   // 선택 카드가 보이는 범위 밖이면 보이게만 당겨 옴 (이미 보이면 그대로 — 화면이 괜히 움직이지 않게)
   // 카드 시작선(스냅 위치)에 딱 맞춰 이동: 왼쪽으로 벗어나면 그 카드가 첫 장, 오른쪽으로 벗어나면 그 카드가 마지막 장이 되게
@@ -561,6 +606,8 @@ function ProductBody({ product: p }: { product: ProductDetail }) {
         </>
       )}
 
+      {p.comparison && <ComparisonBlock product={p} />}
+
       {(p.types || p.usages) && <TypesBlock product={p} />}
 
       {/* 슬랫 종류가 있는 제품(알루미늄)은 '셔터의 구성'을 슬랫 종류 바로 다음에 — 같은 '제품 구성요소' 묶음 */}
@@ -575,6 +622,11 @@ function ProductBody({ product: p }: { product: ProductDetail }) {
             {/* 도면 박스와 사양표의 높이를 맞춤: 그리드 행 높이(둘 중 큰 쪽)에 양쪽이 늘어남.
                 그래서 도면 설명은 그리드 밖(아래)으로 뺌 — 안에 두면 설명 줄만큼 도면 쪽이 더 길어져 끝선이 어긋남 */}
             <div className={s.specDrawing}>
+              {p.colorsInSpec && p.colors ? (
+                <SlatShowcase product={p} src={drawing.src} />
+              ) : p.operation ? (
+                <OperationShowcase product={p} />
+              ) : (
               <figure className={s.drawing} aria-describedby="drawing-note">
                 {/* 도면은 글자가 작아서 원본 크기로 열어 볼 수 있게 링크. 이미지가 아직 없으면 같은 크기의 자리만 */}
                 {drawing.src ? (
@@ -586,6 +638,7 @@ function ProductBody({ product: p }: { product: ProductDetail }) {
                   <Media className={s.drawingEmpty} label={`IMAGE — ${p.nameEn} 구성도`} />
                 )}
               </figure>
+              )}
               {p.specs.length > 0 && <SpecTable product={p} />}
             </div>
             <p id="drawing-note" className={s.drawingNote}>
@@ -595,7 +648,7 @@ function ProductBody({ product: p }: { product: ProductDetail }) {
           {p.panels && <PanelBlock product={p} />}
           {p.slatGroups && <SlatGroupsBlock product={p} />}
           {p.slatGroups && p.components && <ComponentsBlock product={p} />}
-          {(p.window || p.colors || p.sensors) && <OptionsBlock product={p} />}
+          {(p.window || (p.colors && !p.colorsInSpec) || p.sensors) && <OptionsBlock product={p} />}
           {p.openTypes && <OpenTypesBlock product={p} />}
         </>
       ) : (
@@ -628,7 +681,8 @@ function ProductBody({ product: p }: { product: ProductDetail }) {
       {!drawing && p.slatGroups && p.components && <ComponentsBlock product={p} />}
 
       {p.production && <ProductionBlock product={p} />}
-      {p.reports?.map((r) => <ReportBlock key={r.reportNo} report={r} />)}
+      {p.designNotes && <DesignNotesBlock product={p} />}
+      {p.reports && p.reports.length > 0 && <ReportsBlock reports={p.reports} head={p.reportsHead} />}
 
       {/* 주요 설치 장소 — 상세 맨 아래(상담 바로 위). 도면·슬랫이 없는 제품은 위에서 사양표 옆에 붙어 나옴 */}
       {(drawing || p.slatGroups) && p.uses.length > 0 && (
@@ -647,12 +701,49 @@ function ProductBody({ product: p }: { product: ProductDetail }) {
  * 시험성적서 — 핵심 결과는 표로 읽히게(텍스트), 원본 스캔은 이미지로(증빙).
  * 의뢰자·시험대상을 숨기지 않고 그대로 표기: 대한방화 명의가 아닌 성적서를 자사 인증처럼 보이게 하면 안 됨
  */
+function ReportsBlock({ reports, head }: { reports: TestReport[]; head?: { en: string; title: string } }) {
+  const [current, setCurrent] = useState(reports[0].reportNo);
+  const r = reports.find((x) => x.reportNo === current) ?? reports[0];
+  const idPrefix = useId();
+  return (
+    <section id="sec-report" data-nav={head ? '인정' : '성적서'} className={cx('container', s.block)} aria-labelledby="report-title">
+      <BlockHead en={head?.en ?? 'TEST REPORT'} title={head?.title ?? '공인 시험성적서'} id="report-title" />
+      {reports.length > 1 ? (
+        <>
+          <Tabs
+            className={s.reportTabs}
+            items={reports.map((x) => ({ value: x.reportNo, label: x.title }))}
+            value={r.reportNo}
+            onChange={setCurrent}
+            label="시험성적서 선택"
+            idPrefix={idPrefix}
+          />
+          <div role="tabpanel" id={`${idPrefix}-panel`} aria-labelledby={`${idPrefix}-tab-${r.reportNo}`}>
+            <ReportBlock key={r.reportNo} report={r} />
+          </div>
+        </>
+      ) : (
+        <ReportBlock report={r} />
+      )}
+    </section>
+  );
+}
+
+/** 성적서 한 장 — ReportsBlock 안에서 씀 (섹션·제목은 ReportsBlock이 그림) */
 function ReportBlock({ report: r }: { report: TestReport }) {
   const img = REPORT_IMAGES[r.reportNo];
   // 모바일에서만 성적서 정보·결과표를 접어 둠 (PC는 CSS에서 항상 펼침) — 핵심(제목·적합·차열 그래프)은 늘 보임
   const [more, setMore] = useState(false);
   const detailId = `report-detail-${r.reportNo}`;
-  const meta: [string, string][] = [
+  const meta: [string, string][] = r.kind === 'cert' ? [
+    ['인정기관', r.lab],
+    ['인정번호', r.reportNo],
+    ['인정업체', r.client],
+    ['상품명', r.subject],
+    ['인정내용', r.method],
+    ['인정크기', r.specimen],
+    ['인정일', `${r.testDate} (유효 ~${r.issueDate})`],
+  ] : [
     ['시험기관', r.accreditation ? `${r.lab} · ${r.accreditation}` : r.lab],
     ['성적서 번호', r.reportNo],
     ['의뢰자', r.client],
@@ -662,21 +753,20 @@ function ReportBlock({ report: r }: { report: TestReport }) {
     ['시험일자', `${r.testDate} (발급 ${r.issueDate})`],
   ];
   return (
-    <section id={detailId} data-nav="성적서" className={cx('container', s.block, !more && s.reportClosed)} aria-labelledby={`report-${r.reportNo}`}>
-      <BlockHead en="TEST REPORT" title="공인 시험성적서" id={`report-${r.reportNo}`} />
+    <div id={detailId} className={cx(!more && s.reportClosed)}>
       {/* 두 줄 모두 좌우를 채워 균형: [스캔 | 성적서 정보] / [결과표 | 차열 온도] */}
       <div className={s.reportHead}>
         {img && (
           <figure className={s.reportScan}>
             <a href={img} target="_blank" rel="noopener noreferrer" className={s.drawingLink}>
-              <img src={img} alt={`시험성적서 ${r.reportNo} 원본 스캔 (3쪽)`} loading="lazy" />
+              <img src={img} alt={`${r.kind === 'cert' ? '품질인정서' : '시험성적서'} ${r.reportNo} 원본 스캔 (${r.scanPage ?? '3쪽'})`} loading="lazy" />
               <span className={s.drawingZoom}>원본 보기<span className="sr-only">(새 창)</span></span>
             </a>
           </figure>
         )}
         <div>
           <p className={s.reportTitle}>
-            {r.title} <Badge tone="solid">60분 전 항목 적합</Badge>
+            {r.title} <Badge tone="solid">{r.badge ?? '60분 전 항목 적합'}</Badge>
           </p>
           {/* 모바일 전용 버튼: 펼쳐지는 내용이 항상 버튼 '아래'에 생겨야 눌렀을 때 변화가 보임 */}
           <div className={s.reportMore}>
@@ -708,10 +798,7 @@ function ReportBlock({ report: r }: { report: TestReport }) {
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">시험항목</th>
-              <th scope="col">기준</th>
-              <th scope="col">시간</th>
-              <th scope="col">결과</th>
+              {(r.columns ?? ['시험항목', '기준', '시간', '결과']).map((c) => <th key={c} scope="col">{c}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -756,7 +843,7 @@ function ReportBlock({ report: r }: { report: TestReport }) {
         )}
       </div>
 
-    </section>
+    </div>
   );
 }
 
@@ -1148,9 +1235,9 @@ function OptionsBlock({ product: p }: { product: ProductDetail }) {
           </figure>
         </div>
       )}
-      {p.colors && (
+      {p.colors && !p.colorsInSpec && (
         <div>
-          <BlockHead en="DOOR COLOR" title="도어 색상" />
+          <BlockHead en={p.colorsHead?.en ?? 'DOOR COLOR'} title={p.colorsHead?.title ?? '도어 색상'} />
           {colorImgs ? (
             <>
               <p className={s.optionsLead}>엠보스 가공 강판으로 질감이 살아 있습니다.</p>
@@ -1165,7 +1252,7 @@ function OptionsBlock({ product: p }: { product: ProductDetail }) {
             </>
           ) : (
             <>
-              <p className={s.optionsLead}>시트 색상을 고르고, 투명한 비전 시트를 조합할 수 있습니다.</p>
+              <p className={s.optionsLead}>{p.colorsHead?.lead ?? '시트 색상을 고르고, 투명한 비전 시트를 조합할 수 있습니다.'}</p>
               <ul className={s.colors}>
                 {p.colors.map((c) => (
                   <li key={c.nameEn} className={s.color}>
@@ -1198,6 +1285,224 @@ function OptionsBlock({ product: p }: { product: ProductDetail }) {
           </ul>
         </div>
       )}
+    </section>
+  );
+}
+
+/**
+ * 작동 쇼케이스 (operation) — 도면 자리에 [셔터+방화문 SVG 그림 | 아래 단계 버튼]
+ *  단계(0 평상시 · 1 화재 감지 · 2 동시 닫힘 · 3 피난)에 따라 스크린이 내려오고 방화문이 닫히는 모습을 CSS 전환으로 보여 줌
+ *  처음엔 자동으로 넘어가고, 단계를 누르면 자동 넘김을 멈춤 (동작 줄이기 설정이면 자동 넘김 없음)
+ */
+function OperationShowcase({ product: p }: { product: ProductDetail }) {
+  const op = p.operation!;
+  const [step, setStep] = useState(0);
+  const [auto, setAuto] = useState(true);
+  useEffect(() => {
+    if (!auto || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => setStep((i) => (i + 1) % op.items.length), 3200);
+    return () => window.clearInterval(t);
+  }, [auto, op.items.length]);
+  const pick = (i: number) => {
+    setAuto(false);
+    setStep(i);
+  };
+  const cur = op.items[step];
+  return (
+    <figure className={s.opShow} data-step={step} aria-describedby="drawing-note">
+      <div className={s.opStage}>
+        <span className={s.opBadge}>{op.title}</span>
+        <svg className={s.opSvg} viewBox="0 0 640 360" role="img" aria-label={`${p.name} ${cur.title} — ${cur.body}`}>
+          <defs>
+            {/* 스크린 원단: 아주 옅은 직물 결 + 위→아래 은은한 음영 */}
+            <pattern id="op-weave" width="6" height="6" patternUnits="userSpaceOnUse">
+              <rect width="6" height="6" fill="#eef1f4" />
+              <path d="M0 3h6M3 0v6" stroke="#e2e7ed" strokeWidth=".8" />
+            </pattern>
+            <linearGradient id="op-shade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#0a2a66" stopOpacity=".08" />
+              <stop offset="1" stopColor="#0a2a66" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {/* 천장 · 바닥 · 벽체 */}
+          <line x1="16" y1="22" x2="624" y2="22" className={s.opLine} />
+          <line x1="16" y1="330" x2="624" y2="330" className={s.opLine} />
+          <rect x="560" y="22" width="64" height="308" className={s.opWall} />
+          <text x="592" y="186" className={s.opLabel} textAnchor="middle">벽체</text>
+          {/* 감지기 + 신호선 */}
+          <circle cx="500" cy="30" r="7" className={s.opDetector} />
+          <circle cx="500" cy="30" r="7" className={s.opPulse} />
+          <path d="M500 38 V 92 M 500 92 H 420 M 500 92 V 118" className={s.opSignal} />
+          {/* 스크린셔터: 박스 · 레일 · 스크린 */}
+          <rect x="40" y="22" width="380" height="40" rx="3" className={s.opBox} />
+          <rect x="40" y="62" width="10" height="268" className={s.opRail} />
+          <rect x="410" y="62" width="10" height="268" className={s.opRail} />
+          <g className={s.opScreen}>
+            <rect x="50" y="62" width="360" height="268" fill="url(#op-weave)" />
+            <rect x="50" y="62" width="360" height="268" fill="url(#op-shade)" />
+            <rect x="50" y="322" width="360" height="8" className={s.opBottom} />
+          </g>
+          <text x="230" y="48" className={s.opLabelOnBox} textAnchor="middle">스크린 방화셔터</text>
+          {/* 방화문: 문틀 + 문짝(투시창). 열림 = 벽 쪽으로 접혀 좁게 */}
+          <rect x="440" y="118" width="120" height="212" className={s.opFrame} />
+          <g className={s.opDoor}>
+            <rect x="446" y="124" width="108" height="206" className={s.opLeaf} />
+            <rect x="472" y="150" width="56" height="70" rx="2" className={s.opGlass} />
+            <rect x="452" y="226" width="14" height="4" rx="2" className={s.opHandle} />
+          </g>
+          <text x="500" y="108" className={s.opLabel} textAnchor="middle">방화문</text>
+          {/* 피난 화살표 */}
+          <g className={s.opExit}>
+            <path d="M470 300 H 610" className={s.opArrow} />
+            <path d="M598 290 L 612 300 L 598 310" className={s.opArrow} />
+          </g>
+        </svg>
+      </div>
+      <figcaption className={s.opBar}>
+        <ol className={s.opSteps}>
+          {op.items.map((x, i) => (
+            <li key={x.title}>
+              <button type="button" className={s.opStep} aria-pressed={i === step} onClick={() => pick(i)}>
+                <span className={s.opStepNo}>{pad(i + 1)}</span>
+                {x.title}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p className={s.opDesc} aria-live="polite">{cur.body}</p>
+      </figcaption>
+    </figure>
+  );
+}
+
+/** 설계 시 유의사항 — 번호 붙은 카드 3열 */
+function DesignNotesBlock({ product: p }: { product: ProductDetail }) {
+  return (
+    <section id="sec-notes" data-nav="설계" className={cx('container', s.block)} aria-labelledby="notes-title">
+      <BlockHead en="DESIGN GUIDE" title="설계 시 유의사항" id="notes-title" />
+      <ol className={s.notes}>
+        {p.designNotes!.map((x, i) => (
+          <li key={x.title} className={s.note}>
+            <span className={s.noteNo}>{pad(i + 1)}</span>
+            <h4 className={s.noteTitle}>{x.title}</h4>
+            <p className={s.noteBody}>{x.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/**
+ * 슬랫 쇼케이스 (colorsInSpec) — 도면 자리에 한 장으로:
+ *  배경 = 선택한 색으로 칠한 셔터면(CSS 줄무늬), 그 위에 슬랫 단면 사진을 원형 확대(설명자료의 돋보기 모티프)로 띄움
+ *  아래 = 색상 선택 버튼 → 셔터면 색이 바뀜. 치수는 작은 태그로
+ */
+function SlatShowcase({ product: p, src }: { product: ProductDetail; src?: string }) {
+  const colors = p.colors!;
+  const [pick, setPick] = useState(0);
+  const c = colors[pick];
+  const sizes = p.specs.filter((x) => ['슬랫 높이', '슬랫 두께'].includes(x.label));
+  return (
+    <figure className={s.showcase} style={{ '--sheet': c.hex } as CSSProperties} aria-describedby="drawing-note">
+      <div className={s.showStage}>
+        {/* 셔터면: 위 박스 + 양옆 가이드레일 + 색 슬랫 */}
+        <div className={s.showFace} aria-hidden="true">
+          <span className={s.showBox} />
+          <span className={s.showSlats} />
+        </div>
+        {src && (
+          <a href={src} target="_blank" rel="noopener noreferrer" className={s.showLens}>
+            <img src={src} alt={`${p.name} 슬랫 단면 — 컬러강판 사이를 우레탄 폼이 빈틈없이 채운 모습`} loading="lazy" />
+            <span className="sr-only">슬랫 단면 크게 보기 (새 창)</span>
+          </a>
+        )}
+        <span className={s.showLensTag}>슬랫 단면</span>
+        {sizes.length > 0 && (
+          <dl className={s.showSizes}>
+            {sizes.map((x) => (
+              <div key={x.label}>
+                <dt>{x.label.replace('슬랫 ', '')}</dt>
+                <dd>{x.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+      <figcaption className={s.showBar}>
+        <div className={s.showBarHead}>
+          <span className="dh-eyebrow">{p.colorsHead?.en ?? 'COLOR'}</span>
+          <b>{c.name}</b>
+        </div>
+        <div className={s.showPicker} role="radiogroup" aria-label={`${p.name} 색상 선택`}>
+          {colors.map((x, i) => (
+            <button
+              key={x.nameEn}
+              type="button"
+              role="radio"
+              aria-checked={i === pick}
+              className={s.showChip}
+              onClick={() => setPick(i)}
+            >
+              <span className={s.showChipDot} style={{ '--sheet': x.hex } as CSSProperties} aria-hidden="true" />
+              {x.name}
+            </button>
+          ))}
+        </div>
+        {p.colorsHead?.lead && <p className={s.showNote}>{p.colorsHead.lead}</p>}
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * 비교 — 위: [우리 제품 카드(파란 윗선) | 비교 대상 카드(회색)] 사진 + 한 줄 요약
+ *        아래: 항목별 비교표 (우리 제품 열만 강조색)
+ * 모바일: 카드는 세로로 쌓고, 표는 그대로 3열(항목 열을 좁힘)
+ */
+function ComparisonBlock({ product: p }: { product: ProductDetail }) {
+  const c = p.comparison!;
+  const [oursImg, othersImg] = COMPARE_IMAGES[p.slug] ?? [];
+  const heads = [
+    { ...c.ours, img: oursImg, ours: true },
+    { ...c.others, img: othersImg, ours: false },
+  ];
+  return (
+    <section id="sec-compare" data-nav="비교" className={cx('container', s.block)} aria-labelledby="compare-title">
+      <BlockHead en="COMPARISON" title={c.title} id="compare-title" />
+      {c.lead && <p className={s.optionsLead}>{c.lead}</p>}
+      {/* 표 하나: 머리 칸에 [제품명 + 작은 단면 사진 + 한 줄 요약], 아래로 항목별 비교 */}
+      <div className={s.compareScroll}>
+        <table className={s.compareTable}>
+          <caption className="sr-only">{c.ours.label}와 {c.others.label} 항목별 비교</caption>
+          <colgroup>
+            <col className={s.compareItemCol} />
+            <col />
+            <col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col" className={s.compareCorner}>비교 항목</th>
+              {heads.map((h) => (
+                <th key={h.label} scope="col" className={cx(s.compareHead, h.ours && s.compareOurs)}>
+                  <span className={s.compareLabel}>{h.label}</span>
+                  <Media className={s.compareImg} src={h.img} alt={`${h.label} 슬랫 단면과 셔터 — ${h.caption}`} label="IMAGE — SLAT" />
+                  <span className={s.compareCaption}>{h.caption}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {c.rows.map((r) => (
+              <tr key={r.item}>
+                <th scope="row">{r.item}</th>
+                <td className={s.compareOurs}>{r.ours}</td>
+                <td>{r.others}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
