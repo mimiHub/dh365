@@ -41,7 +41,9 @@
   .mHide { display: none !important; }
   .mBadge { order: 0; }
   .chip { min-width: 0; padding: 2px 8px; font-size: 12px; }
-  .metaLabel { display: inline; }
+  /* 이름(연하게)과 값(진하게)을 색·굵기로 구분 — '글쓴이 장*균'이 한 덩어리로 읽히지 않게 */
+  .table td.mMeta { color: var(--brand); font-weight: 500; }
+  .metaLabel { display: inline; margin-right: 2px; color: var(--ink-subtle); font-weight: 400; }
   /* ~ (뒤에 오는 형제 전부): 제목 칸이 DOM에서는 번호와 조회 사이에 있어서(화면에서만 order로 위로) + (바로 다음)로는 점이 안 붙음 */
   .mMeta ~ .mMeta::before { content: "·"; margin-right: var(--space-3); color: var(--line-strong); }
 }
