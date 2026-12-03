@@ -60,10 +60,13 @@
 | `X-Content-Type-Options` | `nosniff` | 업로드 파일을 다른 형식(스크립트)으로 해석하지 않게 |
 | `X-Frame-Options` / CSP `frame-ancestors` | `SAMEORIGIN` / `'self'` | 클릭재킹 차단 |
 | CSP `object-src` / `base-uri` / `form-action` | `'none'` / `'self'` / `'self'` | 플러그인·base 태그 조작·외부 폼 전송 차단 |
+| CSP `default-src`·`script-src`·`connect-src`·`img-src`·`font-src`·`media-src` | `'self'` 중심 (script는 `'unsafe-inline'`, img는 `data:`·`blob:` 추가) | XSS가 생겨도 바깥 스크립트를 불러오거나 빼낸 정보를 바깥 서버로 보내지 못하게 (2026-12-04 추가) |
+| CSP `frame-src` | 구글 지도·유튜브(nocookie)·비메오 | 페이지 안에 넣을 수 있는 외부 화면 제한 |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | 외부로 나가는 주소 정보 최소화 |
 | `Permissions-Policy` | 카메라·마이크·위치·결제 끔 | 쓰지 않는 기능 차단 |
 
-※ `script-src`까지 포함한 엄격한 CSP는 Next의 인라인 스크립트와 충돌하므로 nonce 적용과 함께 별도 검토.
+※ `script-src`의 `'unsafe-inline'`은 Next가 페이지에 직접 넣는 스크립트 때문에 필요하다. nonce 방식은 모든 페이지를 요청마다 새로 그려야 해서(정적 페이지 사용 불가) 1코어 서버에 부담이 커 쓰지 않는다 (2026-12-04 결정). 그래서 XSS 1차 방어는 계속 sanitize(`sanitizeText`·`sanitizeAnswerHtml`)이다.
+※ 바깥 스크립트·폰트·이미지(분석 도구, 웹폰트 CDN 등)를 새로 쓰면 `next.config.ts`의 CSP에 주소를 추가해야 한다 — 추가하지 않으면 브라우저가 막는다.
 
 ## 6. 봇·자동 등록 방지 (견적·설계문의)
 
