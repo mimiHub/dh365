@@ -6,7 +6,7 @@ import { createCasesTables } from './casesSchema';
 import { createLibraryTables } from './librarySchema';
 import { createNoticeTables } from './noticeSchema';
 import { FAQ_SEED } from './faqSeed';
-import { hashPassword } from './password';
+import { hashPasswordSync } from './password';
 
 /**
  * 사이트 DB(관리자·견적문의·공지사항·FAQ·자료실·시공사례) — SQLite 파일 하나 (기본 data/admin.db, ADMIN_DB_PATH로 변경).
@@ -150,7 +150,7 @@ function seed(db: Database.Database) {
   db.prepare('INSERT INTO admins (login_id, email, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?)').run(
     ADMIN_ID,
     ADMIN_EMAIL,
-    hashPassword(ADMIN_INITIAL_PASSWORD),
+    hashPasswordSync(ADMIN_INITIAL_PASSWORD),
     now,
     now,
   );

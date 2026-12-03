@@ -124,11 +124,13 @@ export interface InquiryInput {
   ipHash: string;
 }
 
-export function saveInquiry({ board, fd, files, ipHash }: InquiryInput): number {
+export async function saveInquiry({ board, fd, files, ipHash }: InquiryInput): Promise<number> {
   const str = (k: string) => {
     const v = fd.get(k);
     return typeof v === 'string' ? v : '';
   };
+  // 비밀번호 해시는 비동기로 먼저 계산 (계산하는 동안 서버가 다른 요청을 받을 수 있게) — 아래 파일 쓰기·DB 저장은 기다림 없이 한 번에
+  const passwordHash = await hashPassword(str('password'));
   const now = Date.now();
   const month = new Date(now).toISOString().slice(0, 7);
   const dir = path.join(/*turbopackIgnore: true*/ uploadRoot(), board, month);
@@ -164,7 +166,7 @@ export function saveInquiry({ board, fd, files, ipHash }: InquiryInput): number 
           str('height').trim() || null,
           qty ? Number(qty) : null,
           sanitizeText(str('message'), { multiline: true, max: LIMITS.message }),
-          hashPassword(str('password')),
+          passwordHash,
           ipHash,
           now,
           now,

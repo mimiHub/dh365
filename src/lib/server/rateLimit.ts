@@ -26,8 +26,24 @@ export function sinceLast(key: string): number {
   return row.at ? Date.now() - row.at : Infinity;
 }
 
-export function record(key: string) {
-  getDb().prepare('INSERT INTO rate_events (key, at) VALUES (?, ?)').run(key, Date.now());
+/** 기록 남기기 — 돌려준 번호로 unrecord() 하면 이 기록만 지움 */
+export function record(key: string): number {
+  return Number(getDb().prepare('INSERT INTO rate_events (key, at) VALUES (?, ?)').run(key, Date.now()).lastInsertRowid);
+}
+
+/**
+ * record()로 남긴 기록 지우기.
+ * 비밀번호 확인처럼 중간에 기다리는(await) 검사는 '시도'를 먼저 기록하고 성공하면 지움 —
+ * 실패한 뒤에 기록하면 동시에 보낸 요청들이 모두 횟수 확인을 통과해 버림
+ */
+export function unrecord(ids: number[]) {
+  const del = getDb().prepare('DELETE FROM rate_events WHERE rowid = ?');
+  for (const id of ids) del.run(id);
+}
+
+/** 기록 지우기 — 로그인 성공 시 실패 횟수 초기화 등 */
+export function clear(key: string) {
+  getDb().prepare('DELETE FROM rate_events WHERE key = ?').run(key);
 }
 
 /** 하루 지난 기록 정리 */

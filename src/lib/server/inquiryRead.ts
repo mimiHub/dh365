@@ -2,7 +2,7 @@ import 'server-only';
 import { PRODUCT_LABELS, type BoardKey, type InquiryDetail, type InquiryListItem, type InquiryStatus, type ProductKey } from '@/lib/inquiry/rules';
 import { getDb } from './db';
 import { DUMMY_HASH, verifyPassword } from './password';
-import { countSince, record } from './rateLimit';
+import { countSince, record, unrecord } from './rateLimit';
 import { sanitizeAnswerHtml } from './richText';
 
 /**
@@ -96,22 +96,26 @@ const FAIL_PER_IP = 30; // 같은 IP가 여러 글을 돌아가며 시도하는 
 export type OpenResult = { ok: true; detail: InquiryDetail } | { ok: false; message: string; locked?: boolean };
 
 /** 비밀번호 확인 후 글 내용 */
-export function openInquiry(board: BoardKey, id: number, password: string, ipHash: string): OpenResult {
+export async function openInquiry(board: BoardKey, id: number, password: string, ipHash: string): Promise<OpenResult> {
   const keys = { ipPost: `inq-pw:${ipHash}:${board}:${id}`, post: `inq-pw:*:${board}:${id}`, ip: `inq-pw:${ipHash}` };
-  if (countSince(keys.ipPost, WINDOW_MS) >= FAIL_PER_IP_POST || countSince(keys.post, WINDOW_MS) >= FAIL_PER_POST || countSince(keys.ip, WINDOW_MS) >= FAIL_PER_IP) {
-    return { ok: false, locked: true, message: '비밀번호를 여러 번 틀려 잠시 확인할 수 없습니다. 10분 뒤 다시 시도해 주세요.' };
-  }
+  const reached = (extra: number) =>
+    countSince(keys.ipPost, WINDOW_MS) >= FAIL_PER_IP_POST + extra ||
+    countSince(keys.post, WINDOW_MS) >= FAIL_PER_POST + extra ||
+    countSince(keys.ip, WINDOW_MS) >= FAIL_PER_IP + extra;
+  const LOCKED: OpenResult = { ok: false, locked: true, message: '비밀번호를 여러 번 틀려 잠시 확인할 수 없습니다. 10분 뒤 다시 시도해 주세요.' };
+
+  // ── 비밀번호 확인(await) 전까지는 기다림 없이 한 번에 실행됨 → 동시에 보낸 요청끼리 끼어들 수 없음 ──
+  if (reached(0)) return LOCKED;
+  // 시도를 먼저 실패로 기록하고, 맞으면 지움 (계산이 끝난 뒤에 기록하면 동시에 보낸 요청이 모두 확인을 통과함)
+  const attempt = [record(keys.ipPost), record(keys.post), record(keys.ip)];
+  if (reached(1)) return LOCKED; // 동시에 몰려 이미 한도를 넘은 시도 — 이 시도는 실패로 남김
 
   const db = getDb();
   const r = Number.isSafeInteger(id) ? (db.prepare('SELECT * FROM inquiries WHERE board = ? AND id = ?').get(board, id) as Row | undefined) : undefined;
   // 글이 없어도 같은 시간이 걸리게 더미 해시와 비교 (응답 시간으로 글 존재 여부를 알 수 없게)
-  const ok = verifyPassword(password, r?.password_hash ?? DUMMY_HASH) && !!r;
-  if (!ok || !r) {
-    record(keys.ipPost);
-    record(keys.post);
-    record(keys.ip);
-    return { ok: false, message: '비밀번호가 일치하지 않습니다. 다시 입력해 주세요.' };
-  }
+  const ok = (await verifyPassword(password, r?.password_hash ?? DUMMY_HASH)) && !!r;
+  if (!ok || !r) return { ok: false, message: '비밀번호가 일치하지 않습니다. 다시 입력해 주세요.' };
+  unrecord(attempt);
 
   const files = db.prepare('SELECT kind, original_name FROM inquiry_files WHERE inquiry_id = ? ORDER BY id').all(r.id) as { kind: 'image' | 'video'; original_name: string }[];
   return {

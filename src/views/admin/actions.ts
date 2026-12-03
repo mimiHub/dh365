@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { getDb, type AdminRow } from '@/lib/server/db';
 import { sendMail } from '@/lib/server/mail';
 import { DUMMY_HASH, hashPassword, newToken, sha256, verifyPassword } from '@/lib/server/password';
+import { clear, countSince, pruneRateEvents, record, sinceLast, unrecord } from '@/lib/server/rateLimit';
+import { ipKey } from '@/lib/server/request';
 import { createSession, destroyAllSessions, destroySession } from '@/lib/server/session';
 import { MIN_PASSWORD } from './constants';
 
@@ -23,16 +25,70 @@ const text = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim()
 
 /* ── 로그인 / 로그아웃 ── */
 
+// 로그인 무차별 대입 방지 — 실패가 쌓이면 일정 시간 잠금 (docs/security-guide.md)
+const LOGIN_WINDOW_MS = 10 * 60 * 1000; // 실패 횟수를 세는 기간
+const LOGIN_LOCK_MS = 10 * 60 * 1000; // 잠금 시간 — 한도에 닿은 때부터
+const LOGIN_FAIL_PER_IP = 5; // 같은 IP가 10분 동안 5번 틀리면 10분 잠금
+const LOGIN_FAIL_PER_ID = 20; // IP를 돌려 써도 같은 아이디는 10분 동안 20번 틀리면 10분 잠금
+const LOCKED_MESSAGE = '로그인에 여러 번 실패해 10분 동안 로그인할 수 없습니다. 잠시 후 다시 시도해 주세요.';
+
 export async function login(_: ActionState, form: FormData): Promise<ActionState> {
   const id = text(form.get('id'));
   const pw = typeof form.get('password') === 'string' ? (form.get('password') as string) : '';
   if (!id || !pw) return { status: 'error', message: '아이디와 비밀번호를 입력해 주세요.', id };
+  if (id.length > 100 || pw.length > 200) return { status: 'error', message: '아이디 또는 비밀번호가 올바르지 않습니다.', id };
+
+  const ip = ipKey(await headers());
+  const idHash = sha256(`login-id:${id}`).slice(0, 32);
+  const keys = {
+    ipFail: `login-fail:ip:${ip}`,
+    idFail: `login-fail:id:${idHash}`,
+    ipLock: `login-lock:ip:${ip}`,
+    idLock: `login-lock:id:${idHash}`,
+  };
+  const failures = (key: string) => countSince(key, LOGIN_WINDOW_MS);
+  /** 한도에 닿았으면 잠금 기록을 남기고 실패 횟수는 비움(잠금이 풀리면 다시 5번부터) */
+  const lockIfReached = (): boolean => {
+    let locked = false;
+    if (failures(keys.ipFail) >= LOGIN_FAIL_PER_IP) {
+      record(keys.ipLock);
+      clear(keys.ipFail);
+      locked = true;
+    }
+    if (failures(keys.idFail) >= LOGIN_FAIL_PER_ID) {
+      record(keys.idLock);
+      clear(keys.idFail);
+      locked = true;
+    }
+    if (locked) console.warn('[admin] login locked', { ip, idHash });
+    return locked;
+  };
+
+  // ── 여기부터 비밀번호 확인(await) 전까지는 기다림 없이 한 번에 실행됨 → 동시에 보낸 요청끼리 끼어들 수 없음 ──
+  // 잠금 확인은 비밀번호 해시 계산(scrypt)보다 먼저 — 잠긴 동안은 서버 부담 없이 바로 거절
+  if (sinceLast(keys.ipLock) < LOGIN_LOCK_MS || sinceLast(keys.idLock) < LOGIN_LOCK_MS) {
+    return { status: 'error', message: LOCKED_MESSAGE, id };
+  }
+  // 시도를 먼저 실패로 기록하고, 맞으면 지움 (계산이 끝난 뒤에 기록하면 동시에 보낸 요청이 모두 확인을 통과함)
+  const attempt = [record(keys.ipFail), record(keys.idFail)];
+  // 동시에 몰려 이미 한도를 넘은 시도는 계산하지 않고 잠금
+  if (failures(keys.ipFail) > LOGIN_FAIL_PER_IP || failures(keys.idFail) > LOGIN_FAIL_PER_ID) {
+    lockIfReached();
+    return { status: 'error', message: LOCKED_MESSAGE, id };
+  }
 
   const admin = getDb().prepare('SELECT * FROM admins WHERE login_id = ?').get(id) as AdminRow | undefined;
   // 아이디가 없어도 같은 시간이 걸리게 더미 해시와 비교
-  const ok = verifyPassword(pw, admin?.password_hash ?? DUMMY_HASH) && !!admin;
-  if (!ok || !admin) return { status: 'error', message: '아이디 또는 비밀번호가 올바르지 않습니다.', id };
+  const ok = (await verifyPassword(pw, admin?.password_hash ?? DUMMY_HASH)) && !!admin;
+  if (!ok || !admin) {
+    const locked = lockIfReached();
+    pruneRateEvents();
+    return { status: 'error', message: locked ? LOCKED_MESSAGE : '아이디 또는 비밀번호가 올바르지 않습니다.', id };
+  }
 
+  // 성공 — 이번 시도 기록을 지우고, 이 IP의 실패 기록도 초기화 (아이디 기준 기록은 다른 IP의 공격일 수 있어 남겨 둠)
+  unrecord(attempt);
+  clear(keys.ipFail);
   await createSession(admin.id);
   redirect('/admin');
 }
@@ -107,19 +163,37 @@ export async function resetPassword(_: ActionState, form: FormData): Promise<Act
   const confirm = typeof form.get('passwordConfirm') === 'string' ? (form.get('passwordConfirm') as string) : '';
 
   if (pw.length < MIN_PASSWORD) return { status: 'error', message: `비밀번호는 ${MIN_PASSWORD}자 이상이어야 합니다.` };
+  if (pw.length > 200) return { status: 'error', message: '비밀번호는 200자 이내로 입력해 주세요.' };
   if (pw !== confirm) return { status: 'error', message: '비밀번호가 일치하지 않습니다.' };
 
+  const EXPIRED = '링크가 만료되었거나 이미 사용되었습니다. 비밀번호 찾기를 다시 진행해 주세요.';
   const db = getDb();
+  const tokenHash = sha256(token);
+  // 해시 계산(서버 부담) 전에 링크가 유효한지 먼저 확인
   const row = db
     .prepare('SELECT admin_id FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?')
-    .get(sha256(token), Date.now()) as { admin_id: number } | undefined;
-  if (!row) return { status: 'error', message: '링크가 만료되었거나 이미 사용되었습니다. 비밀번호 찾기를 다시 진행해 주세요.' };
+    .get(tokenHash, Date.now()) as { admin_id: number } | undefined;
+  if (!row) return { status: 'error', message: EXPIRED };
 
+  const passwordHash = await hashPassword(pw);
   const now = Date.now();
-  db.transaction(() => {
-    db.prepare('UPDATE admins SET password_hash = ?, updated_at = ? WHERE id = ?').run(hashPassword(pw), now, row.admin_id);
-    db.prepare('UPDATE password_resets SET used_at = ? WHERE token_hash = ?').run(now, sha256(token));
+  // 계산하는 동안 같은 링크로 다른 요청이 먼저 끝났을 수 있음 → '아직 안 쓴 링크'일 때만 사용 처리(한 번만 성공)
+  const changed = db.transaction(() => {
+    const { changes } = db
+      .prepare('UPDATE password_resets SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?')
+      .run(now, tokenHash, now);
+    if (changes !== 1) return false;
+    db.prepare('UPDATE admins SET password_hash = ?, updated_at = ? WHERE id = ?').run(passwordHash, now, row.admin_id);
     destroyAllSessions(row.admin_id);
+    return true;
   })();
+  if (!changed) return { status: 'error', message: EXPIRED };
+  // 메일로 본인 확인을 마쳤으므로 아이디 기준 로그인 잠금은 풀어 줌 (IP 기준 잠금은 유지)
+  const loginId = (db.prepare('SELECT login_id FROM admins WHERE id = ?').get(row.admin_id) as { login_id: string } | undefined)?.login_id;
+  if (loginId) {
+    const idHash = sha256(`login-id:${loginId}`).slice(0, 32);
+    clear(`login-fail:id:${idHash}`);
+    clear(`login-lock:id:${idHash}`);
+  }
   return { status: 'success', message: '변경되었습니다. 로그인 페이지로 이동합니다.' };
 }

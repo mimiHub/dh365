@@ -75,7 +75,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    saveInquiry({ board, fd, files, ipHash: ip });
+    await saveInquiry({ board, fd, files, ipHash: ip });
   } catch (err) {
     console.error('[inquiry] save failed', err);
     return fail('일시적인 오류로 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.', 500);
