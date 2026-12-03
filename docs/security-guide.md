@@ -80,7 +80,7 @@
 
 ## 7. 운영 체크리스트
 
-- [ ] Nginx `client_max_body_size`가 업로드 상한(약 152MB) 이상인지 — 그보다 작으면 큰 첨부가 413 오류 (`docs/deploy-cafe24.md`)
+- [ ] Nginx `client_max_body_size`가 업로드 상한(약 77MB) 이상인지(`80m`) — 그보다 작으면 큰 첨부가 413 오류, 너무 크면 앱까지 큰 요청이 들어옴 (`docs/deploy-cafe24.md`)
 - [ ] Nginx가 `X-Real-IP`를 실제 접속 IP로 덮어쓰는지, 3000 포트가 외부에 닫혀 있는지 — 아니면 IP 횟수 제한을 우회할 수 있음
 - [ ] `.env`의 `APP_URL`이 실제 주소인지 — 운영에서 없으면 Origin 확인이 모든 등록을 거부
 - [ ] `data/`(DB·업로드 파일) 백업

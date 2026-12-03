@@ -6,7 +6,7 @@ export const NOTICE_LIMITS = {
 } as const;
 
 export const NOTICE_MAX_FILES = 5;
-export const NOTICE_MAX_FILE_MB = 20;
+export const NOTICE_MAX_FILE_MB = 5;
 /** 요청 전체 크기 상한 — 첨부 5개 + 본문 여유분 */
 export const NOTICE_MAX_BODY_BYTES = (NOTICE_MAX_FILES * NOTICE_MAX_FILE_MB + 2) * 1024 * 1024;
 

@@ -19,7 +19,7 @@ export const caseCategoryName = (key: string) => CASE_CATEGORIES.find((c) => c.k
 
 export const CASE_LIMITS = { title: 100 } as const;
 export const CASE_MAX_IMAGES = 30;
-export const CASE_MAX_IMAGE_MB = 10;
+export const CASE_MAX_IMAGE_MB = 5;
 export const CASE_IMAGE_ACCEPT = '.jpg,.jpeg,.png';
 export const CASE_IMAGE_LABEL = 'JPG, PNG';
 

@@ -123,7 +123,7 @@ server {
     listen 80;
     server_name 도메인 www.도메인;
 
-    client_max_body_size 160m;  # 견적문의 첨부(이미지 5개×10MB + MP4 1개 100MB) — 앱 상한(약 152MB)보다 크게
+    client_max_body_size 80m;  # 견적문의 첨부(이미지 5개×5MB + MP4 1개 50MB) — 앱 상한 중 가장 큰 값(약 77MB)보다 조금 크게 (2026-12-04 160m→80m)
 
     location / {
         proxy_pass http://127.0.0.1:3000;

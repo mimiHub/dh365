@@ -73,8 +73,8 @@ export const LIMITS = {
 } as const;
 
 export const MAX_FILES = 5;
-export const MAX_FILE_MB = 10;
-export const MAX_VIDEO_MB = 100;
+export const MAX_FILE_MB = 5;
+export const MAX_VIDEO_MB = 50;
 /** 요청 전체 크기 상한 — 이미지 5개 + 동영상 1개 + 글 여유분 */
 export const MAX_BODY_BYTES = (MAX_FILES * MAX_FILE_MB + MAX_VIDEO_MB + 2) * 1024 * 1024;
 

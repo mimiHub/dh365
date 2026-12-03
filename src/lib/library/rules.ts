@@ -39,7 +39,7 @@ export const LIBRARY_LIMITS = {
 } as const;
 
 export const LIBRARY_MAX_FILES = 10;
-export const LIBRARY_MAX_FILE_MB = 50;
+export const LIBRARY_MAX_FILE_MB = 5;
 /** 요청 전체 크기 상한 — 첨부 10개 + 본문 여유분 */
 export const LIBRARY_MAX_BODY_BYTES = (LIBRARY_MAX_FILES * LIBRARY_MAX_FILE_MB + 2) * 1024 * 1024;
 
@@ -47,7 +47,7 @@ export const LIBRARY_MAX_LINKS = 20;
 
 /** 보도자료 본문 이미지 */
 export const LIBRARY_MAX_IMAGES = 20;
-export const LIBRARY_MAX_IMAGE_MB = 10;
+export const LIBRARY_MAX_IMAGE_MB = 5;
 export const LIBRARY_IMAGE_ACCEPT = '.jpg,.jpeg,.png';
 export const LIBRARY_IMAGE_LABEL = 'JPG, PNG';
 
