@@ -2,10 +2,11 @@
 
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
 import { getDb, type AdminRow } from '@/lib/server/db';
 import { sendMail } from '@/lib/server/mail';
 import { DUMMY_HASH, hashPassword, newToken, sha256, verifyPassword } from '@/lib/server/password';
-import { clear, countSince, pruneRateEvents, record, sinceLast, unrecord } from '@/lib/server/rateLimit';
+import { clear, countSince, pruneRateEvents, record, sinceLast, take, unrecord } from '@/lib/server/rateLimit';
 import { ipKey } from '@/lib/server/request';
 import { createSession, destroyAllSessions, destroySession } from '@/lib/server/session';
 import { MIN_PASSWORD } from './constants';
@@ -19,6 +20,9 @@ export interface ActionState {
 }
 
 const RESEND_MS = 60 * 1000; // 같은 메일 재요청 제한
+const MAIL_WINDOW_MS = 10 * 60 * 1000;
+const MAIL_PER_IP = 5; // 아이디·비밀번호 찾기 — 같은 IP는 10분에 5번까지 (메일 폭탄 방지)
+const TOO_MANY = '요청이 너무 많습니다. 10분 뒤 다시 시도해 주세요.';
 const RESET_TTL_MS = 30 * 60 * 1000; // 재설정 링크 유효 시간
 
 const text = (v: FormDataEntryValue | null) => (typeof v === 'string' ? v.trim() : '');
@@ -101,6 +105,7 @@ export async function logout() {
 /* ── 아이디 찾기 — 처음 등록한 관리자의 이메일로 아이디 발송 ── */
 
 export async function findId(): Promise<ActionState> {
+  if (!take(`find-id:${ipKey(await headers())}`, MAIL_WINDOW_MS, MAIL_PER_IP)) return { status: 'error', message: TOO_MANY };
   const db = getDb();
   const admin = db.prepare('SELECT * FROM admins ORDER BY id LIMIT 1').get() as (AdminRow & { find_id_sent_at: number | null }) | undefined;
   if (!admin) return { status: 'error', message: '등록된 관리자가 없습니다.' };
@@ -130,12 +135,19 @@ export async function requestPasswordReset(_: ActionState, form: FormData): Prom
   const id = text(form.get('id'));
   if (!id) return { status: 'error', message: '아이디를 입력해 주세요.', id };
 
+  if (!take(`pw-reset:${ipKey(await headers())}`, MAIL_WINDOW_MS, MAIL_PER_IP)) return { status: 'error', message: TOO_MANY, id };
+
+  // 아이디가 있든 없든(또는 방금 보냈든) 같은 문구 — 응답으로 관리자 아이디를 알아낼 수 없게
+  const SENT: ActionState = {
+    status: 'success',
+    message: '입력한 아이디가 등록되어 있으면, 등록된 이메일로 비밀번호 재설정 링크를 보냈습니다. 메일이 오지 않으면 아이디를 확인해 주세요.',
+    id,
+  };
+  const base = await baseUrl();
   const db = getDb();
   const admin = db.prepare('SELECT * FROM admins WHERE login_id = ?').get(id) as (AdminRow & { reset_sent_at: number | null }) | undefined;
-  if (!admin) return { status: 'error', message: '등록되지 않은 아이디입니다.', id };
-  if (admin.reset_sent_at && Date.now() - admin.reset_sent_at < RESEND_MS) {
-    return { status: 'error', message: '잠시 후 다시 시도해 주세요.', id };
-  }
+  if (!admin) return SENT;
+  if (admin.reset_sent_at && Date.now() - admin.reset_sent_at < RESEND_MS) return SENT;
 
   const token = newToken();
   const now = Date.now();
@@ -146,13 +158,20 @@ export async function requestPasswordReset(_: ActionState, form: FormData): Prom
     db.prepare('UPDATE admins SET reset_sent_at = ? WHERE id = ?').run(now, admin.id);
   })();
 
-  const link = `${await baseUrl()}/admin/password/reset?token=${token}`;
-  await sendMail({
-    to: admin.email,
-    subject: '[대한방화 관리자] 비밀번호 재설정 안내',
-    text: `아래 링크에서 새 비밀번호를 설정해 주세요. (30분 동안 한 번만 사용할 수 있습니다)\n\n${link}\n\n본인이 요청하지 않았다면 이 메일은 무시하셔도 됩니다.`,
+  const link = `${base}/admin/password/reset?token=${token}`;
+  // 메일은 응답을 보낸 뒤에 발송 — 발송 시간(수 초) 차이로 아이디가 있는지 알 수 없게. 실패는 서버 로그로
+  after(async () => {
+    try {
+      await sendMail({
+        to: admin.email,
+        subject: '[대한방화 관리자] 비밀번호 재설정 안내',
+        text: `아래 링크에서 새 비밀번호를 설정해 주세요. (30분 동안 한 번만 사용할 수 있습니다)\n\n${link}\n\n본인이 요청하지 않았다면 이 메일은 무시하셔도 됩니다.`,
+      });
+    } catch (err) {
+      console.error('[admin] password reset mail failed', err);
+    }
   });
-  return { status: 'success', message: '등록된 이메일로 비밀번호 재설정 링크를 보냈습니다.', id };
+  return SENT;
 }
 
 /* ── 비밀번호 재설정 ── */

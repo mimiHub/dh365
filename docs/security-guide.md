@@ -28,7 +28,7 @@
 
 | 가이드 항목 | 규칙 | 적용 위치 |
 | --- | --- | --- |
-| 반복된 인증시도 제한 기능 부재 | 관리자 로그인은 실패 횟수로 잠금 (같은 IP 10분 5번 → 10분 잠금, 같은 아이디 10분 20번 → 10분 잠금, 잠금 확인은 비밀번호 해시 계산 전에). 메일 발송·글 등록·캡차 발급은 IP별 횟수 제한. 비밀글 비밀번호는 틀린 횟수로 잠금 (같은 IP·같은 글 10분 5번, 같은 글 전체 20번, 같은 IP 전체 30번) | `src/lib/server/rateLimit.ts`, `openInquiry()` (`src/lib/server/inquiryRead.ts`), 관리자 `actions.ts` |
+| 반복된 인증시도 제한 기능 부재 | 관리자 로그인은 실패 횟수로 잠금 (같은 IP 10분 5번 → 10분 잠금, 같은 아이디 10분 20번 → 10분 잠금, 잠금 확인은 비밀번호 해시 계산 전에). 아이디·비밀번호 찾기 메일은 IP별 10분 5번(비밀번호 찾기는 아이디 존재 여부와 관계없이 같은 문구). 글 등록·캡차 발급은 IP별 횟수 제한. 비밀글 비밀번호는 틀린 횟수로 잠금 (같은 IP·같은 글 10분 5번, 같은 글 전체 20번, 같은 IP 전체 30번) | `src/lib/server/rateLimit.ts`, `openInquiry()` (`src/lib/server/inquiryRead.ts`), 관리자 `actions.ts` |
 | 솔트 없이 일방향 해시 함수 사용 | 비밀번호는 scrypt + 무작위 솔트. 요청 처리 중에는 비동기로 계산해 서버가 멈추지 않게 하고, 횟수 제한은 계산 전에 시도를 먼저 기록(성공하면 지움)해 동시 요청으로 한도를 넘지 못하게 함 | `hashPassword()` (`src/lib/server/password.ts`) |
 | 적절하지 않은 난수 값 사용 | 토큰·캡차·파일명은 `node:crypto`(randomBytes·randomInt·randomUUID)만 사용. `Math.random()` 금지 | `password.ts`, `captcha.ts`, `inquiry.ts` |
 | 취약한 비밀번호 허용 | 관리자 비밀번호 최소 길이 강제. 문의 글 비밀번호는 현재 4자 이상 — **강화 여부 확인 필요** | `MIN_PASSWORD`, `LIMITS.passwordMin` |
