@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | `ADMIN_ID` | ✅ | 최초 관리자 아이디 |
 | `ADMIN_EMAIL` | ✅ | 최초 관리자(담당자) 이메일 — 아이디 찾기·비밀번호 재설정 메일을 받는 주소 |
-| `ADMIN_INITIAL_PASSWORD` | ✅ | 최초 비밀번호. 첫 로그인 후 비밀번호 찾기로 바꾸고, 바꾼 뒤에는 `.env`에서 지워도 됨 |
+| `ADMIN_INITIAL_PASSWORD` | ✅ | 최초 비밀번호(8자 이상, 예시값 `change-me-please` 불가 — 아니면 서버가 시작되지 않음). 첫 로그인 후 비밀번호 찾기로 바꾸고, 바꾼 뒤에는 `.env`에서 지워도 됨. 바꾸기 전에는 대시보드에 변경 안내가 나옴 (2026-12-04 추가) |
 | `APP_URL` | ✅ (운영) | 사이트 주소 (예: `https://www.example.co.kr`). 재설정 메일 링크에 쓰임. **운영에서 없으면 재설정 메일을 보내지 않음** |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_USER` / `SMTP_PASS` / `MAIL_FROM` | ✅ (운영) | 메일 발송 계정. `SMTP_HOST`가 비어 있으면 메일을 보내지 않고 서버 로그에만 출력함 |
 | `ADMIN_DB_PATH` | 선택 | SQLite 파일 위치 (기본 `data/admin.db`) — 관리자 계정과 **견적·설계문의 글**이 함께 저장됨 |

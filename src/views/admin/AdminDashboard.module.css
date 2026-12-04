@@ -4,6 +4,11 @@
 .all:hover { text-decoration: underline; }
 .all:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 
+/* 초기 비밀번호 안내 — 아래 패널과 간격, 안의 링크는 밑줄로 링크임을 보이게 */
+.notice { margin-bottom: var(--space-5); }
+.notice a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.notice a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
 @media (max-width: 1024px) {
   .boards { grid-template-columns: 1fr; }
 }

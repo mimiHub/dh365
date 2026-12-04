@@ -1,3 +1,4 @@
+import { usesInitialPassword } from '@/lib/server/db';
 import { adminCountInquiries } from '@/lib/server/inquiryAdmin';
 import { requireAdmin } from '@/lib/server/session';
 import { AdminDashboardPage } from '@/views/admin/AdminDashboardPage';
@@ -7,5 +8,5 @@ export const dynamic = 'force-dynamic';
 
 export default async function Page() {
   const admin = await requireAdmin(); // 로그인 안 했으면 /admin/login 으로
-  return <AdminDashboardPage user={admin.login_id} counts={adminCountInquiries()} />;
+  return <AdminDashboardPage user={admin.login_id} counts={adminCountInquiries()} initialPassword={usesInitialPassword(admin.id)} />;
 }

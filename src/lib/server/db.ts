@@ -139,12 +139,20 @@ function createFaqs(db: Database.Database) {
   })();
 }
 
+/** 초기 비밀번호 최소 길이 — 관리자 비밀번호 규칙(MIN_PASSWORD, src/views/admin/constants.ts)과 같게 */
+const MIN_INITIAL_PASSWORD = 8;
+const EXAMPLE_PASSWORDS = ['change-me-please'];
+
 function seed(db: Database.Database) {
   const { count } = db.prepare('SELECT COUNT(*) AS count FROM admins').get() as { count: number };
   if (count > 0) return;
   const { ADMIN_ID, ADMIN_EMAIL, ADMIN_INITIAL_PASSWORD } = process.env;
   if (!ADMIN_ID || !ADMIN_EMAIL || !ADMIN_INITIAL_PASSWORD) {
     throw new Error('관리자 계정이 없습니다. .env에 ADMIN_ID / ADMIN_EMAIL / ADMIN_INITIAL_PASSWORD를 설정하세요 (.env.example 참고).');
+  }
+  // 약한 초기 비밀번호로 관리자가 만들어지지 않게 — 짧거나 .env.example의 예시값 그대로면 시작하지 않음
+  if (ADMIN_INITIAL_PASSWORD.length < MIN_INITIAL_PASSWORD || EXAMPLE_PASSWORDS.includes(ADMIN_INITIAL_PASSWORD)) {
+    throw new Error(`.env의 ADMIN_INITIAL_PASSWORD를 예시값이 아닌 ${MIN_INITIAL_PASSWORD}자 이상의 추측하기 어려운 값으로 바꾸세요.`);
   }
   const now = Date.now();
   db.prepare('INSERT INTO admins (login_id, email, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?)').run(
@@ -158,6 +166,12 @@ function seed(db: Database.Database) {
 
 /** 이 파일이 (다시) 읽힌 뒤 칸·테이블 추가를 확인했는지 — dev에서 코드를 고치면 연결은 남고 이 값만 초기화됨 */
 let schemaChecked = false;
+
+/** 처음 만든 뒤 비밀번호를 한 번도 바꾸지 않았는지 — 비밀번호 재설정 때만 updated_at이 바뀜 */
+export function usesInitialPassword(adminId: number): boolean {
+  const row = getDb().prepare('SELECT updated_at = created_at AS same FROM admins WHERE id = ?').get(adminId) as { same: 0 | 1 } | undefined;
+  return row?.same === 1;
+}
 
 /** dev 서버의 코드 교체(HMR) 때 연결이 쌓이지 않도록 전역에 하나만 둠 */
 export function getDb(): Database.Database {
