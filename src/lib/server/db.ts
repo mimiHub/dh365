@@ -1,6 +1,6 @@
 import 'server-only';
 import Database from 'better-sqlite3';
-import { mkdirSync } from 'node:fs';
+import { chmodSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { createCasesTables } from './casesSchema';
 import { createLibraryTables } from './librarySchema';
@@ -24,8 +24,15 @@ const store = globalThis as typeof globalThis & { __dhAdminDb?: Database.Databas
 
 function open(): Database.Database {
   const file = path.resolve(/*turbopackIgnore: true*/ process.env.ADMIN_DB_PATH || 'data/admin.db');
-  mkdirSync(path.dirname(file), { recursive: true });
+  // DB에는 고객 개인정보가 있으므로 서버의 다른 계정이 읽지 못하게 — 폴더 0700, 파일 0600
+  // (SQLite는 -wal·-shm 파일을 DB 파일과 같은 권한으로 만듦. 폴더 권한은 새로 만들 때만 적용)
+  mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const db = new Database(file);
+  try {
+    chmodSync(file, 0o600);
+  } catch (err) {
+    console.warn('[db] 파일 권한을 바꾸지 못했습니다', err);
+  }
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.exec(`
