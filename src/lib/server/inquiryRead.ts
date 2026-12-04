@@ -33,7 +33,7 @@ const BOARD_NOUN: Record<BoardKey, string> = { quote: '견적문의', design: '�
 
 export const productNames = (json: string): string[] => {
   try {
-    return (JSON.parse(json) as string[]).filter((p): p is ProductKey => p in PRODUCT_LABELS).map((p) => PRODUCT_LABELS[p]);
+    return (JSON.parse(json) as string[]).filter((p): p is ProductKey => typeof p === 'string' && Object.prototype.hasOwnProperty.call(PRODUCT_LABELS, p)).map((p) => PRODUCT_LABELS[p]);
   } catch {
     return [];
   }

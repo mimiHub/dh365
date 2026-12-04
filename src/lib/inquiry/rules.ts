@@ -189,7 +189,7 @@ export function validateInquiry(fd: FormData): Errors {
 
   const products = fd.getAll('products');
   if (products.length === 0) e.products = '제품을 하나 이상 선택해 주세요.';
-  else if (!products.every((p) => typeof p === 'string' && p in PRODUCT_LABELS)) e.products = '제품을 다시 선택해 주세요.';
+  else if (!products.every((p) => typeof p === 'string' && Object.prototype.hasOwnProperty.call(PRODUCT_LABELS, p))) e.products = '제품을 다시 선택해 주세요.';
 
   const sizeOk = (v: string) => v === '' || new RegExp(`^\\d{1,${LIMITS.size}}$`).test(v);
   const qty = str('qty');
