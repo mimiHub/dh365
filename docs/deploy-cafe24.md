@@ -191,15 +191,17 @@ pm2 logs dh365 --lines 50   # SMTP 미설정이면 메일 내용도 여기 찍�
 curl -I https://도메인/admin  # 307 → /admin/login 이면 정상
 ```
 
-## 현재 운영 상태 (2026-12-02 첫 배포)
+## 현재 운영 상태 (2026-12-02 첫 배포, 2026-12-04 보안 수정 배포)
 
 | 항목 | 상태 |
 | --- | --- |
 | 서버 | `139.162.72.176` (Ubuntu 24.04.5, Node 24.23, Nginx 1.24, PM2 — 재부팅 시 자동 시작 `pm2-root`) |
 | 접속 | `http://139.162.72.176` (HTTP만). Nginx 설정은 `default_server` + `server_name dh365.co.kr www.dh365.co.kr 139.162.72.176` |
 | `APP_URL` | 임시로 `http://139.162.72.176`. 앱이 같은 출처 검사를 `APP_URL`로 하므로 접속 주소와 같아야 문의 등록·관리자 처리가 됨 |
-| 관리자 로그인 | HTTPS 전이라 **로그인이 유지되지 않음** (운영 쿠키에 Secure) |
+| 관리자 로그인 | HTTPS 전이라 **로그인이 유지되지 않음** (운영 쿠키 `__Host-dh_admin`, Secure) |
 | 관리자 계정 | 아이디·이메일은 작업자 PC `.env`와 같음. 초기 비밀번호는 서버 `/srv/dh365/.env`의 `ADMIN_INITIAL_PASSWORD`에만 있음 (`ssh dh365 grep ADMIN_INITIAL /srv/dh365/.env`로 확인 → 첫 로그인 후 변경) |
+| 배포 이력 | 2026-12-02 첫 배포 / 2026-12-04 보안 수정(`cce31c1`까지 — 로그인 잠금·업로드 용량 축소·CSP·`__Host-` 쿠키 등) 배포, Nginx `client_max_body_size` 80m. 직전 앱 백업 `/srv/dh365/app.bak-20261204` (문제 시 `app`과 바꾸고 `pm2 restart dh365`) |
+| 앱 실행 계정 | root (`pm2-root`) — 전용 계정으로 바꾸는 작업 예정 (도메인 연결 후) |
 | 데이터 | 서버 DB를 새로 만들어 기존 공지 8·자료실 12·FAQ 13·시공사례 27건이 자동으로 들어감 (작업자 PC의 DB는 올리지 않음) |
 
 **DNS 이전 날 할 일**: dh365.co.kr(·www) A 레코드를 서버 IP로 변경 → 반영 확인 → `certbot --nginx -d dh365.co.kr -d www.dh365.co.kr` → `/srv/dh365/.env`의 `APP_URL=https://dh365.co.kr` → `pm2 restart dh365`. DNS를 바꾸는 순간 기존 사이트가 내려가므로 날짜는 고객과 정한다.
