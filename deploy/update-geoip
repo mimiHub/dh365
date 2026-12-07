@@ -1,0 +1,23 @@
+#!/bin/sh
+# 국가 DB(DB-IP Lite) 월간 갱신 — /etc/cron.d/update-geoip 가 매달 5일 실행 (2026-12-07)
+# 새 파일이 정상(한국 IP → KR, 미국 IP → US)일 때만 바꾸고, 실패하면 기존 파일을 그대로 둔다.
+set -eu
+DEST=/etc/nginx/geoip/country.mmdb
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+for M in "$(date +%Y-%m)" "$(date -d '-1 month' +%Y-%m)"; do
+  if curl -fsS --max-time 300 -o "$TMP/db.gz" "https://download.db-ip.com/free/dbip-country-lite-$M.mmdb.gz"; then
+    gunzip -f "$TMP/db.gz"
+    KR=$(mmdblookup --file "$TMP/db" --ip 211.234.0.1 country iso_code | grep -o '"[A-Z]*"' || true)
+    US=$(mmdblookup --file "$TMP/db" --ip 8.8.8.8 country iso_code | grep -o '"[A-Z]*"' || true)
+    if [ "$KR" = '"KR"' ] && [ "$US" = '"US"' ]; then
+      install -m 644 "$TMP/db" "$DEST.new" && mv "$DEST.new" "$DEST"
+      nginx -t -q && systemctl reload nginx
+      logger -t update-geoip "국가 DB 갱신 완료 ($M)"
+      exit 0
+    fi
+    logger -t update-geoip "받은 파일 확인 실패 ($M: KR=$KR US=$US)"
+  fi
+done
+logger -t update-geoip "국가 DB 갱신 실패 — 기존 파일 유지"
+exit 1

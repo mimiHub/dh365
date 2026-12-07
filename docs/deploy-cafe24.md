@@ -147,6 +147,44 @@ sudo certbot --nginx -d 도메인 -d www.도메인
 
 - 운영에서는 로그인 쿠키에 `Secure`가 붙으므로 **HTTPS가 없으면 관리자 로그인이 유지되지 않는다.**
 
+### 2-1. 국가별 접근 제한 (한국에서만) — 2026-12-07 적용
+
+관리자·견적문의·설계문의는 **한국(KR) IP에서만** 열린다. 그 밖의 페이지(메인·제품·공지·자료실·시공사례 등)는 해외에서도 열린다 — 구글 검색 로봇(미국)과 Let's Encrypt 인증서 확인(해외 서버)이 막히지 않게.
+
+| 해외에서 막는 것 | 이유 |
+| --- | --- |
+| `/admin`, `/api/admin` | 관리자 |
+| `/quote`, `/design` (목록·글보기·작성) | 견적문의·설계문의 |
+| `/api/quote` (등록·캡차) | 문의 등록 |
+| `Next-Action` 헤더가 있는 요청 (주소와 관계없이) | Next 서버 액션(관리자 로그인·비밀글 열기 등)은 아무 주소로나 POST해도 실행되므로 경로만 막으면 우회됨 |
+
+- 막힌 사람에게는 403과 안내 페이지(`/srv/dh365/nginx/geo-blocked.html`, 회사 전화번호 안내)를 보여 준다.
+- 국가를 알 수 없는 IP(서버 내부 등)는 허용한다.
+- 국가 DB는 **DB-IP Lite**(무료, 가입 불필요, CC BY 4.0 — 안내 페이지에 출처 표기). 매달 5일 04:30에 `/usr/local/bin/update-geoip`가 새 파일을 받아, 한국·미국 IP가 맞게 나오는지 확인한 뒤에만 바꾼다 (`/etc/cron.d/update-geoip`). 결과는 `journalctl -t update-geoip`.
+
+**파일** — 저장소 `deploy/`에 서버와 같은 내용을 보관한다. 서버를 고치면 저장소도 같이 고친다.
+
+| 저장소 | 서버 |
+| --- | --- |
+| `deploy/nginx/geoip-kr.conf` (국가 판별·막을 경로·예외 IP) | `/etc/nginx/conf.d/geoip-kr.conf` |
+| `deploy/nginx/dh365.conf` (사이트 설정 — 차단 한 줄·안내 페이지) | `/etc/nginx/sites-available/dh365` |
+| `deploy/nginx/geo-blocked.html` | `/srv/dh365/nginx/geo-blocked.html` |
+| `deploy/update-geoip` | `/usr/local/bin/update-geoip` |
+
+처음 설치(새 서버): `sudo apt-get install -y libnginx-mod-http-geoip2 mmdb-bin` → 위 파일 복사 → `sudo mkdir -p /etc/nginx/geoip && sudo /usr/local/bin/update-geoip` → `sudo nginx -t && sudo systemctl reload nginx`
+
+**해외에서 관리자 접속이 필요할 때** (출장 등): `geoip-kr.conf`의 `geo $geo_src $geo_allow_ip { … }`에 그 IP를 `203.0.113.10 1;`처럼 한 줄 추가 → `sudo nginx -t && sudo systemctl reload nginx`. 끝나면 지운다.
+
+**시험** — 서버 안에서만 `X-Geo-Test` 헤더로 IP를 바꿔 볼 수 있다 (바깥에서 보낸 이 헤더는 무시됨):
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" -H "X-Geo-Test: 8.8.8.8" http://127.0.0.1/admin/login      # 403 (미국)
+curl -s -o /dev/null -w "%{http_code}\n" -H "X-Geo-Test: 211.234.0.1" http://127.0.0.1/admin/login  # 200 (한국)
+```
+
+- `certbot --nginx`가 사이트 설정에 HTTPS 블록을 추가한 뒤에도 `location /` 안의 `if ($geo_deny) { return 403; }`와 `error_page 403` 줄이 HTTPS 쪽에 남아 있는지 확인하고, 위 시험을 다시 한다.
+- 되돌리기: `sudo cp /root/dh365.nginx.bak-20261207 /etc/nginx/sites-available/dh365 && sudo rm /etc/nginx/conf.d/geoip-kr.conf && sudo nginx -t && sudo systemctl reload nginx`
+
 ## 3. 배포 (매번)
 
 ### 작업자 PC
@@ -201,6 +239,7 @@ curl -I https://도메인/admin  # 307 → /admin/login 이면 정상
 | 관리자 로그인 | HTTPS 전이라 **로그인이 유지되지 않음** (운영 쿠키 `__Host-dh_admin`, Secure) |
 | 관리자 계정 | 아이디·이메일은 작업자 PC `.env`와 같음. 초기 비밀번호는 서버 `/srv/dh365/.env`의 `ADMIN_INITIAL_PASSWORD`에만 있음 (`ssh dh365 grep ADMIN_INITIAL /srv/dh365/.env`로 확인 → 첫 로그인 후 변경) |
 | 배포 이력 | 2026-12-02 첫 배포 / 2026-12-04 보안 수정(`cce31c1`까지 — 로그인 잠금·업로드 용량 축소·CSP·`__Host-` 쿠키 등) 배포, Nginx `client_max_body_size` 80m. 직전 앱 백업 `/srv/dh365/app.bak-20261204` (문제 시 `app`과 바꾸고 `pm2 restart dh365`) |
+| 국가별 접근 제한 | 2026-12-07 적용 — 관리자·견적문의·설계문의는 한국에서만 (2-1 참고) |
 | 앱 실행 계정 | root (`pm2-root`) — 전용 계정으로 바꾸는 작업 예정 (도메인 연결 후) |
 | 데이터 | 서버 DB를 새로 만들어 기존 공지 8·자료실 12·FAQ 13·시공사례 27건이 자동으로 들어감 (작업자 PC의 DB는 올리지 않음) |
 
