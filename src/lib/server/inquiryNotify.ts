@@ -33,7 +33,7 @@ export async function notifyNewInquiry({ board, id, fd, origin }: { board: Board
       `제품: ${products}`,
       size ? `규격: ${size}` : null,
       '',
-      `내용과 첨부 파일은 관리자 화면에서 확인해 주세요: ${process.env.SITE_URL || origin}/admin/${board}/${id}`,
+      `내용과 첨부 파일은 관리자 화면에서 확인해 주세요: ${process.env.SITE_URL || process.env.APP_URL || origin}/admin/${board}/${id}`,
     ]
       .filter((line) => line !== null)
       .join('\n'),
