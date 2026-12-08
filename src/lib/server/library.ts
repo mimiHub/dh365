@@ -60,7 +60,19 @@ const toItem = (r: Row): LibraryListItem => ({
   views: r.views,
   files: r.files,
   createdAt: r.created_at,
+  no: 0, // 목록·상세에서 분류별 번호로 채움 (numbered / openPublicLibrary)
 });
+
+/** 분류마다 번호 매기기 — rows는 최신순(ORDER)이라 가장 오래된 글이 1번 */
+function numbered(rows: Row[]): LibraryListItem[] {
+  const total: Record<string, number> = {};
+  for (const r of rows) total[r.category] = (total[r.category] ?? 0) + 1;
+  const seen: Record<string, number> = {};
+  return rows.map((r) => {
+    seen[r.category] = (seen[r.category] ?? 0) + 1;
+    return { ...toItem(r), no: total[r.category] - seen[r.category] + 1 };
+  });
+}
 
 const validId = (id: number) => Number.isSafeInteger(id) && id > 0;
 
@@ -81,7 +93,7 @@ function detail(r: Row): LibraryDetail {
 
 /** 고객 목록 — 한 분류, 숨김 제외 */
 export function listPublicLibrary(category: LibraryKey): LibraryListItem[] {
-  return (getDb().prepare(`${SELECT} WHERE p.category = ? AND p.hidden = 0 ${ORDER}`).all(category) as Row[]).map(toItem);
+  return numbered(getDb().prepare(`${SELECT} WHERE p.category = ? AND p.hidden = 0 ${ORDER}`).all(category) as Row[]);
 }
 
 /** 분류별 글 수 (숨김 제외) — 분류 패널 숫자 */
@@ -105,7 +117,7 @@ export function openPublicLibrary(category: LibraryKey, id: number): { item: Lib
   const idx = list.findIndex((it) => it.id === id);
   const r = db.prepare(`${SELECT} WHERE p.id = ?`).get(id) as Row | undefined;
   if (!r || idx < 0) return null;
-  return { item: detail(r), newer: list[idx - 1], older: list[idx + 1] };
+  return { item: { ...detail(r), no: list.length - idx }, newer: list[idx - 1], older: list[idx + 1] };
 }
 
 /** 첨부 내려받기 — 숨김 글의 첨부는 관리자만 (allowHidden) */
@@ -135,7 +147,7 @@ export function getLibraryImage(imageId: number, { allowHidden = false } = {}): 
 /* ── 관리자 ── */
 
 export function adminListLibrary(): LibraryListItem[] {
-  return (getDb().prepare(`${SELECT} ${ORDER}`).all() as Row[]).map(toItem);
+  return numbered(getDb().prepare(`${SELECT} ${ORDER}`).all() as Row[]);
 }
 
 export function adminGetLibrary(id: number): LibraryDetail | null {

@@ -1,17 +1,37 @@
-.card { padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
-.label { display: flex; align-items: center; gap: var(--space-2); font-size: 14px; font-weight: 600; color: var(--ink-muted); }
-.icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent-text); }
-.value { margin-top: var(--space-3); font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.unit { margin-left: 4px; font-size: 15px; font-weight: 600; color: var(--ink-subtle); }
-.delta { margin-top: var(--space-1); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.since { font-weight: 400; color: var(--ink-subtle); }
-.good { color: var(--accent-text); }
-.bad { color: var(--fire-text); }
-.neutral { color: var(--ink-muted); }
+/*
+ * 고객 사이트 숫자 표기(.dh-stat — 회사소개·메인 숫자 섹션)와 같은 규칙
+ * [아이콘·이름] / 가는 선 / 큰 숫자(블루 700) + 단위(잉크색 600, 같은 기준선) / 변화량
+ * 모든 줄이 같은 왼쪽 선에서 시작하고, 위아래 여백은 카드 padding 하나로 같게
+ */
+.card { display: flex; flex-direction: column; padding: var(--space-5); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-card); }
+.label { display: flex; align-items: center; gap: var(--space-2); min-height: 24px; margin: 0; padding-right: var(--space-6); font-size: 15px; line-height: 24px; font-weight: 600; color: var(--ink-muted); }
+.icon { flex: none; display: flex; color: var(--accent-text); }
+.value { margin: var(--space-3) 0 0; padding-top: var(--space-3); border-top: 1px solid var(--line); font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.03em; color: var(--accent-text); font-variant-numeric: tabular-nums; } /* 숫자는 블루, 단위(건·개)는 잉크색 */
+.unit { margin-left: 4px; font-size: 18px; line-height: 1; font-weight: 600; letter-spacing: 0; color: var(--ink); }
+/* 변화량 — 제목보다 눈에 덜 띄게 작은 회색 보조 줄. 늘거나 줄었을 때만 ▲▼와 숫자에 색 */
+/* 변화량 — 작은 알약 라벨. 변동 없음은 연회색, 늘면 연파랑 ▲, 줄면 연빨강 ▼ */
+.delta { display: flex; align-items: center; gap: 6px; margin: var(--space-2) 0 0; font-size: 12px; line-height: 18px; color: var(--ink-subtle); font-variant-numeric: tabular-nums; }
+.since { font-weight: 400; }
+.good, .bad, .neutral { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.good { background: var(--accent-soft); color: var(--accent-text); }
+.bad { background: color-mix(in srgb, var(--fire-text) 10%, var(--surface)); color: var(--fire-text); }
+.neutral { background: var(--surface-alt); color: var(--ink-muted); }
 
 /* 링크 카드 — 누르면 목록으로 */
-.link { position: relative; display: block; color: inherit; text-decoration: none; transition: border-color .2s ease, box-shadow .2s ease; }
-.link:hover { border-color: var(--accent); box-shadow: var(--shadow-card); }
+.link { position: relative; display: flex; color: inherit; text-decoration: none; transition: background .2s ease; }
+.link:hover { background: color-mix(in srgb, var(--accent) 6%, var(--surface)); } /* 링크 칸 공통 — 선 대신 배경색만 바뀜 (바로가기·문의 숫자 칸과 같은 방식) */
 .link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.go { position: absolute; top: var(--space-5); right: var(--space-5); color: var(--ink-subtle); }
+.go { position: absolute; top: var(--space-5); right: var(--space-5); display: flex; align-items: center; height: 24px; color: color-mix(in srgb, var(--accent-text) 55%, var(--surface)); transition: color .2s ease; } /* 높이 = 이름 줄(24px) → 이름과 세로 가운데 정렬 */
 .link:hover .go { color: var(--accent-text); }
+@media (max-width: 767px) {
+  .card { padding: var(--space-4); }
+  .label { font-size: 13px; line-height: 20px; min-height: 20px; }
+  .value { margin-top: var(--space-3); padding-top: var(--space-3); font-size: 30px; line-height: 36px; }
+  .unit { font-size: 15px; }
+  .go { top: var(--space-4); right: var(--space-4); height: 20px; }
+}
+
+/* + 아이콘에 마우스를 올리면 왼쪽에 '더보기' 말풍선 (카드 밖으로 잘리지 않게 왼쪽으로) */
+.go[data-tip]::after { content: attr(data-tip); position: absolute; top: 50%; right: calc(100% + 10px); z-index: 5; padding: 5px 9px; border-radius: 6px; background: var(--ink); color: #ffffff; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translate(4px, -50%); transition: opacity .15s ease, transform .15s ease; pointer-events: none; }
+.go[data-tip]::before { content: ''; position: absolute; top: 50%; right: calc(100% + 5px); z-index: 5; border: 5px solid transparent; border-right: 0; border-left-width: 6px; border-left-color: var(--ink); opacity: 0; transform: translate(4px, -50%); transition: opacity .15s ease, transform .15s ease; pointer-events: none; }
+.go[data-tip]:hover::after, .go[data-tip]:hover::before { opacity: 1; transform: translate(0, -50%); }

@@ -65,27 +65,10 @@ export function AdminResetPasswordPage({ token, valid }: { token: string; valid:
       >
         <input type="hidden" name="token" value={token} />
         <Field label="신규 비밀번호" required help={`${MIN_PASSWORD}자 이상`} error={tooShort ? `${MIN_PASSWORD}자 이상 입력해 주세요.` : undefined}>
-          <TextInput
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            value={pw}
-            onChange={(e) => setPw(e.target.value)}
-            onBlur={() => setTouched(true)}
-            disabled={done}
-            autoFocus
-          />
+          <TextInput name="password" type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} onBlur={() => setTouched(true)} disabled={done} autoFocus />
         </Field>
         <Field label="비밀번호 확인" required error={mismatch ? '비밀번호가 일치하지 않습니다.' : undefined}>
-          <TextInput
-            name="passwordConfirm"
-            type="password"
-            autoComplete="new-password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            onBlur={() => setTouched(true)}
-            disabled={done}
-          />
+          <TextInput name="passwordConfirm" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} onBlur={() => setTouched(true)} disabled={done} />
         </Field>
         <button type="submit" className={`dh-btn dh-btn-solid ${s.submit}`} disabled={!canSubmit}>
           {pending ? '변경 중…' : '비밀번호 변경'}

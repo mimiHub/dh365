@@ -98,7 +98,7 @@ export function BannerListScreen({ onCreate }: { onCreate?: () => void }) {
     <>
       <PageHeader
         title="배너 관리"
-        breadcrumb={['사이트 관리', '배너']}
+       
         desc="메인 첫 화면 슬라이드 배너입니다. 순서가 낮을수록 먼저 나옵니다."
         actions={
           <Button size="sm" onClick={onCreate}>
@@ -161,7 +161,7 @@ export function BannerFormScreen({ onCancel }: { onCancel?: () => void }) {
 
   return (
     <>
-      <PageHeader title="배너 등록" breadcrumb={['사이트 관리', '배너', '등록']} />
+      <PageHeader title="배너 등록" />
       {saved && (
         <div className={s.gap}>
           <Alert tone="success" title="저장했습니다">메인 화면에 바로 반영됩니다.</Alert>
@@ -244,7 +244,7 @@ export function QnaScreen() {
 
   return (
     <>
-      <PageHeader title="Q&A 관리" breadcrumb={['고객 관리', 'Q&A']} desc="답변을 등록하고, 자주 묻는 질문은 사이트 FAQ에 공개할 수 있습니다." />
+      <PageHeader title="Q&A 관리" desc="답변을 등록하고, 자주 묻는 질문은 사이트 FAQ에 공개할 수 있습니다." />
       <div className={s.split}>
         <Panel title="질문 목록" padding="none">
           <DataTable
@@ -312,7 +312,7 @@ export function InquiryScreen() {
     <>
       <PageHeader
         title="문의 관리"
-        breadcrumb={['고객 관리', '견적·설계문의']}
+       
         actions={
           <Button size="sm" variant="secondary">
             <Icon name="download" size={16} /> 엑셀 내려받기

@@ -1,14 +1,14 @@
 /* 관리자 표 — 머리는 연회색, 줄 사이 얇은 선. 좁으면 가로 스크롤 */
 /* position: relative — 칸 안의 sr-only(절대 위치) 글자가 스크롤 상자 밖 페이지 기준으로 놓여 가로 스크롤을 만들지 않게 */
 .scroll { position: relative; overflow-x: auto; }
-.table { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
-.table th { height: 44px; padding: 0 var(--space-3); background: var(--surface-alt); border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 600; color: var(--ink-muted); white-space: nowrap; }
+.table { width: 100%; min-width: 640px; border-collapse: collapse; table-layout: fixed; background: var(--surface); font-size: 14px; }
+.table th { height: 52px; padding: 0 var(--space-3); background: var(--surface); border-top: 2px solid var(--brand); border-bottom: 1px solid var(--line-strong); font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--ink-muted); white-space: nowrap; } /* 사용자 게시판 표와 같은 머리 — 위 네이비 선 */
 .table td { padding: 0 var(--space-3); border-bottom: 1px solid var(--line); color: var(--ink); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.md td { height: 56px; }
+.md td { height: 60px; }
 .sm td { height: 44px; }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table tbody tr { transition: background-color .15s ease; }
-.table tbody tr:hover { background: var(--surface-alt); }
+.table tbody tr:hover { background: var(--accent-soft); } /* 페이지 배경(연회색)과 구분되는 연한 블루 — 대시보드 카드 호버와 같은 색 */
 .clickable tbody tr { cursor: pointer; }
 .selected, .selected:hover { background: var(--accent-soft) !important; }
 .left { text-align: left; }
@@ -19,3 +19,30 @@
 .empty { height: 160px !important; text-align: center; color: var(--ink-subtle); white-space: normal !important; }
 .table td :global(a) { color: var(--ink); font-weight: 600; text-decoration: none; }
 .table td :global(a:hover) { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── 모바일 목록 줄 (767px 이하에서 표 대신) ── */
+.mList { display: none; margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--brand); background: var(--surface); }
+.mRow { display: flex; align-items: center; gap: var(--space-3); min-height: 64px; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); transition: background-color .15s ease; }
+.mRow:last-child { border-bottom: 0; }
+.clickable .mRow { cursor: pointer; }
+.mRow:active { background: var(--accent-soft); }
+.mCheck { flex: none; width: 18px; height: 18px; accent-color: var(--accent); }
+.mThumb { flex: none; display: flex; }
+.mThumb > * { width: 64px !important; margin: 0 !important; } /* 각 화면의 썸네일 크기를 모바일 줄에 맞춤 */
+.mBody { flex: 1; min-width: 0; }
+.mTitle { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mTitle :global(a) { color: var(--ink); font-weight: 600; text-decoration: none; white-space: normal; }
+.mTitle p { display: none; } /* 제목 칸의 미리보기 문단(FAQ 답변 등)은 모바일에서 생략 */
+.mMeta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; line-height: 18px; color: var(--ink-subtle); font-variant-numeric: tabular-nums; }
+.mMeta > li { display: inline-flex; align-items: center; gap: 4px; }
+.mMeta > li + li::before { content: "·"; margin: 0 6px; color: var(--ink-subtle); }
+.mLabel { color: var(--ink-subtle); }
+.mLabel::after { content: ''; }
+.mEnd { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.mEmpty { padding: var(--space-8) var(--space-4); text-align: center; color: var(--ink-subtle); }
+@media (max-width: 767px) {
+  .mList { display: block; }
+  .scroll { display: none; }
+}
+/* 표 전체 상자 — fill일 때 늘어난 아래쪽도 흰 바탕으로 이어짐 */
+.box { background: var(--surface); }

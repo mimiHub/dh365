@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { AdminShell, Alert, ConfirmDialog, Field, FormActions, PageHeader, Panel, RadioGroup, TextInput, Textarea } from '@/components/admin';
+import { AdminShell, ConfirmDialog, Field, DetailActions, PageHeader, Panel, RadioGroup, TextInput, Textarea, DeleteButton, Toast } from '@/components/admin';
 import { Button } from '@/components/ui';
 import { FAQ_CATEGORIES, FAQ_MAX_ANSWER, FAQ_MAX_QUESTION, validateFaq, type AdminFaqRow, type FaqCategory, type FaqErrors } from '@/data/faq';
 import { logout } from '../actions';
@@ -55,13 +55,20 @@ export function AdminFaqEditPage({ item, user }: { item: AdminFaqRow | null; use
   };
 
   return (
-    <AdminShell menu={ADMIN_MENU} current="faq" user={user} onLogout={() => startLogout(() => logout())}>
-      <PageHeader breadcrumb={['게시판 관리', 'FAQ', editing ? '수정' : '등록']} title={editing ? 'FAQ 수정' : 'FAQ 등록'} desc={editing && item.hidden ? '숨김 상태인 글입니다. 공개는 목록의 숨김 스위치로 바꿀 수 있습니다.' : undefined} />
+    <AdminShell
+      menu={ADMIN_MENU}
+      current="faq"
+      user={user}
+      onLogout={() => startLogout(() => logout())}
+      title={editing ? 'FAQ 수정' : 'FAQ 등록'}
+      crumb={['게시판 관리', 'FAQ', editing ? '수정' : '등록']}
+    >
+      <PageHeader desc={editing && item.hidden ? '숨김 상태인 글입니다. 다시 보이게 하려면 목록의 노출 스위치를 켜세요.' : undefined} />
 
       {error && (
-        <Alert tone="danger" onClose={() => setError('')}>
+        <Toast tone="danger" onClose={() => setError('')}>
           {error}
-        </Alert>
+        </Toast>
       )}
 
       <form
@@ -84,23 +91,17 @@ export function AdminFaqEditPage({ item, user }: { item: AdminFaqRow | null; use
               <Textarea name="answer" rows={10} value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={FAQ_MAX_ANSWER} placeholder="답변을 입력하세요" disabled={pending} />
             </Field>
           </div>
-
-          <div className={s.actionRow}>
-            {editing && (
-              <Button type="button" variant="danger" onClick={() => setConfirm(true)} disabled={pending}>
-                삭제
-              </Button>
-            )}
-            <FormActions>
-              <Button variant="secondary" href="/admin/faq">
-                취소
-              </Button>
-              <Button type="submit" variant="solid" disabled={pending} aria-busy={pending}>
-                {pending ? '저장 중…' : editing ? '수정' : '등록'}
-              </Button>
-            </FormActions>
-          </div>
         </Panel>
+
+        <DetailActions>
+          {editing && <DeleteButton onClick={() => setConfirm(true)} disabled={pending} />}
+          <Button variant="secondary" href="/admin/faq">
+            취소
+          </Button>
+          <Button type="submit" variant="solid" disabled={pending} aria-busy={pending}>
+            {pending ? '저장 중…' : editing ? '수정' : '등록'}
+          </Button>
+        </DetailActions>
       </form>
 
       {editing && (
@@ -112,7 +113,7 @@ export function AdminFaqEditPage({ item, user }: { item: AdminFaqRow | null; use
             <>
               「{item.q}」 글이 삭제됩니다.
               <br />
-              삭제하면 되돌릴 수 없습니다. 잠시 내리려면 숨김을 이용하세요.
+              삭제하면 되돌릴 수 없습니다. 잠시 내리려면 목록의 노출 스위치를 끄세요.
             </>
           }
           confirmLabel="삭제"

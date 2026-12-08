@@ -15,7 +15,7 @@ const OVERVIEW = [
   { label: '대표이사', value: COMPANY.ceo },
   { label: '사업분야', value: '방화·방범 셔터 설계 및 시공 (금속창호공사)' },
   { label: '사업자번호', value: COMPANY.bizNo },
-  { label: '사업장', value: COMPANY.offices.map((o) => o.label).join(' · ') },
+  { label: '본사', value: COMPANY.offices[0].address },
   { label: '대표전화', value: <a href={`tel:${COMPANY.tel}`}>{COMPANY.tel}</a> },
 ];
 

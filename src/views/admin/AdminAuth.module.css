@@ -1,11 +1,12 @@
-/* 관리자 로그인·비밀번호 찾기·재설정 — 연회색 바탕 가운데 흰 카드 */
-.page { display: grid; place-items: center; min-height: 100vh; padding: var(--space-6) 16px; background: var(--surface-alt); color: var(--ink); }
-.card { width: 100%; max-width: 400px; padding: var(--space-8, 40px) var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card); }
-.brand { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin-bottom: var(--space-5); }
+/* 관리자 로그인·비밀번호 찾기·재설정 — 사용자 사이트 상단 배너처럼 네이비 그라데이션 바탕 가운데 흰 카드 */
+.page { display: grid; place-items: center; min-height: 100vh; padding: var(--space-6) 16px; background: radial-gradient(120% 80% at 85% 0%, rgba(1, 99, 206, .55), transparent 60%), linear-gradient(160deg, #0d3480 0%, var(--brand) 55%, #061a42 100%); color: var(--ink); }
+.card { width: 100%; max-width: 420px; padding: 44px 40px 36px; border: 0; border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .45); }
+.brand { display: flex; align-items: center; justify-content: center; gap: var(--space-2); margin-bottom: var(--space-6); }
 .logo { width: 120px; height: auto; }
-.brandTag { padding: 2px 6px; border-radius: var(--radius-sm); background: var(--brand); font-size: 10px; font-weight: 700; letter-spacing: .12em; color: #ffffff; }
-.title { margin: 0 0 var(--space-2); font-size: 20px; line-height: 28px; font-weight: 700; text-align: center; }
-.desc { margin: 0 0 var(--space-5); font-size: 14px; line-height: 22px; color: var(--ink-muted); text-align: center; }
+.brandTag { padding: 3px 8px; border-radius: var(--radius-pill); background: var(--brand); font-size: 10px; font-weight: 700; letter-spacing: .12em; color: #ffffff; }
+.title { margin: 0 0 var(--space-6); font-size: 22px; line-height: 32px; letter-spacing: -0.02em; font-weight: 700; text-align: center; }
+.title:has(+ .desc) { margin-bottom: var(--space-2); }
+.desc { margin: 0 0 var(--space-6); font-size: 14px; line-height: 22px; color: var(--ink-muted); text-align: center; }
 .form { display: grid; gap: var(--space-4); }
 .submit { width: 100%; margin-top: var(--space-2); }
 .submit:disabled { opacity: .6; cursor: progress; }
@@ -16,3 +17,18 @@
 .linkBtn:hover { color: var(--ink); text-decoration: underline; }
 .linkBtn:disabled { opacity: .6; cursor: progress; }
 .notice { margin-bottom: var(--space-4); }
+
+/* 입력칸 — 테두리 없이 연한 회색 면으로 차분하게, 누르면 흰 바탕 + 브랜드 블루 테두리 (관리자 공통 입력칸보다 이 화면에서만 낮춤) */
+.form label { font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+.form input { height: 48px; border-color: transparent; background: var(--surface-alt); }
+.form input:hover { border-color: var(--line-strong); }
+.form input:focus { border-color: var(--accent); background: var(--surface); box-shadow: none; }
+.form input::placeholder { color: var(--ink-subtle); }
+.submit { height: 48px; }
+/* 카드 아래 — 고객 사이트로 돌아가기 */
+.back { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--space-5); font-size: 13px; color: rgba(255, 255, 255, .7); text-decoration: none; }
+.back:hover { color: #ffffff; }
+.wrap { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 420px; }
+@media (max-width: 767px) {
+  .card { padding: 36px var(--space-5) 28px; }
+}

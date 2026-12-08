@@ -129,6 +129,13 @@
   color: rgba(255, 255, 255, 0.6);
 }
 
+.devLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
 /* 컴포넌트 카탈로그 바로가기 — 관련 사이트 버튼(.family a)과 같은 알약 모양, 눈에 덜 띄게 */
 .devLink {
   display: inline-flex;

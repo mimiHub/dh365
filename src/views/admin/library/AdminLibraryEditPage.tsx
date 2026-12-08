@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState, useTransition, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, useTransition, type ChangeEvent } from 'react';
 import { useNavigate } from '@/lib/router';
-import { AdminShell, Alert, Field, PageHeader, Panel, RichEditor, Switch, TextInput } from '@/components/admin';
+import { AdminShell, Field, Panel, RichEditor, HeadSwitch, TextInput, DetailActions, Toast } from '@/components/admin';
 import { Button, Icon, cx } from '@/components/ui';
 import { formatFileSize } from '@/lib/notice/rules';
 import {
@@ -50,6 +50,7 @@ export function AdminLibraryEditPage({ item, category, user }: { item?: LibraryD
   const [, startLogout] = useTransition();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const nextKey = useRef(0);
   const cat = libraryCategory(item?.category ?? category);
   const feat = LIBRARY_FEATURES[cat.key];
@@ -67,6 +68,23 @@ export function AdminLibraryEditPage({ item, category, user }: { item?: LibraryD
   const editing = !!item;
   const kept = (item?.attachments ?? []).filter((f) => !removed.includes(f.id));
   const fileCount = kept.length + added.length;
+  const totalSize = kept.reduce((a, f) => a + f.size, 0) + added.reduce((a, f) => a + f.size, 0);
+  // 파일을 새로 고르면 목록 상자 맨 아래(방금 추가한 파일)로 스크롤
+  const addedCount = added.length;
+  // 목록 상자 위·아래에 더 있는지 — 있으면 그쪽 가장자리를 흐리게
+  const [edge, setEdge] = useState({ top: false, bottom: false });
+  const updateEdge = () => {
+    const el = listRef.current;
+    if (!el) return;
+    const top = el.scrollTop > 1;
+    const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+    setEdge((e) => (e.top === top && e.bottom === bottom ? e : { top, bottom }));
+  };
+  useEffect(() => {
+    const el = listRef.current;
+    if (el && addedCount > 0) el.scrollTop = el.scrollHeight;
+    updateEdge();
+  }, [addedCount, fileCount]);
   const cancelTo = editing ? `${ADMIN_LIBRARY_PATH}/${item.id}` : adminLibraryListPath(cat.key);
 
   // 동영상 주소 안내 — 유튜브·비메오면 페이지 안에서 재생, 그 밖은 링크
@@ -157,20 +175,22 @@ export function AdminLibraryEditPage({ item, category, user }: { item?: LibraryD
   };
 
   return (
-    <AdminShell menu={ADMIN_MENU} current="library" user={user} onLogout={() => startLogout(() => logout())}>
-      <PageHeader
-        breadcrumb={['게시판 관리', '자료실', cat.name, ...(editing ? [`${item.id}번`, '수정'] : ['등록'])]}
-        title={editing ? '자료 수정' : '자료 등록'}
-      />
-
+    <AdminShell
+      menu={ADMIN_MENU}
+      current="library"
+      user={user}
+      onLogout={() => startLogout(() => logout())}
+      title={editing ? '자료 수정' : '자료 등록'}
+      crumb={['게시판 관리', '자료실', cat.name, ...(editing ? [`${item.id}번`, '수정'] : ['등록'])]}
+    >
       {error && (
-        <Alert tone="danger" onClose={() => setError('')}>
+        <Toast tone="danger" onClose={() => setError('')}>
           {error}
-        </Alert>
+        </Toast>
       )}
 
       <div className={s.stack}>
-        <Panel title="기본 정보">
+        <Panel title="기본 정보" actions={<HeadSwitch label="화면 노출" tip="끄면 고객 자료실(목록·상세)에 보이지 않습니다." checked={!hidden} onChange={(on) => setHidden(!on)} disabled={saving} />}>
           <div className={s.form}>
             <Field label="분류" help={editing ? '등록한 뒤에는 분류를 바꿀 수 없습니다.' : '목록에서 보던 탭으로 등록됩니다. 다른 분류는 목록에서 탭을 바꾼 뒤 등록하세요.'}>
               <p className={s.catValue}>{cat.name}</p>
@@ -178,17 +198,20 @@ export function AdminLibraryEditPage({ item, category, user }: { item?: LibraryD
             <Field label="제목" required>
               <TextInput value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LIBRARY_LIMITS.title} placeholder="제목을 입력하세요" disabled={saving} />
             </Field>
-            <div className={s.switchRow}>
-              <Switch label="숨김" checked={hidden} onChange={setHidden} disabled={saving} />
-              <span className={s.muted}>켜면 고객 자료실(목록·상세)에 보이지 않습니다.</span>
-            </div>
           </div>
         </Panel>
 
         {feat.video && (
           <Panel title="동영상">
             <Field label="동영상 주소" required>
-              <TextInput value={videoUrl} onChange={(e) => setVideoUrl(e.target.value)} maxLength={LIBRARY_LIMITS.url} placeholder="https://www.youtube.com/watch?v=…" inputMode="url" disabled={saving} />
+              <TextInput
+                value={videoUrl}
+                onChange={(e) => setVideoUrl(e.target.value)}
+                maxLength={LIBRARY_LIMITS.url}
+                placeholder="https://www.youtube.com/watch?v=…"
+                inputMode="url"
+                disabled={saving}
+              />
             </Field>
             <p className={cx(s.videoHint, videoNorm && videoEmbed(videoNorm) && s.ok)}>{videoHint}</p>
           </Panel>
@@ -253,40 +276,49 @@ export function AdminLibraryEditPage({ item, category, user }: { item?: LibraryD
             {fileCount === 0 ? (
               <p className={s.muted}>첨부 파일이 없습니다.</p>
             ) : (
-              <ul className={s.fileList}>
-                {kept.map((f) => (
-                  <li key={`k${f.id}`}>
-                    <Icon name="clip" size={16} />
-                    <span className={s.fileName}>{f.name}</span>
-                    <span className={s.muted}>{formatFileSize(f.size)}</span>
-                    <button type="button" className={s.iconBtn} onClick={() => setRemoved([...removed, f.id])} disabled={saving} aria-label={`${f.name} 첨부 삭제`}>
-                      <Icon name="close" size={16} />
-                    </button>
-                  </li>
-                ))}
-                {added.map((f, i) => (
-                  <li key={`a${i}-${f.name}`}>
-                    <Icon name="clip" size={16} />
-                    <span className={s.fileName}>{f.name}</span>
-                    <span className={s.newTag}>새 파일</span>
-                    <span className={s.muted}>{formatFileSize(f.size)}</span>
-                    <button type="button" className={s.iconBtn} onClick={() => setAdded(added.filter((_, j) => j !== i))} disabled={saving} aria-label={`${f.name} 첨부 취소`}>
-                      <Icon name="close" size={16} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <p className={s.fileSummary}>
+                  <strong>{fileCount}개</strong> · 총 {formatFileSize(totalSize)}
+                </p>
+                <div className={s.fileBox} data-top={edge.top || undefined} data-bottom={edge.bottom || undefined}>
+                  <ul ref={listRef} className={s.fileList} onScroll={updateEdge}>
+                    {kept.map((f) => (
+                      <li key={`k${f.id}`}>
+                        <Icon name="clip" size={16} />
+                        <span className={s.fileName}>{f.name}</span>
+                        <span className={s.muted}>{formatFileSize(f.size)}</span>
+                        <button type="button" className={s.iconBtn} onClick={() => setRemoved([...removed, f.id])} disabled={saving} aria-label={`${f.name} 첨부 삭제`}>
+                          <Icon name="close" size={16} />
+                        </button>
+                      </li>
+                    ))}
+                    {added.map((f, i) => (
+                      <li key={`a${i}-${f.name}`}>
+                        <Icon name="clip" size={16} />
+                        <span className={s.fileName}>{f.name}</span>
+                        <span className={s.newTag}>새 파일</span>
+                        <span className={s.muted}>{formatFileSize(f.size)}</span>
+                        <button type="button" className={s.iconBtn} onClick={() => setAdded(added.filter((_, j) => j !== i))} disabled={saving} aria-label={`${f.name} 첨부 취소`}>
+                          <Icon name="close" size={16} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </>
             )}
             {removed.length > 0 && <p className={s.note}>삭제 표시한 첨부 {removed.length}개는 저장할 때 지워집니다.</p>}
           </Panel>
         )}
 
-        <div className={s.editorActions}>
-          <Button variant="secondary" href={cancelTo}>취소</Button>
+        <DetailActions>
+          <Button variant="secondary" href={cancelTo}>
+            취소
+          </Button>
           <Button variant="solid" onClick={save} disabled={saving} aria-busy={saving}>
             {saving ? '저장 중…' : editing ? '수정' : '등록'}
           </Button>
-        </div>
+        </DetailActions>
       </div>
     </AdminShell>
   );

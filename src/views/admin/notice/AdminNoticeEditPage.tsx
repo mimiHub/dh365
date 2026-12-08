@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState, useTransition, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, useTransition, type ChangeEvent } from 'react';
 import { useNavigate } from '@/lib/router';
-import { AdminShell, Alert, Field, PageHeader, Panel, RichEditor, Switch, TextInput } from '@/components/admin';
+import { AdminShell, Field, Panel, RichEditor, HeadSwitch, TextInput, DetailActions, Toast } from '@/components/admin';
 import { Button, Icon } from '@/components/ui';
 import {
   ADMIN_NOTICE_PATH,
@@ -29,6 +29,7 @@ export function AdminNoticeEditPage({ item, user }: { item?: NoticeDetail; user:
   const [, startLogout] = useTransition();
   const navigate = useNavigate();
   const fileRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const [title, setTitle] = useState(item?.title ?? '');
   const [html, setHtml] = useState(item?.html ?? '');
   const [hidden, setHidden] = useState(item?.hidden ?? false);
@@ -41,6 +42,23 @@ export function AdminNoticeEditPage({ item, user }: { item?: NoticeDetail; user:
   const editing = !!item;
   const kept = (item?.attachments ?? []).filter((f) => !removed.includes(f.id));
   const fileCount = kept.length + added.length;
+  const totalSize = kept.reduce((a, f) => a + f.size, 0) + added.reduce((a, f) => a + f.size, 0);
+  // 파일을 새로 고르면 목록 상자 맨 아래(방금 추가한 파일)로 스크롤
+  const addedCount = added.length;
+  // 목록 상자 위·아래에 더 있는지 — 있으면 그쪽 가장자리를 흐리게
+  const [edge, setEdge] = useState({ top: false, bottom: false });
+  const updateEdge = () => {
+    const el = listRef.current;
+    if (!el) return;
+    const top = el.scrollTop > 1;
+    const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+    setEdge((e) => (e.top === top && e.bottom === bottom ? e : { top, bottom }));
+  };
+  useEffect(() => {
+    const el = listRef.current;
+    if (el && addedCount > 0) el.scrollTop = el.scrollHeight;
+    updateEdge();
+  }, [addedCount, fileCount]);
   const cancelTo = editing ? `${ADMIN_NOTICE_PATH}/${item.id}` : ADMIN_NOTICE_PATH;
 
   const onPick = (e: ChangeEvent<HTMLInputElement>) => {
@@ -86,34 +104,40 @@ export function AdminNoticeEditPage({ item, user }: { item?: NoticeDetail; user:
   };
 
   return (
-    <AdminShell menu={ADMIN_MENU} current="notice" user={user} onLogout={() => startLogout(() => logout())}>
-      <PageHeader
-        breadcrumb={['게시판 관리', '공지사항', ...(editing ? [`${item.id}번`, '수정'] : ['등록'])]}
-        title={editing ? '공지사항 수정' : '공지사항 등록'}
-      />
-
+    <AdminShell
+      menu={ADMIN_MENU}
+      current="notice"
+      user={user}
+      onLogout={() => startLogout(() => logout())}
+      title={editing ? '공지사항 수정' : '공지사항 등록'}
+      crumb={['게시판 관리', '공지사항', ...(editing ? [`${item.id}번`, '수정'] : ['등록'])]}
+    >
       {error && (
-        <Alert tone="danger" onClose={() => setError('')}>
+        <Toast tone="danger" onClose={() => setError('')}>
           {error}
-        </Alert>
+        </Toast>
       )}
 
       <div className={s.stack}>
-        <Panel title="기본 정보">
+        <Panel
+          title="기본 정보"
+          actions={
+            <>
+              <HeadSwitch label="화면 노출" tip="끄면 고객 화면(목록·상세·메인)에 보이지 않습니다." checked={!hidden} onChange={(on) => setHidden(!on)} disabled={saving} />
+              <HeadSwitch
+                label="상단 고정"
+                tip={hidden ? '화면 노출을 켜야 상단 고정을 쓸 수 있습니다.' : '켜면 목록 맨 위에 고정되고 번호 대신 「공지」가 표시됩니다.'}
+                checked={pinned}
+                onChange={setPinned}
+                disabled={saving || hidden}
+              />
+            </>
+          }
+        >
           <div className={s.form}>
             <Field label="제목" required>
               <TextInput value={title} onChange={(e) => setTitle(e.target.value)} maxLength={NOTICE_LIMITS.title} placeholder="제목을 입력하세요" disabled={saving} />
             </Field>
-            <div className={s.switches}>
-              <div className={s.switchRow}>
-                <Switch label="숨김" checked={hidden} onChange={setHidden} disabled={saving} />
-                <span className={s.muted}>켜면 고객 화면(목록·상세·메인)에 보이지 않습니다.</span>
-              </div>
-              <div className={s.switchRow}>
-                <Switch label="공지" checked={pinned} onChange={setPinned} disabled={saving} />
-                <span className={s.muted}>켜면 목록 맨 위에 고정됩니다.</span>
-              </div>
-            </div>
           </div>
         </Panel>
 
@@ -135,39 +159,48 @@ export function AdminNoticeEditPage({ item, user }: { item?: NoticeDetail; user:
           {fileCount === 0 ? (
             <p className={s.muted}>첨부 파일이 없습니다.</p>
           ) : (
-            <ul className={s.fileList}>
-              {kept.map((f) => (
-                <li key={`k${f.id}`}>
-                  <Icon name="clip" size={16} />
-                  <span className={s.fileName}>{f.name}</span>
-                  <span className={s.muted}>{formatFileSize(f.size)}</span>
-                  <button type="button" className={s.fileRemove} onClick={() => setRemoved([...removed, f.id])} disabled={saving} aria-label={`${f.name} 첨부 삭제`}>
-                    <Icon name="close" size={16} />
-                  </button>
-                </li>
-              ))}
-              {added.map((f, i) => (
-                <li key={`a${i}-${f.name}`}>
-                  <Icon name="clip" size={16} />
-                  <span className={s.fileName}>{f.name}</span>
-                  <span className={s.newTag}>새 파일</span>
-                  <span className={s.muted}>{formatFileSize(f.size)}</span>
-                  <button type="button" className={s.fileRemove} onClick={() => setAdded(added.filter((_, j) => j !== i))} disabled={saving} aria-label={`${f.name} 첨부 취소`}>
-                    <Icon name="close" size={16} />
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <>
+              <p className={s.fileSummary}>
+                <strong>{fileCount}개</strong> · 총 {formatFileSize(totalSize)}
+              </p>
+              <div className={s.fileBox} data-top={edge.top || undefined} data-bottom={edge.bottom || undefined}>
+                <ul ref={listRef} className={s.fileList} onScroll={updateEdge}>
+                  {kept.map((f) => (
+                    <li key={`k${f.id}`}>
+                      <Icon name="clip" size={16} />
+                      <span className={s.fileName}>{f.name}</span>
+                      <span className={s.muted}>{formatFileSize(f.size)}</span>
+                      <button type="button" className={s.fileRemove} onClick={() => setRemoved([...removed, f.id])} disabled={saving} aria-label={`${f.name} 첨부 삭제`}>
+                        <Icon name="close" size={16} />
+                      </button>
+                    </li>
+                  ))}
+                  {added.map((f, i) => (
+                    <li key={`a${i}-${f.name}`}>
+                      <Icon name="clip" size={16} />
+                      <span className={s.fileName}>{f.name}</span>
+                      <span className={s.newTag}>새 파일</span>
+                      <span className={s.muted}>{formatFileSize(f.size)}</span>
+                      <button type="button" className={s.fileRemove} onClick={() => setAdded(added.filter((_, j) => j !== i))} disabled={saving} aria-label={`${f.name} 첨부 취소`}>
+                        <Icon name="close" size={16} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </>
           )}
           {removed.length > 0 && <p className={s.note}>삭제 표시한 첨부 {removed.length}개는 저장할 때 지워집니다.</p>}
         </Panel>
 
-        <div className={s.editorActions}>
-          <Button variant="secondary" href={cancelTo}>취소</Button>
+        <DetailActions>
+          <Button variant="secondary" href={cancelTo}>
+            취소
+          </Button>
           <Button variant="solid" onClick={save} disabled={saving} aria-busy={saving}>
             {saving ? '저장 중…' : editing ? '수정' : '등록'}
           </Button>
-        </div>
+        </DetailActions>
       </div>
     </AdminShell>
   );

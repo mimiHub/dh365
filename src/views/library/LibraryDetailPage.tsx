@@ -27,7 +27,7 @@ export function LibraryDetailPage({ item, newer, older }: { item: LibraryDetail;
         <article aria-labelledby="post-title">
           <PostHeader
             badges={<StatusChip done>{cat.name}</StatusChip>}
-            no={item.id}
+            no={item.no}
             title={item.title}
             meta={[formatNoticeDate(item.createdAt), `조회 ${item.views.toLocaleString()}`]}
           />

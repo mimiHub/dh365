@@ -32,6 +32,51 @@ export function adminCountInquiries(): Record<BoardKey, Record<InquiryStatus, nu
   return out;
 }
 
+/** 대시보드 요약 — 숫자 카드 4칸 + 최근 12개월 월별 문의 수 (한국 시간 기준) */
+export interface DashboardStats {
+  week: number;
+  lastWeek: number;
+  open: number;
+  month: number;
+  library: number;
+  /** 오래된 달 → 이번 달, 12칸. label은 'YYYY.MM' */
+  months: { label: string; quote: number; design: number }[];
+}
+
+const KST = 9 * 60 * 60 * 1000;
+const DAY = 24 * 60 * 60 * 1000;
+
+export function adminDashboardStats(now = Date.now()): DashboardStats {
+  const db = getDb();
+  const kst = new Date(now + KST);
+  const y = kst.getUTCFullYear();
+  const m = kst.getUTCMonth();
+  const monthStart = (back: number) => Date.UTC(y, m - back, 1) - KST; // 그 달 1일 0시(한국)
+  const since = monthStart(11);
+  const rows = db.prepare('SELECT board, created_at FROM inquiries WHERE created_at >= ? OR created_at >= ?').all(since, now - 14 * DAY) as { board: BoardKey; created_at: number }[];
+  const months = Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(Date.UTC(y, m - 11 + i, 1));
+    return { label: `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}`, quote: 0, design: 0, from: monthStart(11 - i), to: monthStart(10 - i) };
+  });
+  let week = 0;
+  let lastWeek = 0;
+  for (const r of rows) {
+    if (r.created_at > now - 7 * DAY) week++;
+    else if (r.created_at > now - 14 * DAY) lastWeek++;
+    const slot = months.find((x) => r.created_at >= x.from && r.created_at < x.to);
+    if (slot && (r.board === 'quote' || r.board === 'design')) slot[r.board]++;
+  }
+  const one = (sql: string, ...args: unknown[]) => (db.prepare(sql).get(...args) as { n: number }).n;
+  return {
+    week,
+    lastWeek,
+    open: one("SELECT COUNT(*) AS n FROM inquiries WHERE status IN ('received', 'checking')"),
+    month: one('SELECT COUNT(*) AS n FROM inquiries WHERE created_at >= ?', monthStart(0)),
+    library: one('SELECT COUNT(*) AS n FROM library_posts WHERE hidden = 0'),
+    months: months.map(({ label, quote, design }) => ({ label, quote, design })),
+  };
+}
+
 /** 목록 — 최신 글 먼저 (검색·상태 필터·페이지는 화면에서) */
 export function adminListInquiries(board: BoardKey): AdminInquiryRow[] {
   const rows = getDb()

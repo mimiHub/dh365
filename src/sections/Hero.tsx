@@ -1,24 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { HERO_SLIDES } from '../data/site';
 import { Button, cx } from '../components/ui';
-const heroSlide1Img = '/images/hero-slide-1.png';
-const heroSlide3Img = '/images/hero-slide-3.jpg';
 const logoImg = '/images/logo.png';
 import s from './Hero.module.css';
 
 const DURATION = 6000;
 const pad = (n: number) => String(n).padStart(2, '0');
 
-// 슬라이드별 배경 사진. 실제 이미지가 있는 슬라이드(인덱스 기준)만 채우고,
-// 나머지는 기존 네이비 그라데이션 배경을 그대로 씁니다.
-const HERO_IMAGES: Partial<Record<number, string>> = {
-  0: heroSlide1Img,
-  2: heroSlide3Img,
-};
-
-// 2번(대형 방화스크린셔터) 슬라이드는 사진 대신 '인정 사이즈 도면' 애니메이션
-// 수치 출처: 기존 사이트 공지 '방화셔터(스크린) 대형화(12m x 8.5m) 인정서 발급 안내'
-const SPEC_SLIDE = 1;
+// 슬라이드별 배경은 data/site.ts의 HERO_SLIDES[].visual
+// photo = 사진 / spec = 인정 사이즈 도면 애니메이션(대형 방화스크린셔터, 수치 출처: 기존 공지 '대형화 인정서 발급 안내')
+// blueprint = 상세도를 네이비 위 흰 선(청사진)으로 — 시공 사진이 없는 신제품용 / 없으면 셔터 하강 그래픽
 
 /**
  * 메인 비주얼 — 페이드 슬라이드 + 자동재생(일시정지 버튼 필수: WCAG 2.2.2).
@@ -29,6 +20,8 @@ export function Hero() {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const total = HERO_SLIDES.length;
+  const visual = HERO_SLIDES[index].visual;
+  const photo = visual?.kind === 'photo' ? visual.src : undefined;
 
   const go = useCallback((n: number) => setIndex((n + total) % total), [total]);
 
@@ -40,10 +33,18 @@ export function Hero() {
 
   return (
     <section className={s.hero} id="top" aria-roledescription="carousel" aria-label="메인 비주얼">
-      <div className={cx(s.visual, HERO_IMAGES[index] && s.hasPhoto)} aria-hidden="true">
-        {HERO_IMAGES[index] ? (
-          <img key={index} src={HERO_IMAGES[index]} alt="" className={s.bgImg} />
-        ) : index === SPEC_SLIDE ? (
+      <div className={cx(s.visual, photo && s.hasPhoto)} aria-hidden="true">
+        {photo ? (
+          <img key={index} src={photo} alt="" className={s.bgImg} />
+        ) : visual?.kind === 'blueprint' ? (
+          // 도면(흰 바탕 검은 선)을 반전 + screen 합성 → 배경은 사라지고 선만 흰색으로 남음
+          <div key={index} className={s.blueprintWrap}>
+            <div className={s.aurora} />
+            <div className={s.blueprint}>
+              <img src={visual.src} alt="" />
+            </div>
+          </div>
+        ) : visual?.kind === 'spec' ? (
           // 개구부(점선) → 스크린이 내려옴 → 가로·세로 치수선이 그려지고 수치가 나타남
           <div key={index} className={s.specWrap}>
             {/* 배경: 천천히 떠다니는 블루 빛 (단색 배경이 허전하지 않게) */}
@@ -86,7 +87,10 @@ export function Hero() {
             aria-label={`${i + 1} / ${total}`}
             aria-hidden={i !== index}
           >
-            <p className={s.eyebrow}>{slide.eyebrow}</p>
+            <p className={s.eyebrow}>
+              {slide.badge && <span className={s.badge}>{slide.badge}</span>}
+              {slide.eyebrow}
+            </p>
             <h2 className={s.title}>
               {slide.title.map((line) => (
                 <span key={line} className={s.line}>{line}</span>
@@ -94,7 +98,7 @@ export function Hero() {
             </h2>
             <p className={s.desc}>{slide.description}</p>
             <div className={s.actions}>
-              <Button href="#products" variant="ghost" arrow tabIndex={i === index ? 0 : -1}>제품 보기</Button>
+              <Button href={slide.link ?? '#products'} variant="ghost" arrow tabIndex={i === index ? 0 : -1}>제품 보기</Button>
               <Button href="#contact" tabIndex={i === index ? 0 : -1}>견적문의</Button>
             </div>
           </div>

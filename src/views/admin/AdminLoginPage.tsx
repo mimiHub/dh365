@@ -26,22 +26,17 @@ export function AdminLoginPage() {
       )}
       <form action={submit} className={s.form} onSubmit={() => setFound(IDLE)}>
         <Field label="아이디" required>
-          <TextInput name="id" autoComplete="username" defaultValue={state.id} key={state.id} autoFocus />
+          <TextInput name="id" placeholder="아이디를 입력하세요" autoComplete="username" defaultValue={state.id} key={state.id} />
         </Field>
         <Field label="비밀번호" required>
-          <TextInput name="password" type="password" autoComplete="current-password" />
+          <TextInput name="password" type="password" placeholder="비밀번호를 입력하세요" autoComplete="current-password" />
         </Field>
         <button type="submit" className={`dh-btn dh-btn-solid ${s.submit}`} disabled={pending}>
           {pending ? '로그인 중…' : '로그인'}
         </button>
       </form>
       <div className={s.links}>
-        <button
-          type="button"
-          className={s.linkBtn}
-          disabled={finding}
-          onClick={() => startFind(async () => setFound(await findId()))}
-        >
+        <button type="button" className={s.linkBtn} disabled={finding} onClick={() => startFind(async () => setFound(await findId()))}>
           아이디 찾기
         </button>
         <Link to="/admin/password/forgot" className={s.linkBtn}>

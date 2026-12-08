@@ -2,8 +2,23 @@
 
 import { useState, useTransition, type MouseEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from '@/lib/router';
-import { AdminShell, Alert, DataTable, Field, FilterBar, PageHeader, Panel, Select, Sortable, Switch, TextInput, type DataColumn } from '@/components/admin';
-import { Button, Icon, Pagination, Tabs, cx, type TabItem } from '@/components/ui';
+import {
+  AdminPagination,
+  AdminShell,
+  DataTable,
+  CategoryTabs,
+  ListToolbar,
+  Panel,
+  SearchBox,
+  Sortable,
+  StatusTabs,
+  Switch,
+  type CategoryTab,
+  type DataColumn,
+  useAdminPageSize,
+  Toast,
+} from '@/components/admin';
+import { Button, Icon, cx } from '@/components/ui';
 import { formatNoticeDate } from '@/lib/notice/rules';
 import { ADMIN_CASES_PATH, CASE_CATEGORIES, caseCategoryName, isCaseKey, type CaseItem, type CaseKey } from '@/lib/cases/rules';
 import { logout } from '../actions';
@@ -13,12 +28,7 @@ import s from './AdminCases.module.css';
 
 type Tab = 'all' | CaseKey;
 
-const PAGE_SIZE = 20;
 const squash = (t: string) => t.replace(/\s+/g, '').toLowerCase();
-const SHOW_OPTIONS = [
-  { value: 'shown', label: '노출' },
-  { value: 'hidden', label: '숨김' },
-];
 
 /**
  * 관리자 시공사례 목록 — /admin/cases (?cat=분류 &show=shown|hidden &q=현장명 &page=번호)
@@ -26,6 +36,7 @@ const SHOW_OPTIONS = [
  * 노출 스위치는 누르는 즉시 저장
  */
 export function AdminCasesListPage({ rows, user }: { rows: CaseItem[]; user: string }) {
+  const PAGE_SIZE = useAdminPageSize();
   const [, startLogout] = useTransition();
   const [pending, startAction] = useTransition();
   const [params] = useSearchParams();
@@ -53,9 +64,13 @@ export function AdminCasesListPage({ rows, user }: { rows: CaseItem[]; user: str
   const shown = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const hiddenCount = inCat.filter(isHidden).length;
   const catName = cat === 'all' ? '전체' : caseCategoryName(cat);
-  const tabs: TabItem<Tab>[] = [
-    { value: 'all', label: `전체 (${rows.length})` },
-    ...CASE_CATEGORIES.map((c) => ({ value: c.key, label: `${c.name} (${rows.filter((r) => r.category === c.key).length})` })),
+  const tabs: CategoryTab<Tab>[] = [
+    { value: 'all', label: '전체', count: rows.length },
+    ...CASE_CATEGORIES.map((c) => ({
+      value: c.key,
+      label: c.name,
+      count: rows.filter((r) => r.category === c.key).length,
+    })),
   ];
 
   const go = (next: { cat?: Tab; show?: string; q?: string; page?: number }) => {
@@ -100,24 +115,44 @@ export function AdminCasesListPage({ rows, user }: { rows: CaseItem[]; user: str
     {
       key: 'thumb',
       header: '대표 사진',
+      mobile: 'thumb',
       width: 112,
       align: 'center',
       render: (r) => (r.images[0] ? <img className={s.thumb} src={r.images[0].src} alt="" loading="lazy" /> : <span className={cx(s.thumb, s.noThumb)}>없음</span>),
     },
-    { key: 'cat', header: '분류', width: 140, align: 'center', render: (r) => caseCategoryName(r.category) },
+    {
+      key: 'cat',
+      header: '분류',
+      width: 140,
+      align: 'center',
+      render: (r) => (
+        <span className={s.catLabel} data-cat={r.category}>
+          {caseCategoryName(r.category)}
+        </span>
+      ),
+    },
     {
       key: 'title',
       header: '현장명',
+      mobile: 'title',
       render: (r) => (
         <Link to={`${ADMIN_CASES_PATH}/${r.id}`} className={s.titleLink}>
           {r.title}
         </Link>
       ),
     },
-    { key: 'photos', header: '사진', width: 80, align: 'center', render: (r) => `${r.images.length}장` },
+    {
+      key: 'photos',
+      header: '사진',
+      mobile: 'hide',
+      width: 80,
+      align: 'center',
+      render: (r) => `${r.images.length}장`,
+    },
     {
       key: 'show',
       header: '노출',
+      mobile: 'end',
       width: 100,
       align: 'center',
       render: (r) => (
@@ -126,49 +161,36 @@ export function AdminCasesListPage({ rows, user }: { rows: CaseItem[]; user: str
         </span>
       ),
     },
-    { key: 'date', header: '등록일', width: 120, align: 'center', render: (r) => formatNoticeDate(r.createdAt) },
+    {
+      key: 'date',
+      header: '등록일',
+      width: 120,
+      align: 'center',
+      render: (r) => formatNoticeDate(r.createdAt),
+    },
   ];
 
   return (
-    <AdminShell menu={ADMIN_MENU} current="cases" user={user} onLogout={() => startLogout(() => logout())}>
-      <PageHeader
-        breadcrumb={['게시판 관리', '시공사례']}
-        title="시공사례"
-        desc={`${catName} ${inCat.length.toLocaleString()}건 · 숨김 ${hiddenCount}`}
-        actions={
-          ordering ? undefined : (
-            <>
-              <Button variant="secondary" size="sm" onClick={() => setOrdering(inCat)} disabled={inCat.length < 2}>
-                순서 변경
-              </Button>
-              <Button variant="solid" size="sm" href={`${ADMIN_CASES_PATH}/new${cat !== 'all' ? `?cat=${cat}` : ''}`}>
-                <Icon name="plus" size={16} />
-                등록
-              </Button>
-            </>
-          )
-        }
-      />
-
+    <AdminShell menu={ADMIN_MENU} current="cases" user={user} onLogout={() => startLogout(() => logout())} title="시공사례" crumb={['게시판 관리', '시공사례']}>
       {error && (
-        <Alert tone="danger" onClose={() => setError('')}>
+        <Toast tone="danger" onClose={() => setError('')}>
           {error}
-        </Alert>
+        </Toast>
       )}
       {saved && (
-        <Alert tone="success" onClose={() => go({})}>
+        <Toast tone="success" onClose={() => go({})}>
           {saved === 'new' ? '시공사례를 등록했습니다.' : '시공사례를 수정했습니다.'}
-        </Alert>
+        </Toast>
       )}
       {deleted && (
-        <Alert tone="success" onClose={() => go({})}>
+        <Toast tone="success" onClose={() => go({})}>
           시공사례를 삭제했습니다.
-        </Alert>
+        </Toast>
       )}
       {toast && (
-        <Alert tone="success" onClose={() => setToast('')}>
+        <Toast key={toast} tone="success" onClose={() => setToast('')}>
           {toast}
-        </Alert>
+        </Toast>
       )}
 
       {ordering ? (
@@ -195,11 +217,15 @@ export function AdminCasesListPage({ rows, user }: { rows: CaseItem[]; user: str
             disabled={pending}
             renderItem={(r, t) => (
               <div className={s.orderRow}>
-                <span className={s.grip} aria-hidden="true">⋮⋮</span>
+                <span className={s.grip} aria-hidden="true">
+                  ⋮⋮
+                </span>
                 <span className={s.orderNo}>{t.index + 1}</span>
                 {r.images[0] ? <img className={s.thumb} src={r.images[0].src} alt="" draggable={false} /> : <span className={cx(s.thumb, s.noThumb)}>없음</span>}
                 <span className={s.orderText}>
-                  <span className={s.orderCat}>{caseCategoryName(r.category)}</span>
+                  <span className={s.catLabel} data-cat={r.category}>
+                    {caseCategoryName(r.category)}
+                  </span>
                   <strong>{r.title}</strong>
                   {isHidden(r) && <span className={s.hiddenTag}>숨김</span>}
                 </span>
@@ -217,20 +243,42 @@ export function AdminCasesListPage({ rows, user }: { rows: CaseItem[]; user: str
         </Panel>
       ) : (
         <>
-          <Tabs className={s.tabs} items={tabs} value={cat} onChange={(v) => go({ cat: v, show: '', q: '' })} label="시공사례 분류" idPrefix="admin-cases" />
+          {/* 노출 탭(건수) + 검색 + 순서 변경·등록 */}
+          <ListToolbar
+            end={
+              <>
+                <SearchBox key={`${cat}|${q}`} defaultValue={q} placeholder="현장명" onSearch={(nq) => go({ q: nq })} />
+                <Button variant="secondary" size="sm" onClick={() => setOrdering(inCat)} disabled={inCat.length < 2}>
+                  순서 변경
+                </Button>
+                <Button variant="solid" size="sm" href={`${ADMIN_CASES_PATH}/new${cat !== 'all' ? `?cat=${cat}` : ''}`}>
+                  <Icon name="plus" size={16} />
+                  등록
+                </Button>
+              </>
+            }
+          >
+            <StatusTabs
+              label={`${catName} 노출별 보기`}
+              value={show}
+              onChange={(v) => go({ show: v, page: 1 })}
+              tabs={[
+                { value: '', label: '전체', count: inCat.length },
+                {
+                  value: 'shown',
+                  label: '노출',
+                  count: inCat.length - hiddenCount,
+                },
+                { value: 'hidden', label: '숨김', count: hiddenCount },
+              ]}
+            />
+          </ListToolbar>
 
+          <CategoryTabs className={s.tabs} items={tabs} value={cat} onChange={(v) => go({ cat: v, show: '', q: '' })} label="시공사례 분류" idPrefix="admin-cases" />
           <div id="admin-cases-panel" role="tabpanel" aria-labelledby={`admin-cases-tab-${cat}`}>
-            <FilterBar key={`${cat}|${show}|${q}`} onSubmit={(fd) => go({ show: String(fd.get('show') ?? ''), q: String(fd.get('q') ?? '').trim() })} onReset={() => go({ show: '', q: '' })}>
-              <Field label="노출">
-                <Select name="show" defaultValue={show} placeholder="전체" options={SHOW_OPTIONS} />
-              </Field>
-              <Field label="검색어">
-                <TextInput name="q" defaultValue={q} placeholder="현장명" maxLength={50} />
-              </Field>
-            </FilterBar>
-
             <Panel padding="none">
               <DataTable
+                fill
                 caption={`${catName} 시공사례 목록 — 대표 사진, 분류, 현장명, 사진 수, 노출 여부, 등록일 (고객 화면 순서)`}
                 columns={columns}
                 rows={shown}
@@ -240,7 +288,7 @@ export function AdminCasesListPage({ rows, user }: { rows: CaseItem[]; user: str
               />
             </Panel>
 
-            <Pagination page={page} pages={pages} onGo={(n) => go({ page: n })} />
+            <AdminPagination page={page} pages={pages} onGo={(n) => go({ page: n })} />
           </div>
         </>
       )}

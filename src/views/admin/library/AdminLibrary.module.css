@@ -1,5 +1,5 @@
 /* 관리자 자료실 — 목록·상세·편집 (공지사항 관리와 같은 모양) */
-.tabs { margin: var(--space-5) 0 var(--space-4); }
+.tabs { margin-top: var(--space-2); }
 .titleCell { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
 .titleLink { color: var(--ink); font-weight: 600; text-decoration: none; }
 .titleLink:hover { color: var(--accent-text); text-decoration: underline; }
@@ -12,6 +12,7 @@
 
 /* 세로 간격은 Panel 공용 CSS(.panel + .panel)가 줌 */
 .stack { margin-top: var(--space-5); }
+.stack:first-child { margin-top: 0; } /* 본문 맨 위면 위 여백은 .content가 맡음 */
 
 .switchRow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 .switchRow > button { min-width: 96px; }
@@ -24,7 +25,18 @@
 /* 편집 */
 .form { display: flex; flex-direction: column; gap: var(--space-5); }
 .catValue { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
-.fileList { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; font-size: 14px; }
+/* 첨부 목록 — 5개(약 230px)를 넘으면 상자 안에서 스크롤, 페이지는 늘어나지 않음 */
+.fileSummary { margin: 0 0 var(--space-2); font-size: 13px; color: var(--ink-subtle); }
+.fileSummary strong { font-weight: 700; color: var(--ink); }
+/* 목록 상자 — 연회색 바탕으로 영역을 보여 주고, 위·아래에 더 있으면 그쪽 가장자리를 흐리게 */
+.fileBox { position: relative; padding: var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-alt); }
+.fileBox::before, .fileBox::after { content: ''; position: absolute; left: 1px; right: 1px; z-index: 1; height: 28px; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.fileBox::before { top: 1px; border-radius: var(--radius-md) var(--radius-md) 0 0; background: linear-gradient(var(--surface-alt), transparent); }
+.fileBox::after { bottom: 1px; border-radius: 0 0 var(--radius-md) var(--radius-md); background: linear-gradient(transparent, var(--surface-alt)); }
+.fileBox[data-top]::before, .fileBox[data-bottom]::after { opacity: 1; }
+.fileList { display: flex; flex-direction: column; gap: 6px; max-height: 232px; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; list-style: none; font-size: 14px; }
+.fileList:has(> li:nth-child(6)) { padding-right: 6px; }
+.fileList li { flex: none; background: var(--surface); }
 .fileList li { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); color: var(--ink-subtle); }
 .fileName { flex: 1; min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
 .iconBtn { display: inline-flex; padding: var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-subtle); cursor: pointer; }
@@ -32,7 +44,6 @@
 .iconBtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .iconBtn:disabled { cursor: not-allowed; opacity: 0.5; }
 .note { margin: var(--space-3) 0 0; font-size: 13px; color: var(--ink-subtle); }
-.editorActions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
 
 /* 신문기사 링크 — 한 줄에 [제목][주소][삭제] */
 .linkRows { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }

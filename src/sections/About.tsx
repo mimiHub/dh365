@@ -2,22 +2,23 @@ import { useState } from 'react';
 import { STRENGTHS } from '../data/site';
 import { Media, MoreLink, cx } from '../components/ui';
 import { useReveal } from '../hooks/useReveal';
-const officesMapImg = '/images/offices-map.png';
-const certFireShutterImg = '/images/cert-fire-shutter.png';
+const productionImg = '/images/steel-forming-1.jpg';
+const compositeCertImg = '/images/reference-composite-cert.png';
 const caseSamsungOfficeImg = '/images/case-samsung-office.png';
 import s from './About.module.css';
 
 // 강점 항목별 사진. 실제 이미지가 있는 항목만 여기 채우고,
 // 나머지는 Media가 라벨(label)만 받아 슬랫 패턴 플레이스홀더로 표시됩니다.
 const STRENGTH_IMAGES: Partial<Record<string, string>> = {
-  certified: certFireShutterImg, // 90도 오픈형 여닫이 비상문 구조 차연/내화 시험성적서(KICT)
+  // 비상문 일체형 시험성적서 → 비상문 일체형 제거(2026-12-04)로 복합 방화셔터 품질인정서로 교체
+  certified: compositeCertImg,
   partner: caseSamsungOfficeImg, // 삼성 오피스 철제방화셔터 시공 현장 사진
-  network: officesMapImg, // 본사·부산·광주 지사 위치 지도
+  production: productionImg, // 자체 포밍 라인 (지사 지도 대신, 2026-12-04)
 };
 
-// 문서(시험성적서·지도)는 cover로 자르면 글자가 잘려 contain 처리가 필요하지만,
+// 문서(인정서)는 cover로 자르면 글자가 잘려 contain 처리가 필요하지만,
 // 이건 실제 현장 '사진'이라 다른 둘처럼 .docMedia(contain)를 쓰지 않고 기본 cover를 그대로 씁니다.
-const DOC_IMAGE_KEYS = new Set(['certified', 'network']);
+const DOC_IMAGE_KEYS = new Set(['certified']);
 
 /** 회사소개 — 큰 영문 슬로건 + 인사말 요약 + 강점 3가지(왼쪽 목록 ↔ 오른쪽 이미지 전환) */
 export function About() {

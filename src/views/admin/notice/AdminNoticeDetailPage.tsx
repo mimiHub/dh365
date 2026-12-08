@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useNavigate, useSearchParams } from '@/lib/router';
-import { AdminShell, Alert, ConfirmDialog, PageHeader, Panel, Switch } from '@/components/admin';
+import { AdminShell, ConfirmDialog, Panel, DeleteButton, DetailActions, SettingSwitch, SettingGroup, Toast } from '@/components/admin';
 import { Button, Icon } from '@/components/ui';
 import { AttachmentList, PostHeader, RichContent, StatusChip } from '@/components/page';
 import { ADMIN_NOTICE_PATH, formatFileSize, formatNoticeDate, noticeFilePath, noticePath, type NoticeDetail } from '@/lib/notice/rules';
@@ -16,7 +16,7 @@ type Flag = 'hidden' | 'pinned';
 /**
  * 관리자 공지 상세 — /admin/notice/:id
  * 본문은 고객 상세(/notice/:id)와 같은 조각(PostHeader·RichContent·AttachmentList)으로 보여 줌.
- * [수정] → 편집 화면, [삭제] → 확인 창, 숨김·공지 스위치는 누르는 즉시 저장
+ * [수정] → 편집 화면, [삭제] → 확인 창, 화면 노출·상단 고정 스위치는 누르는 즉시 저장 (화면 노출이 꺼지면 상단 고정은 비활성)
  */
 export function AdminNoticeDetailPage({ item, user }: { item: NoticeDetail; user: string }) {
   const [, startLogout] = useTransition();
@@ -58,53 +58,35 @@ export function AdminNoticeDetailPage({ item, user }: { item: NoticeDetail; user
   };
 
   return (
-    <AdminShell menu={ADMIN_MENU} current="notice" user={user} onLogout={() => startLogout(() => logout())}>
-      <PageHeader
-        breadcrumb={['게시판 관리', '공지사항', `${item.id}번`]}
-        title="공지사항 상세"
-        actions={
-          <>
-            <Button variant="secondary" size="sm" href={ADMIN_NOTICE_PATH}>목록</Button>
-            <Button variant="danger" size="sm" onClick={() => setConfirm(true)} disabled={deleting}>
-              <Icon name="trash" size={16} />
-              {deleting ? '삭제 중…' : '삭제'}
-            </Button>
-            <Button variant="solid" size="sm" href={`${here}/edit`}>
-              <Icon name="pencil" size={16} />
-              수정
-            </Button>
-          </>
-        }
-      />
-
+    <AdminShell menu={ADMIN_MENU} current="notice" user={user} onLogout={() => startLogout(() => logout())} title="공지사항 상세" crumb={['게시판 관리', '공지사항', `${item.id}번`]}>
       {saved && (
-        <Alert tone="success" onClose={() => navigate(here, { replace: true })}>
+        <Toast tone="success" onClose={() => navigate(here, { replace: true })}>
           {saved === 'new' ? '공지를 등록했습니다.' : '공지를 수정했습니다.'}
-        </Alert>
+        </Toast>
       )}
       {toast && (
-        <Alert tone="success" onClose={() => setToast('')}>
+        <Toast key={toast} tone="success" onClose={() => setToast('')}>
           {toast}
-        </Alert>
+        </Toast>
       )}
       {error && (
-        <Alert tone="danger" onClose={() => setError('')}>
+        <Toast tone="danger" onClose={() => setError('')}>
           {error}
-        </Alert>
+        </Toast>
       )}
 
       <div className={s.stack}>
         <Panel title="노출 설정" desc="스위치를 누르면 바로 저장됩니다.">
-          <div className={s.switches}>
-            <div className={s.switchRow}>
-              <Switch label="숨김" checked={flags.hidden} onChange={(v) => toggle('hidden', v)} disabled={pending} />
-              <span className={s.muted}>켜면 고객 화면(목록·상세·메인)에 보이지 않습니다.</span>
-            </div>
-            <div className={s.switchRow}>
-              <Switch label="공지" checked={flags.pinned} onChange={(v) => toggle('pinned', v)} disabled={pending} />
-              <span className={s.muted}>켜면 목록 맨 위에 고정되고 번호 대신 「공지」가 표시됩니다.</span>
-            </div>
-          </div>
+          <SettingGroup>
+            <SettingSwitch label="화면 노출" desc="끄면 고객 화면(목록·상세·메인)에 보이지 않습니다." checked={!flags.hidden} onChange={(on) => toggle('hidden', !on)} disabled={pending} />
+            <SettingSwitch
+              label="상단 고정"
+              desc={flags.hidden ? '화면 노출을 켜야 상단 고정을 쓸 수 있습니다.' : '켜면 목록 맨 위에 고정되고 번호 대신 「공지」가 표시됩니다.'}
+              checked={flags.pinned}
+              onChange={(v) => toggle('pinned', v)}
+              disabled={pending || flags.hidden}
+            />
+          </SettingGroup>
         </Panel>
 
         <Panel
@@ -122,15 +104,27 @@ export function AdminNoticeDetailPage({ item, user }: { item: NoticeDetail; user
           <article aria-labelledby="post-title" className={s.post}>
             <PostHeader
               badges={flags.pinned ? <StatusChip solid>공지</StatusChip> : undefined}
-              no={flags.pinned ? undefined : item.id}
               title={item.title}
-              meta={[formatNoticeDate(item.createdAt), `조회 ${item.views.toLocaleString()}`]}
+              meta={[`글번호 ${item.id}`, formatNoticeDate(item.createdAt), `조회 ${item.views.toLocaleString()}`]}
             />
             {item.html ? <RichContent html={item.html} className={s.body} /> : <p className={s.empty}>본문이 없습니다. [수정]에서 내용을 입력해 주세요.</p>}
             <AttachmentList items={item.attachments.map((f) => ({ name: f.name, size: formatFileSize(f.size), href: noticeFilePath(f.id) }))} />
           </article>
         </Panel>
       </div>
+
+      <DetailActions>
+        <DeleteButton onClick={() => setConfirm(true)} disabled={deleting}>
+          {deleting ? '삭제 중…' : '삭제'}
+        </DeleteButton>
+        <Button variant="secondary" href={ADMIN_NOTICE_PATH}>
+          목록
+        </Button>
+        <Button variant="solid" href={`${here}/edit`}>
+          <Icon name="pencil" size={16} />
+          수정
+        </Button>
+      </DetailActions>
 
       <ConfirmDialog
         open={confirm}

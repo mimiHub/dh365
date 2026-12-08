@@ -1,13 +1,13 @@
 /* 관리자 시공사례 — 목록·순서 변경·편집 (자료실 관리와 같은 모양) */
-.tabs { margin: var(--space-5) 0 var(--space-4); }
+.tabs { margin-top: var(--space-2); }
 .titleLink { color: var(--ink); font-weight: 600; text-decoration: none; }
 .titleLink:hover { color: var(--accent-text); text-decoration: underline; }
 .titleLink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
-.thumb { display: block; width: 88px; aspect-ratio: 4 / 3; margin: 0 auto; border-radius: var(--radius-sm); object-fit: cover; background: var(--surface-alt); flex: none; }
+.thumb { display: block; width: 64px; aspect-ratio: 4 / 3; margin: 5px auto; border-radius: var(--radius-md); box-shadow: inset 0 0 0 1px var(--line); object-fit: cover; background: var(--surface-alt); flex: none; }
 .noThumb { display: grid; place-items: center; font-size: 12px; color: var(--ink-subtle); }
 .switchCell { display: inline-flex; }
 .muted { margin: 0; color: var(--ink-subtle); font-size: 14px; }
-.hiddenTag { display: inline-block; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--surface-alt); color: var(--ink-muted); font-size: 12px; font-weight: 600; }
+.hiddenTag { display: inline-block; padding: 2px 8px; border-radius: var(--radius-sm); background: var(--surface-alt); color: var(--ink-muted); font-size: 13px; font-weight: 600; }
 .siteLink { font-size: 14px; color: var(--accent-text); text-decoration: underline; text-underline-offset: 2px; }
 
 /* 순서 변경 줄 */
@@ -16,17 +16,15 @@
 .grip { color: var(--ink-subtle); letter-spacing: -3px; font-weight: 700; user-select: none; }
 .orderNo { min-width: 2ch; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink-muted); text-align: right; }
 .orderText { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); flex: 1; min-width: 0; font-size: 15px; }
-.orderCat { font-size: 12px; font-weight: 600; color: var(--accent-text); }
 .up { transform: rotate(90deg); }
 
 /* 편집 */
 .stack { margin-top: var(--space-5); }
+.stack:first-child { margin-top: 0; } /* 본문 맨 위면 위 여백은 .content가 맡음 */
 .form { display: flex; flex-direction: column; gap: var(--space-5); }
 .switchRow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
 .switchRow > button { min-width: 120px; }
 .note { margin: var(--space-3) 0 0; font-size: 13px; color: var(--ink-subtle); }
-.editorActions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
-.deleteBtn { margin-right: auto; }
 
 /* 사진 — 바탕화면에서 끌어다 놓기 영역 + 바둑판 */
 .dropZone { border-radius: var(--radius-md); transition: background-color .2s ease, outline-color .2s ease; outline: 2px dashed transparent; outline-offset: 4px; }
@@ -51,3 +49,12 @@
 .iconBtn.danger:hover:not(:disabled) { color: var(--fire-text); }
 .iconBtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .iconBtn:disabled { cursor: not-allowed; opacity: 0.35; }
+
+/* 분류 라벨 — 제품마다 사이트 톤 안의 옅은 색으로 구분 (글자색은 배경 대비 4.5:1 이상) */
+.catLabel { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; background: var(--surface-alt); color: var(--ink-muted); }
+.catLabel[data-cat='steel'] { background: #e6ecf7; color: #0a2a66; }
+.catLabel[data-cat='screen'] { background: #e3f2f7; color: #0b5c73; }
+.catLabel[data-cat='smoke'] { background: #eceef2; color: #3d4757; }
+.catLabel[data-cat='wired'] { background: #fbf0dc; color: #7a4a00; }
+.catLabel[data-cat='wind'] { background: #e4f4ec; color: #17603d; }
+.catLabel[data-cat='security'] { background: #eeeafa; color: #4b3a99; }

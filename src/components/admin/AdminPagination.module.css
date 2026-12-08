@@ -1,0 +1,10 @@
+/* 관리자 표 아래 페이지 번호 — 고객 사이트(44px)보다 작게: 버튼 32px · 글씨 13px */
+.pager { gap: var(--space-1); margin-top: var(--space-5); }
+.pager ol { gap: 2px; margin: 0 var(--space-1); }
+.pager button { min-width: 32px; width: auto; height: 32px; font-size: 13px; }
+.pager button[aria-label] { width: 32px; } /* 이전·다음 화살표 버튼 */
+.pager button svg { width: 14px; height: 14px; }
+@media (max-width: 767px) {
+  .pager button { min-width: 36px; height: 36px; }
+  .pager button[aria-label] { width: 36px; }
+}

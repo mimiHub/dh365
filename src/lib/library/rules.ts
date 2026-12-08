@@ -159,6 +159,8 @@ export interface LibraryListItem {
   views: number;
   files: number;
   createdAt: number;
+  /** 화면에 보이는 번호 — 분류(탭)마다 가장 오래된 글이 1번 (DB id와 별개) */
+  no: number;
 }
 
 export interface LibraryFileInfo {

@@ -39,10 +39,11 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   );
 }`,
     props: [
-      { name: 'menu', type: 'AdminMenuItem[]', required: true, desc: '{ key, label, icon, href?, badge? } — badge는 빨간 숫자' },
+      { name: 'menu', type: 'AdminMenuItem[]', required: true, desc: '{ key, label, icon, href?, badge?, children? } — badge는 빨간 숫자, children이 있으면 펼침·접힘 묶음' },
       { name: 'current', type: 'string', required: true, desc: '현재 메뉴 key' },
       { name: 'onSelect', type: '(key) => void', desc: 'href 없는 메뉴를 눌렀을 때 (데모·탭 방식)' },
       { name: 'user / onLogout', type: 'string / () => void', desc: '위 막대 오른쪽' },
+      { name: 'title / crumb / actions', type: 'string / string[] / ReactNode', desc: '위 막대 왼쪽 화면 제목(h1) / 그 아래 위치 띠(마지막 칸 = 지금 페이지) / 위치 띠 오른쪽 버튼' },
       { name: 'mode', type: `'page' | 'embed'`, default: `'page'`, desc: 'embed: 다른 페이지 안 미리보기용 (고정 높이)' },
     ],
   },
@@ -54,7 +55,7 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     desc: '관리자 화면 머리(위치·제목·설명·버튼)와 흰 상자. 본문은 Panel을 쌓아서 구성.',
     Demo: () => (
       <div className={s.adminBg}>
-        <PageHeader title="배너 관리" breadcrumb={['사이트 관리', '배너']} desc="메인 첫 화면 슬라이드 배너입니다." actions={<Button size="sm"><Icon name="plus" size={16} /> 배너 등록</Button>} />
+        <PageHeader title="배너 관리" desc="메인 첫 화면 슬라이드 배너입니다." actions={<Button size="sm"><Icon name="plus" size={16} /> 배너 등록</Button>} />
         <Panel title="기본 정보" desc="사이트에 보이는 문구" actions={<Button size="sm" variant="secondary">미리보기</Button>}>
           <p className={s.note}>Panel 내용 — 폼, 글, 표 등</p>
         </Panel>
@@ -62,13 +63,12 @@ export function AdminLayout({ children }: { children: ReactNode }) {
     ),
     code: `import { PageHeader, Panel } from '${FROM}';
 
-<PageHeader title="배너 관리" breadcrumb={['사이트 관리', '배너']}
+<PageHeader title="배너 관리"
   actions={<Button size="sm" href="/admin/banners/new">배너 등록</Button>} />
 <Panel title="기본 정보">…</Panel>
 <Panel padding="none">{/* 표는 여백 없이 */}<DataTable … /></Panel>`,
     props: [
-      { name: 'PageHeader.title', type: 'string', required: true, desc: '화면 제목 (h1)' },
-      { name: 'PageHeader.breadcrumb / desc / actions', type: 'string[] / ReactNode / ReactNode', desc: '위치 / 설명 / 오른쪽 버튼' },
+      { name: 'PageHeader.title / desc / actions', type: 'ReactNode', desc: '본문 소제목(h2) / 설명 / 오른쪽 버튼 — 화면 제목·위치는 AdminShell title·crumb(위쪽 바)' },
       { name: 'Panel.title / desc / actions', type: 'string / ReactNode / ReactNode', desc: '상자 머리' },
       { name: 'Panel.padding', type: `'md' | 'none'`, default: `'md'`, desc: 'none: 표를 가장자리까지' },
     ],
