@@ -108,6 +108,19 @@ function migrate(db: Database.Database) {
   // 담당자 답변 (관리자 화면에서 저장 — 2026-11-25 추가)
   if (!inquiry.has('answer')) db.exec('ALTER TABLE inquiries ADD COLUMN answer TEXT');
   if (!inquiry.has('answered_at')) db.exec('ALTER TABLE inquiries ADD COLUMN answered_at INTEGER');
+  // 로그인 세션 버전 — 비밀번호를 바꾸면 1 올려서 그 전에 발급한 로그인 쿠키를 모두 무효로 (2026-12-08 추가)
+  if (!cols('admins').has('session_version')) db.exec('ALTER TABLE admins ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0');
+  // 로그아웃한 쿠키 목록(만료 전까지) · 서버 비밀값 (2026-12-08 추가)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS revoked_sessions (
+      token_hash TEXT PRIMARY KEY,
+      expires_at INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS app_secrets (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+  `);
 }
 
 /**
@@ -147,13 +160,7 @@ function seed(db: Database.Database) {
     throw new Error('관리자 계정이 없습니다. .env에 ADMIN_ID / ADMIN_EMAIL / ADMIN_INITIAL_PASSWORD를 설정하세요 (.env.example 참고).');
   }
   const now = Date.now();
-  db.prepare('INSERT INTO admins (login_id, email, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?)').run(
-    ADMIN_ID,
-    ADMIN_EMAIL,
-    hashPassword(ADMIN_INITIAL_PASSWORD),
-    now,
-    now,
-  );
+  db.prepare('INSERT INTO admins (login_id, email, password_hash, created_at, updated_at) VALUES (?, ?, ?, ?, ?)').run(ADMIN_ID, ADMIN_EMAIL, hashPassword(ADMIN_INITIAL_PASSWORD), now, now);
 }
 
 /** 이 파일이 (다시) 읽힌 뒤 칸·테이블 추가를 확인했는지 — dev에서 코드를 고치면 연결은 남고 이 값만 초기화됨 */
