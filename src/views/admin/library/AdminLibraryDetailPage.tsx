@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useNavigate, useSearchParams } from '@/lib/router';
-import { AdminShell, Alert, ConfirmDialog, PageHeader, Panel, Switch } from '@/components/admin';
+import { AdminShell, ConfirmDialog, Panel, DeleteButton, DetailActions, SettingSwitch, SettingGroup, Toast } from '@/components/admin';
 import { Button, Icon } from '@/components/ui';
 import { PostHeader, StatusChip } from '@/components/page';
 import { formatNoticeDate } from '@/lib/notice/rules';
@@ -59,47 +59,28 @@ export function AdminLibraryDetailPage({ item, user }: { item: LibraryDetail; us
   };
 
   return (
-    <AdminShell menu={ADMIN_MENU} current="library" user={user} onLogout={() => startLogout(() => logout())}>
-      <PageHeader
-        breadcrumb={['게시판 관리', '자료실', cat.name, `${item.id}번`]}
-        title="자료실 상세"
-        actions={
-          <>
-            <Button variant="secondary" size="sm" href={adminLibraryListPath(item.category)}>목록</Button>
-            <Button variant="danger" size="sm" onClick={() => setConfirm(true)} disabled={deleting}>
-              <Icon name="trash" size={16} />
-              {deleting ? '삭제 중…' : '삭제'}
-            </Button>
-            <Button variant="solid" size="sm" href={`${here}/edit`}>
-              <Icon name="pencil" size={16} />
-              수정
-            </Button>
-          </>
-        }
-      />
-
+    <AdminShell menu={ADMIN_MENU} current="library" user={user} onLogout={() => startLogout(() => logout())} title="자료실 상세" crumb={['게시판 관리', '자료실', cat.name, `${item.id}번`]}>
       {saved && (
-        <Alert tone="success" onClose={() => navigate(here, { replace: true })}>
+        <Toast tone="success" onClose={() => navigate(here, { replace: true })}>
           {saved === 'new' ? '자료를 등록했습니다.' : '자료를 수정했습니다.'}
-        </Alert>
+        </Toast>
       )}
       {toast && (
-        <Alert tone="success" onClose={() => setToast('')}>
+        <Toast key={toast} tone="success" onClose={() => setToast('')}>
           {toast}
-        </Alert>
+        </Toast>
       )}
       {error && (
-        <Alert tone="danger" onClose={() => setError('')}>
+        <Toast tone="danger" onClose={() => setError('')}>
           {error}
-        </Alert>
+        </Toast>
       )}
 
       <div className={s.stack}>
         <Panel title="노출 설정" desc="스위치를 누르면 바로 저장됩니다.">
-          <div className={s.switchRow}>
-            <Switch label="숨김" checked={hidden} onChange={toggle} disabled={pending} />
-            <span className={s.muted}>켜면 고객 자료실(목록·상세)에 보이지 않습니다.</span>
-          </div>
+          <SettingGroup>
+            <SettingSwitch label="화면 노출" desc="끄면 고객 자료실(목록·상세)에 보이지 않습니다." checked={!hidden} onChange={(on) => toggle(!on)} disabled={pending} />
+          </SettingGroup>
         </Panel>
 
         <Panel
@@ -115,16 +96,24 @@ export function AdminLibraryDetailPage({ item, user }: { item: LibraryDetail; us
           }
         >
           <article aria-labelledby="post-title" className={s.post}>
-            <PostHeader
-              badges={<StatusChip done>{cat.name}</StatusChip>}
-              no={item.id}
-              title={item.title}
-              meta={[formatNoticeDate(item.createdAt), `조회 ${item.views.toLocaleString()}`]}
-            />
+            <PostHeader badges={<StatusChip done>{cat.name}</StatusChip>} title={item.title} meta={[`글번호 ${item.id}`, formatNoticeDate(item.createdAt), `조회 ${item.views.toLocaleString()}`]} />
             <LibraryContent item={item} emptyText="내용이 없습니다. [수정]에서 본문이나 첨부 파일을 넣어 주세요." />
           </article>
         </Panel>
       </div>
+
+      <DetailActions>
+        <DeleteButton onClick={() => setConfirm(true)} disabled={deleting}>
+          {deleting ? '삭제 중…' : '삭제'}
+        </DeleteButton>
+        <Button variant="secondary" href={adminLibraryListPath(item.category)}>
+          목록
+        </Button>
+        <Button variant="solid" href={`${here}/edit`}>
+          <Icon name="pencil" size={16} />
+          수정
+        </Button>
+      </DetailActions>
 
       <ConfirmDialog
         open={confirm}

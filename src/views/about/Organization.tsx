@@ -1,46 +1,57 @@
-import { COMPANY } from '../../data/site';
 import { ORGANIZATION } from '../../data/about';
 import { cx } from '../../components/ui';
 import { useReveal } from '../../hooks/useReveal';
 import s from './About.module.css';
 
-const addressOf = (name: string) => COMPANY.offices.find((o) => o.label === name)?.address;
-
-/** 회사소개 > 조직도 — 대표이사 아래 사업장 3곳 (부서 조직도를 받으면 사업장 카드 안 roles를 부서로) */
+/** 회사소개 > 조직도 — 대표이사 → 상무이사 → 본사·부산지사·광주지사 → 부서(팀) */
 export function Organization() {
   const ref = useReveal<HTMLElement>();
+  const { head, executives, sites } = ORGANIZATION;
+  let order = 0; // 부서 카드 등장 순서 (사업장을 넘어 이어서 셈)
   return (
     <section ref={ref} className={cx('container', s.narrow, s.section, s.first)} aria-labelledby="org-title">
       <p className={cx('dh-eyebrow', 'reveal')}>ORGANIZATION</p>
       <h2 id="org-title" className={cx(s.h2, 'reveal')}>조직도</h2>
 
-      {/* 나무 구조 = 목록 안의 목록 (스크린리더가 '대표이사 아래 3개 항목'으로 읽음)
-          등장 순서: 대표 카드 → 연결선이 그려짐 → 사업장 카드 차례로 (tree가 보이면 CSS 지연으로 이어짐) */}
-      <ul className={cx(s.tree, 'reveal')}>
-        <li>
-          <div className={s.head}>
-            <span className={s.headRole}>{ORGANIZATION.head.role}</span>
-            <strong className={s.headName}>{ORGANIZATION.head.name}</strong>
+      {/* 나무 구조 = 목록 안의 목록 (스크린리더가 '사업장 3개 → 부서 …'로 읽음)
+          등장 순서: 대표 → 상무 → 연결선 → 사업장 → 부서 카드 차례로 (tree가 보이면 CSS 지연으로 이어짐) */}
+      <div className={cx(s.tree, 'reveal')}>
+        <div className={s.head}>
+          <span className={s.headRole}>{head.role}</span>
+          <strong className={s.headName}>{head.name}</strong>
+        </div>
+        {executives.map((e, i) => (
+          <div key={e.role} className={s.exec} style={{ ['--e' as string]: i }}>
+            <strong className={s.execRole}>{e.role}</strong>
+            {e.name && <span className={s.execName}>{e.name}</span>}
           </div>
-          {/* --n: 칸 수 → 가로선 길이 계산 / li(.unit)는 연결선 자리, 안쪽 .unitCard가 카드 — 둘을 나눠야 선과 카드가 따로 등장 */}
-          <ul className={s.units} style={{ ['--n' as string]: ORGANIZATION.units.length }}>
-            {ORGANIZATION.units.map((u, i) => (
-              <li key={u.name} className={s.unit} style={{ ['--i' as string]: i }}>
-                <div className={s.unitCard}>
-                  <p className={s.unitPlace}>{u.place}</p>
-                  <h3 className={s.unitName}>{u.name}</h3>
-                  <ul className={s.roles}>
-                    {u.roles.map((r) => (
-                      <li key={r}>{r}</li>
-                    ))}
-                  </ul>
-                  <p className={s.unitAddr}>{addressOf(u.name)}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </li>
-      </ul>
+        ))}
+        {/* 사업장 칸 폭 = 부서 수에 비례 (본사 4 : 지사 2 : 2) */}
+        <ul className={s.sites} style={{ gridTemplateColumns: sites.map((x) => `${x.depts.length}fr`).join(' ') }} aria-label="사업장">
+          {sites.map((site, si) => (
+            <li key={site.name} className={s.site} style={{ ['--s' as string]: si }}>
+              <div className={cx(s.siteHead, si === 0 && s.siteMain)}>
+                <span className={s.siteEn}>{site.en}</span>
+                <h3 className={s.siteName}>{site.name}</h3>
+              </div>
+              <ul className={s.units} style={{ ['--n' as string]: site.depts.length }} aria-label={`${site.name} 부서`}>
+                {site.depts.map((d) => (
+                  <li key={d.name} className={s.unit} style={{ ['--i' as string]: order++ }}>
+                    <div className={s.unitCard}>
+                      <h4 className={s.unitName}>{d.name}</h4>
+                      <ul className={s.teams} aria-label={`${site.name} ${d.name} 팀`}>
+                        {d.teams.map((t) => (
+                          <li key={t}>{t}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

@@ -19,16 +19,15 @@ export const NAV: NavItem[] = [
     ],
   },
   {
-    // 「제품소개에 들어가는 내용」 ⑴~⑸ (구 메뉴의 제연스크린·망입유리는 빠짐 — 클라이언트 확인)
+    // 2026-12-04 고객 요청으로 재편: 방화셔터(스크린·철재·복합) / 단열/내풍압셔터 / 방범셔터 / 스피드도어 / 오버헤드도어 (2026-12-08 하위 메뉴 변경)
     label: '제품소개',
-    href: '/products/screen',
+    href: '/products/fire',
     children: [
-      { label: '스크린방화셔터', href: '/products/screen' },
-      { label: '철재방화셔터 / 철재단열방화셔터', href: '/products/steel' },
-      { label: '알루미늄셔터', href: '/products/aluminum' },
+      { label: '방화셔터', href: '/products/fire' },
+      { label: '단열/내풍압셔터', href: '/products/insulated-wind' },
+      { label: '방범셔터', href: '/products/security' },
       { label: '스피드도어', href: '/products/speed-door' },
       { label: '오버헤드도어', href: '/products/overhead-door' },
-      { label: '단열내풍압셔터 / 복합셔터', href: '/products/new' },
     ],
   },
   {
@@ -73,37 +72,54 @@ export const COMPANY = {
   ceo: '신동원',
   bizNo: '643-81-02594',
   tel: '031-388-0023',
-  mobile: '010-4223-6477',
+  mobile: '010-2026-2288', // 견적담당 C.P (2026-12-04 변경)
   email: 'dh365@dh365.co.kr',
   // mapQuery: 지도 검색용 주소 — 표기용 address는 '광주시'라서 그대로 검색하면 경기도 광주시로 잡힘 → 광역시명·도로명까지만
   offices: [
     { label: '본사', address: '경기도 과천시 관문로 92, 102동 814호(힐스테이트과천중앙)', mapQuery: '경기도 과천시 관문로 92' },
-    { label: '부산지사', address: '부산시 동래구 금강공원로20번길 70 4층', mapQuery: '부산광역시 동래구 금강공원로20번길 70' },
-    { label: '광주지사', address: '광주시 북구 일곡로7-5 둥지빌딩 1층', mapQuery: '광주광역시 북구 일곡로 7-5' },
+    // 부산·광주지사는 2026-12-04 고객 요청으로 삭제 — 본사만 표기
   ],
 };
 
 export interface HeroSlide {
   eyebrow: string;
+  /** 제목 위 작은 배지 (예: NEW) */
+  badge?: string;
   title: string[]; // 줄 단위
   description: string;
+  /** 배경: photo = 사진, spec = 인정 사이즈 도면 애니메이션, blueprint = 상세도를 청사진처럼, 없으면 셔터 그래픽 */
+  visual?: { kind: 'photo' | 'blueprint'; src: string } | { kind: 'spec' };
+  /** '제품 보기' 버튼 주소 (없으면 메인 제품 섹션으로) */
+  link?: string;
 }
 
 export const HERO_SLIDES: HeroSlide[] = [
   {
+    // 2026-12-04 신제품 안내 — 팝업 대신 메인 비주얼 첫 장 (사진을 받으면 visual을 photo로)
+    eyebrow: 'NEW · COMPOSITE FIRE SHUTTER',
+    badge: 'NEW',
+    title: ['방화문까지 한 번에,', '복합방화셔터 출시'],
+    description: '스크린셔터와 방화문이 한 세트로 닫혀 피난 동선까지 지키는 복합 방화셔터, 60분 품질인정을 받았습니다.',
+    visual: { kind: 'blueprint', src: '/images/hero-composite-elevation.png' },
+    link: '/products/fire/composite',
+  },
+  {
     eyebrow: 'WIND RESISTANT SHUTTER',
     title: ['강풍·풍압에도 끄떡없는', '내풍압셔터'],
     description: '물류센터·공장 출입구에 최적화된 내풍압셔터로 강풍과 풍압을 견디는 안전한 개구부를 만듭니다.',
+    visual: { kind: 'photo', src: '/images/hero-slide-1.png' },
   },
   {
     eyebrow: 'LARGE SCREEN SHUTTER',
     title: ['폭 12,000mm까지,', '대형 방화스크린셔터'],
     description: '최대 12,000 × 8,500mm로 인정 사이즈를 상향, 2025년 3월 인정서를 발급받은 제품입니다.',
+    visual: { kind: 'spec' },
   },
   {
     eyebrow: 'RESPONSIBLE CONSTRUCTION',
     title: ['한번 시공하면', '끝까지 책임집니다'],
     description: '국내 대형 건설사와 협업해 온 금속창호공사 전문회사입니다.',
+    visual: { kind: 'photo', src: '/images/hero-slide-3.jpg' },
   },
 ];
 
@@ -122,10 +138,11 @@ export const STRENGTHS = [
     points: ['대형 오피스·상업시설 시공', '마감재와 어우러지는 셔터 디테일'],
   },
   {
-    key: 'network',
-    title: '본사·부산·광주 지사 운영',
-    body: '과천 본사와 부산·광주 지사에서 현장 상담과 사후관리를 지원합니다.',
-    points: ['수도권·영남·호남 대응', '시공 후 유지보수 상담'],
+    // 2026-12-04 지사 삭제로 '본사·부산·광주 지사 운영'을 바꿈 — 내용 출처: 제품소개 철재방화셔터 '생산 설비' [가안]
+    key: 'production',
+    title: '자체 포밍 라인 직접 생산',
+    body: '강판 코일을 직접 들여와 자체 포밍 라인에서 슬랫을 성형합니다. 과천 본사에서 상담부터 시공, 사후관리까지 직접 지원합니다.',
+    points: ['최신 포밍기로 슬랫 직접 성형', '시공 후 유지보수 상담'],
   },
 ];
 
@@ -134,7 +151,8 @@ export const STATS = [
   { value: '12,000', unit: 'mm', label: '방화스크린셔터 인정 폭' },
   { value: '8,500', unit: 'mm', label: '방화스크린셔터 인정 높이' },
   { value: '8,000', unit: 'mm', label: '철재방화셔터 인정 폭' },
-  { value: '3', unit: '곳', label: '본사 · 부산 · 광주 지사' },
+  // 지사 삭제(2026-12-04)로 '사업장 3곳' 대신 — 출처: 철재 비차열 60분 인정, 복합 방화셔터 60분 품질인정서 [가안]
+  { value: '60', unit: '분', label: '방화셔터 인정 시간' },
 ];
 
 export interface Product {

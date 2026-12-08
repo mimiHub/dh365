@@ -7,7 +7,7 @@
 //   (카탈로그 문구 일부가 타사 브로슈어 문장 그대로라 원문 사용을 피함)
 // - todo : 카탈로그에 내용이 없거나 서로 맞지 않는 부분 (화면에는 표시하지 않음 — 클라이언트 확인 요청서로 정리)
 
-export type ProductCategory = 'screen' | 'steel' | 'aluminum' | 'speed-door' | 'overhead-door' | 'new';
+export type ProductCategory = 'fire' | 'insulated-wind' | 'security' | 'speed-door' | 'overhead-door';
 
 export interface SpecRow {
   label: string;
@@ -98,6 +98,8 @@ export interface ProductDetail {
   production?: { title: string; body: string; steps?: { title: string; body: string }[] };
   /** 슬랫 계열별 두께 비교표 — 계열마다 [사진 + 두께별 전체두께·피치 표] (사진은 ProductPage의 SLAT_GROUP_IMAGES, 같은 순서) */
   slatGroups?: { name: string; nameEn: string; body: string; rows: { thickness: string; total: string; pitch: string }[] }[];
+  /** 슬랫별 시험성적 — 내풍압(m/s)·열관류율·기밀성. 출처: 대한방화 단가표의 시험성적서 스펙 (2026-12-08). 값이 없는 칸은 '—' */
+  performance?: { slat: string; wind?: string; uValue?: string; airtight?: string }[];
   /** 개폐 방식 — 헤드룸(천장 여유 공간)에 따라 고르는 타입 (그림은 OPEN_TYPE_IMAGES, 같은 순서) */
   openTypes?: { name: string; nameEn: string; headroom: string; body: string }[];
   /** 작동 순서 — 도면 자리에 [셔터+방화문 그림 + 단계 선택]으로 표시 (복합셔터). 그림 상태는 단계 순서로 정해짐: 평상시·감지·닫힘·대피 */
@@ -109,7 +111,7 @@ export interface ProductDetail {
   todo?: string[];
 }
 
-/** 카테고리 안의 2단계 구분 (현재 알루미늄셔터만 사용) */
+/** 카테고리 안의 2단계 구분 (방화셔터·단열내풍압셔터·방범셔터) */
 export interface ProductGroup {
   key: string;
   label: string;
@@ -138,44 +140,57 @@ const withGroups = (c: Omit<CategoryInfo, 'slugs'> & { groups: ProductGroup[] })
 });
 
 /**
- * 제품소개 카테고리 = 상단 탭(1단계). 「제품소개에 들어가는 내용」의 ⑴~⑸ 위계 그대로
- * ⑴ 스크린방화셔터 ⑵ 철재방화셔터·철재단열방화셔터 ⑶ 알루미늄셔터(①~④ 구분) ⑷ 스피드도어 ⑸ 오버헤드도어
+ * 제품소개 카테고리 = 상단 탭(1단계). 2026-12-04 고객 요청으로 재편
+ * ⑴ 방화셔터(스크린·철재·복합) ⑵ 단열내풍압셔터(단열내풍압·내풍압·단열) ⑶ 방범셔터(알루미늄·스텐) ⑷ 스피드도어 ⑸ 오버헤드도어
+ * 예전 주소(/products/screen·steel·aluminum·new)는 LEGACY_CATEGORY로 새 카테고리에 연결
  */
 export const PRODUCT_CATEGORIES: CategoryInfo[] = [
-  {
-    key: 'screen',
-    label: '스크린방화셔터',
-    labelEn: 'Fire Screen Shutter',
-    summary: '천장 속에 감춰 설치하는 가볍고 조용한 방화셔터',
-    highlight: '천장 속에 *감춰 설치*하는 가벼운 내화 스크린에, *3가지 특허 출원 안전장치*를 더했습니다.',
-    slugs: ['screen'],
-  },
-  {
-    key: 'steel',
-    label: '철재방화셔터 / 철재단열방화셔터',
-    labelEn: 'Steel Fire Shutter',
-    summary: '밀폐성과 내구성이 뛰어난 강판 슬랫 방화셔터',
-    highlight: '*밀폐성과 내구성*이 뛰어난 비차열 60분 인정 철재셔터에, *3가지 특허 출원 안전장치*를 기본 적용합니다.',
-    slugs: ['steel', 'steel-insulated'],
-  },
   withGroups({
-    key: 'aluminum',
-    label: '알루미늄셔터',
-    labelEn: 'Aluminum Shutter',
-    summary: '방범·단열·내풍압, 현장에 맞춘 알루미늄셔터',
-    highlight: '가벼운 알루미늄 이중압출 슬랫에 *방범·단열·내풍압* 성능을 현장에 맞게 더합니다.',
+    key: 'fire',
+    label: '방화셔터',
+    labelEn: 'Fire Shutter',
+    summary: '스크린·철재·복합, 인정받은 방화셔터',
+    highlight: '스크린·철재·복합 방화셔터 모두 *인정제품*으로 설계·시공하고, *3가지 특허 출원 안전장치*를 기본 적용합니다.',
     groups: [
       {
-        key: 'security',
-        label: '방범셔터',
-        highlight: '스테인리스 파이프와 물결형 그물망으로 *침입은 막고*, 매장 안은 *보여주는* 방범셔터입니다.',
-        slugs: ['pipe-single', 'pipe-double', 'steel-security', 'wave'],
+        key: 'screen',
+        label: '스크린방화셔터',
+        highlight: '천장 속에 *감춰 설치*하는 가벼운 내화 스크린에, *3가지 특허 출원 안전장치*를 더했습니다.',
+        slugs: ['screen'],
       },
+      {
+        key: 'steel',
+        label: '철재방화셔터',
+        highlight: '*밀폐성과 내구성*이 뛰어난 비차열 60분 인정 철재셔터에, *3가지 특허 출원 안전장치*를 기본 적용합니다.',
+        slugs: ['steel', 'steel-insulated'],
+      },
+      {
+        key: 'composite',
+        label: '복합셔터',
+        highlight: '스크린셔터와 방화문이 한 세트로 닫히는 *복합 방화셔터*, *60분 품질인정*을 받은 신제품입니다.',
+        slugs: ['composite'],
+      },
+    ],
+  }),
+  withGroups({
+    key: 'insulated-wind',
+    label: '단열/내풍압셔터',
+    labelEn: 'Insulated Wind Shutter',
+    summary: '강풍을 견디고 열을 지키는 단열·내풍압 셔터',
+    highlight: '*강풍을 견디는 내풍압*과 *우레탄 단열*을 현장에 맞게 골라 적용합니다.',
+    // 2026-12-08 고객 요청으로 하위 메뉴 4개: 단열 / 스틸단열 / 내풍압 / 단열내풍압
+    groups: [
       {
         key: 'insulated',
         label: '단열셔터',
         highlight: '우레탄을 충진한 슬랫으로 *열관류율 1.233W/㎡K*, *기밀성 1등급*을 확인받은 단열셔터입니다.',
         slugs: ['al-insulated'],
+      },
+      {
+        key: 'steel-insulated',
+        label: '스틸단열셔터',
+        highlight: '알루미늄보다 *부식에 강하고 경제적인 이중스틸* 슬랫에 *단열·50m/s 내풍압*을 함께 담았습니다.',
+        slugs: ['steel-wind-insulated'],
       },
       {
         key: 'wind',
@@ -184,10 +199,50 @@ export const PRODUCT_CATEGORIES: CategoryInfo[] = [
         slugs: ['al-wind'],
       },
       {
-        key: 'wind-insulated',
-        label: '내풍압단열셔터',
-        highlight: '*50m/s 내풍압*에 *우레탄 단열*까지 더한 알루미늄셔터입니다.',
+        key: 'insulated-wind',
+        label: '단열내풍압셔터',
+        highlight: '우레탄 충진 슬랫에 윈드락을 더해 *단열*과 *50m/s 내풍압*을 함께 갖춘 알루미늄 셔터입니다.',
         slugs: ['al-wind-insulated'],
+      },
+    ],
+  }),
+  withGroups({
+    key: 'security',
+    label: '방범셔터',
+    labelEn: 'Security Shutter',
+    summary: '파이프·웨이브·스텐·알루미늄, 매장과 출입구를 지키는 방범셔터',
+    highlight: '*스테인리스*와 *알루미늄* 방범셔터로 침입은 막고, 매장 안은 보여줍니다.',
+    // 2026-12-08 고객 요청으로 하위 메뉴 5개: 싱글파이프 / 이중파이프 / 웨이브방범 / 스텐방범(판형) / 알루미늄
+    groups: [
+      {
+        key: 'pipe-single',
+        label: '싱글파이프',
+        highlight: '부식에 강한 *스테인리스 파이프*로, 닫혀 있어도 *안이 보이는* 방범셔터입니다.',
+        slugs: ['pipe-single'],
+      },
+      {
+        key: 'pipe-double',
+        label: '이중파이프',
+        highlight: '수직으로 올라가 겹쳐지는 *이중 스텐파이프*로, *작은 박스 공간*에도 설치합니다.',
+        slugs: ['pipe-double'],
+      },
+      {
+        key: 'wave',
+        label: '웨이브방범',
+        highlight: '물결형 그물망으로 *침입은 막고*, 매장 안은 *보여주는* 방범셔터입니다.',
+        slugs: ['wave'],
+      },
+      {
+        key: 'stainless-plate',
+        label: '스텐방범(판형)',
+        highlight: '*스테인리스 판* 슬랫으로 방범과 방화를 *셔터 하나*로 해결합니다.',
+        slugs: ['steel-security'],
+      },
+      {
+        key: 'aluminum',
+        label: '알루미늄',
+        highlight: '가볍고 녹이 잘 슬지 않는 *알루미늄 슬랫* 방범셔터입니다.',
+        slugs: ['al-security'],
       },
     ],
   }),
@@ -207,16 +262,29 @@ export const PRODUCT_CATEGORIES: CategoryInfo[] = [
     highlight: '*단열·방음·내풍압*을 패널 하나로 해결하는 물류창고·격납고용 도어입니다.',
     slugs: ['overhead-door'],
   },
-  {
-    // 2026-12-02 추가 — 대한방화 신제품 안내 메일(단열내풍압셔터 소재 변경 · 복합셔터)
-    key: 'new',
-    label: '단열내풍압셔터 / 복합셔터',
-    labelEn: 'New Products',
-    summary: '이중스틸 단열내풍압셔터와 스크린+방화문 복합셔터',
-    highlight: '알루미늄보다 *경제적인 이중스틸 단열내풍압셔터*와, 방화문까지 한 세트로 닫히는 *복합셔터*를 새로 선보입니다.',
-    slugs: ['steel-wind-insulated', 'composite'],
-  },
 ];
+
+/** 2026-12-04 재편 전 카테고리 주소 → 새 카테고리 (메뉴·북마크로 들어온 예전 주소가 끊기지 않게) */
+export const LEGACY_CATEGORY: Record<string, { category: ProductCategory; slug: string }> = {
+  screen: { category: 'fire', slug: 'screen' },
+  steel: { category: 'fire', slug: 'steel' },
+  new: { category: 'fire', slug: 'composite' },
+  aluminum: { category: 'security', slug: 'al-security' },
+};
+
+/** 제품별 시공사례 분류 (/cases/:key) — 제품소개에서 '시공사례 보기'로 연결. 사례가 없는 제품은 넣지 않음 */
+export const CASE_CATEGORY_OF: Partial<Record<string, string>> = {
+  screen: 'screen',
+  steel: 'steel',
+  'steel-insulated': 'steel',
+  'al-wind': 'wind',
+  'al-wind-insulated': 'wind',
+  'pipe-single': 'security',
+  'pipe-double': 'security',
+  'steel-security': 'security',
+  wave: 'security',
+  'al-security': 'security',
+};
 
 /**
  * 방화셔터 공통 안전장치 — 스크린·철재 상세에 같이 노출 (sharedSafety: true)
@@ -291,7 +359,7 @@ const WIND_SHUTTER_PARTS: ProductDetail['components'] = [
 /** 철재방화셔터·철재단열방화셔터 공통 — 구조가 같고 슬랫 속 충전재만 다름 */
 const STEEL_TYPES: ProductDetail['types'] = [
   { name: '일반형', nameEn: 'STANDARD', body: '개구부 전체를 슬랫으로 막는 일반적인 철재방화셔터입니다.' },
-  { name: '비상문 일체형', nameEn: 'WITH EMERGENCY DOOR', body: '셔터 안에 여닫이 비상문을 넣어, 셔터가 내려온 상태에서도 사람이 대피할 수 있습니다.' },
+  // 비상문 일체형은 인정제품이 없어 제거 (2026-12-04 고객 요청)
 ];
 const STEEL_PRODUCTION: ProductDetail['production'] = {
   title: '최신 포밍기 보유로 슬랫 품질이 우수합니다',
@@ -309,13 +377,13 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
   // ─────────────────────────── ⑴ 스크린방화셔터 · ⑵ 철재방화셔터 ───────────────────────────
   {
     slug: 'screen',
-    category: 'screen',
+    category: 'fire',
     name: '스크린방화셔터',
     nameEn: 'Fire Screen Shutter',
     summary: '천장 속에 감춰 설치하는 가볍고 조용한 방화셔터',
     intro:
       '내화 코팅한 유리섬유 직물(와이어·실리카)을 본체로 한 방화셔터입니다. 천장 안에 완전히 숨겨 설치할 수 있어 아트리움, 계단, 로비, 엘리베이터 앞처럼 공간의 미관이 중요한 곳에 적합합니다.',
-    maxSize: { width: 11700, height: 8500 },
+    maxSize: { width: 12500, height: 8500 }, // 단가표(2026-12-08 받음) 「대형 방화스크린 12,500 × 8,500 수직 비차열 120분」
     features: [
       { title: '낮은 낙하 사고 위험', body: '철재셔터보다 가벼워 낙하 사고 위험이 적습니다.' },
       { title: '경제적인 비용', body: '철재방화셔터보다 설치 비용이 저렴합니다.' },
@@ -334,20 +402,22 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
       { label: '스크린', value: '와이어 글라스 코팅직물 0.7mm' },
       { label: '가이드레일', value: 'EGI 1.55mm + 마감재 SUS 1.2mm' },
       { label: '하단마감재', value: 'SUS 1.55mm' },
+      { label: '인정 크기', value: '8,000 × 4,000mm 이내 · 수직 비차열 60분' },
+      { label: '인정 크기 (대형)', value: '12,500 × 8,500mm 이내 · 수직 비차열 120분' },
     ],
     certs: ['방화스크린셔터 구동장치 특허 제10-2121150호'],
     sharedSafety: true,
     todo: [
       '구조도: 가이드레일 마감재가 "SUS 1.2m"로 표기됨 → "1.2mm" 오기로 보임(사양표는 1.2mm). 도면 수정 필요',
       '안전장치 3종(음성안내·낙하 방지·비상 올림): 카탈로그 p.3에 "특허 받은"과 "특허 출원"이 함께 적혀 있음 → 현재 "특허 출원"으로 표기. 등록 특허라면 특허번호 받아서 표기 변경',
-      '최대 사이즈: 카탈로그 11,700 × 8,500 / site.ts·기존 공지 12,000 × 8,500 — 어느 쪽이 맞는지 확인',
+      '최대 사이즈: 단가표(2026-12-08) 12,500 × 8,500 비차열 120분으로 반영. 카탈로그 11,700 × 8,500, 기존 공지·메인 배너·인사말 12,000 × 8,500(2025년 3월 인정서)과 다름 → 최신 인정서 확인',
       '원단 두께: 도면 0.7mm(와이어) / 설치제품 소개 0.8mm(실리카) — 와이어·실리카 두 종을 나눠 표기할지 확인',
       '카탈로그 원문에 "국민방화 스크린셔터"라는 타사명이 들어 있음 → 사이트에는 쓰지 않음',
     ],
   },
   {
     slug: 'steel',
-    category: 'steel',
+    category: 'fire',
     name: '철재방화셔터',
     nameEn: 'Steel Fire Shutter',
     summary: '밀폐성과 내구성이 뛰어난 강판 슬랫 방화셔터',
@@ -370,6 +440,7 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
       { label: '가이드레일', value: 'EGI 1.55mm + 마감재 SUS 1.2 / EGI 1.15mm' },
       { label: '슬랫', value: 'EGI 1.6T (방화용) · EGI 1.2T (방범용)' },
       { label: '하단마감재', value: 'SUS / EGI 1.55mm' },
+      { label: '인정 크기', value: '8,000 × 4,000mm 이내 · 수직 비차열 60분' },
     ],
     // 형태·용도·생산: 철재방화셔터 소개 자료(「소방법 기준에 적합한 정품 자재만을 고집합니다」 페이지)
     types: STEEL_TYPES,
@@ -378,30 +449,7 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
       { name: '방범용', nameEn: 'SECURITY', icon: 'security', specLabel: '슬랫', spec: 'EGI 1.2T', items: ['UP / DOWN 스위치 장착'] },
     ],
     production: STEEL_PRODUCTION,
-    // 출처: 한국건설기술연구원 시험성적서 2020TSE0051-1-1 (첨부 이미지 3페이지)
-    reports: [
-      {
-        title: '90도 오픈형 여닫이 비상문 구조 차연·내화 시험',
-        lab: '한국건설기술연구원(KICT)',
-        accreditation: 'KOLAS 공인시험기관',
-        reportNo: '2020TSE0051-1-1',
-        client: '(주)동도산업',
-        subject: '90도 오픈형 여닫이 비상문 (셔터 일체형)',
-        method: 'KS F 2845:2013 (유리구획 부분의 내화시험방법에 따른 개별성적서)',
-        testDate: '2021.01.24 ~ 2021.01.28',
-        issueDate: '2021.02.05',
-        specimen: '전체 3,000 × 3,000 × 550mm (개구부 2,740 × 2,450mm)',
-        results: [
-          { item: '차염성', criterion: '6mm 균열게이지 관통 후 150mm 이상 이동 없을 것', time: '60분', result: '적합' },
-          { item: '차염성', criterion: '10mm 균열게이지 관통 없을 것', time: '60분', result: '적합' },
-          { item: '내화성', criterion: '10mm 균열게이지 관통 없을 것', time: '60분', result: '적합' },
-          { item: '차열성', criterion: '평균 140℃ 초과하지 않을 것', time: '60분', result: '적합' },
-          { item: '차열성', criterion: '최대 180℃ 초과하지 않을 것', time: '60분', result: '적합' },
-        ],
-        heat: { avg: 130.1, avgLimit: 140, max: 132.1, maxLimit: 180 },
-        note: '위 시험결과는 의뢰자가 제시한 시편에 한하며 용도 이외의 사용을 금합니다. (성적서 원문)',
-      },
-    ],
+    // 비상문 일체형 차연·내화 시험성적서(2020TSE0051-1-1)는 비상문 일체형 제거와 함께 내림 (2026-12-04)
     certs: ['국토교통부 고시 제2016-193호 「자동방화셔터 및 방화문의 기준」'],
     sharedSafety: true,
     todo: [
@@ -418,7 +466,7 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
   {
     // 철재방화셔터와 구조·부품이 같고 슬랫 내부 충전재만 다름(미미 님 확인) → 겹치는 내용은 철재방화셔터와 같은 값을 씀
     slug: 'steel-insulated',
-    category: 'steel',
+    category: 'fire',
     name: '철재단열방화셔터',
     nameEn: 'Insulated Steel Fire Shutter',
     summary: '철재방화셔터 슬랫 속에 단열재를 충진한 방화셔터',
@@ -456,7 +504,7 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
   // ─────────────────────────── ⑶ 알루미늄셔터 ② 단열 ③ 내풍압 ④ 내풍압단열 ───────────────────────────
   {
     slug: 'al-insulated',
-    category: 'aluminum',
+    category: 'insulated-wind',
     name: '단열셔터',
     nameEn: 'AL. Insulated Shutter',
     summary: '우레탄을 충진한 알루미늄 슬랫 단열셔터',
@@ -473,6 +521,11 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
       { label: '슬랫 (16mm형)', value: 'Pitch 72mm, AL 0.8T / 1.2T × 16mm AL6063 이중압출물(우레탄 충진)' },
       { label: '가이드레일', value: 'SUS 1.2T H/L' },
       { label: '하단', value: 'I BAR (16mm형 I 또는 T BAR)' },
+      { label: '색상', value: '기본 회색·백색·아이보리 / 지정색 분체도장, 불소수지 도장(폭 8m 미만) 가능' },
+    ],
+    performance: [
+      { slat: 'AL 1.2T × 20mm 단열', uValue: '0.692 W/㎡K', airtight: '1등급' },
+      { slat: 'AL 1.0T × 28mm 단열', uValue: '1.233 W/㎡K', airtight: '1등급' },
     ],
     // 슬랫 2종: 카탈로그 p.14 「AL. 열관류율셔터」(28mm) + p.16 「AL. 압출(단열)셔터」(16mm)
     // p.16 도면의 슬랫 표기가 "AL 1.2T (이중압출, 우레탄 충진)"이라 단열셔터의 16mm형으로 묶음
@@ -520,14 +573,14 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
   },
   {
     slug: 'al-wind',
-    category: 'aluminum',
+    category: 'insulated-wind',
     name: '내풍압셔터',
     nameEn: 'AL. Wind Resistant Shutter',
     model: 'DOORS-4000',
-    summary: '45~50m/s 강풍을 견디는 윈드락 알루미늄셔터',
+    summary: '최대 57m/s 강풍을 견디는 윈드락 알루미늄셔터',
     // 출처: 카탈로그 p.15 + 협업 업체 「AL. 내풍압셔터」 상세 페이지(특징·제품구성요소)
     intro:
-      '이중압출 슬랫과 윈드락, AL 내풍압 가이드레일로 45~50m/s의 풍압을 견디도록 설계한 알루미늄셔터입니다. 강한 역풍에도 정상 작동 상태를 유지하고, 악천후로부터 시설과 장비를 보호합니다.',
+      '이중압출 슬랫과 윈드락, AL 내풍압 가이드레일로 45~57m/s의 풍압을 견디도록 설계한 알루미늄셔터입니다. 강한 역풍에도 정상 작동 상태를 유지하고, 악천후로부터 시설과 장비를 보호합니다.',
     features: [
       { title: '뛰어난 복원력', body: '부드럽게 열리고 멈추며 소음이 적고, 철제보다 풍압에 의한 복원력이 뛰어납니다.' },
       { title: '초대형 내풍압셔터 제작', body: '윈드락을 장착해 강한 풍압을 견디며, 최대 14m까지 초대형으로 제작할 수 있습니다.' },
@@ -536,11 +589,16 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
     uses: ['발전소', '공장·기계반입실', '대형 물류창고·물류센터', '남부지방·해안가', '군부대', '백화점·상가·차고'],
     specs: [
       { label: '슬랫', value: 'Pitch 72mm, 1.2T × 16mm AL6063 이중압출물' },
-      { label: '가이드레일', value: '150 × 5T AL6063 이중압출물' },
+      { label: '가이드레일', value: '150 × 5T AL6063 이중압출물 (16·20mm 슬랫) / 130 × 4T (20mm 슬랫)' },
       { label: '윈드락', value: 'AL6063 BEARING TYPE (10단마다 체결)' },
       { label: '하단', value: 'I BAR' },
       { label: '셔터박스', value: '600 ~ VAR.' },
       { label: '최대 크기', value: '폭 14m × 높이 12m (초대형 제작)' },
+      { label: '색상', value: '기본 회색·백색·아이보리 / 지정색 분체도장, 불소수지 도장(폭 8m 미만) 가능' },
+    ],
+    performance: [
+      { slat: 'AL 1.2T × 16mm 내풍압', wind: '45 m/s' },
+      { slat: 'AL 1.3T × 16mm 내풍압', wind: '57 m/s', airtight: '1등급' },
     ],
     // 슬랫 종류: 협업 업체 「SLAT의 종류」 — 이중압출 × 두께 3종 (단열 슬랫은 내풍압단열셔터로)
     slatGroups: [
@@ -558,34 +616,41 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
     // 셔터의 구성: 협업 업체 「제품구성요소 > 셔터의 구성」 (3묶음 × 4) — 내풍압단열셔터와 공통
     componentsHead: { en: 'SHUTTER PARTS', title: '셔터의 구성' },
     components: WIND_SHUTTER_PARTS,
-    certs: ['AL 1.2T × 16mm 45m/s 시험성적서', '방음 시험성적서'],
+    certs: ['AL 1.2T × 16mm 45m/s 시험성적서', 'AL 1.3T × 16mm 57m/s · 기밀성 1등급', '방음 시험성적서'],
     todo: [
       '협업 업체 표: 이중압출 1.3T 피치 72mm (단열셔터 페이지 표는 75mm) → 확인',
       '전체두께 15mm(협업 업체) vs 16mm(카탈로그 p.15) 확인',
       '최대 크기 14m × 12m는 협업 업체 사진 표기 기준 → 대한방화 시공 가능 범위 확인',
-      '내풍압 성능: 카탈로그 45m/s, 협업 업체 45~50m/s → 확인',
+      '내풍압 성능: 단가표 시험성적 스펙(2026-12-08 받음) 기준 1.2T×16mm 45m/s, 1.3T×16mm 57m/s로 반영 — 성적서 원본 받으면 시험성적서 구간 추가',
       '셔터의 구성 두 번째 가이드레일: 원자료에 설명 없음("GUIDE RAIL"만) → "AL 내풍압 가이드레일"로 임시 표기, 확인',
     ],
   },
   {
     slug: 'al-wind-insulated',
-    category: 'aluminum',
-    name: '내풍압단열셔터',
+    category: 'insulated-wind',
+    name: '알루미늄 단열내풍압셔터', // 카탈로그명 '내풍압단열셔터' — 같은 구분 안의 스틸 제품과 소재로 구분되게 (2026-12-04)
     nameEn: 'AL. Insulated Wind Resistant Shutter',
-    summary: '50m/s 내풍압에 우레탄 단열까지 더한 셔터',
+    summary: '최대 57m/s 내풍압에 우레탄 단열까지 더한 셔터',
     intro:
-      '우레탄 충진 28mm 슬랫에 윈드락을 더해 단열 성능과 50m/s 내풍압 성능을 함께 갖춘 알루미늄셔터입니다.',
+      '우레탄을 충진한 20·28mm 슬랫에 윈드락을 더해 단열 성능과 50~57m/s 내풍압 성능을 함께 갖춘 알루미늄셔터입니다.',
     features: [
-      { title: '풍속 50m/s 시험 통과', body: 'AL 1.0T × 28mm 슬랫 기준 50m/s 시험성적서를 보유하고 있습니다.' },
+      { title: '최대 57m/s 내풍압', body: 'AL 1.2T × 20mm 슬랫 57m/s, 0.8T × 20mm 51m/s, 1.0T × 28mm 50m/s 시험 결과를 보유하고 있습니다.' },
       { title: '단열 + 내풍압', body: '열관류율 기준을 만족하는 우레탄 충진 슬랫으로 단열과 내풍압을 한 번에 해결합니다.' },
       { title: '윈드락 체결', body: '슬랫 10단마다 윈드락을 체결해 강풍에도 슬랫 이탈을 막습니다.' },
     ],
     uses: ['해수담수화·하수처리 시설', '물류센터·식품공장', '발전소', '해안가 시설'],
     specs: [
       { label: '슬랫', value: 'Pitch 80mm, 1.0T × 28mm AL6063 이중압출물(우레탄 충진)' },
-      { label: '가이드레일', value: '150 × 4T AL6063 이중압출물 (150 × 100)' },
+      { label: '슬랫 (20mm형)', value: 'AL 0.8T / 1.2T × 20mm 내풍압단열 슬랫' },
+      { label: '가이드레일', value: '150 × 4T AL6063 이중압출물 (150 × 100, 28mm 슬랫) / 130 × 4T·150 × 5T (20mm 슬랫)' },
       { label: '윈드락', value: 'AL6063 BEARING TYPE (83 × 35, 10단마다 체결)' },
       { label: '하단', value: 'I BAR' },
+      { label: '색상', value: '기본 회색·백색·아이보리 / 지정색 분체도장, 불소수지 도장(폭 8m 미만) 가능' },
+    ],
+    performance: [
+      { slat: 'AL 0.8T × 20mm 내풍압단열', wind: '51 m/s', uValue: '0.795 W/㎡K', airtight: '1등급' },
+      { slat: 'AL 1.2T × 20mm 내풍압단열', wind: '57 m/s', uValue: '0.693 W/㎡K', airtight: '1등급' },
+      { slat: 'AL 1.0T × 28mm 내풍압단열', wind: '50 m/s', uValue: '1.233 W/㎡K', airtight: '1등급' },
     ],
     // 슬랫 종류: 협업 업체 「AL. 내풍압셔터」 페이지의 단열 슬랫 표 (우레탄 충진 = 내풍압단열)
     slatGroups: [
@@ -602,7 +667,7 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
     ],
     componentsHead: { en: 'SHUTTER PARTS', title: '셔터의 구성' },
     components: WIND_SHUTTER_PARTS,
-    certs: ['AL 1.0T × 28mm 50m/s 시험성적서', '열관류율 1.233W/㎡K'],
+    certs: ['AL 1.0T × 28mm 50m/s 시험성적서', 'AL 1.2T × 20mm 57m/s · 열관류율 0.693W/㎡K', '열관류율 1.233W/㎡K', '기밀성 1등급'],
     todo: [
       '용도 목록은 시공실적(다산 해수담수화, 인천 금곡동 푸드존, 영종도 하수처리장 = 단열내풍압)에서 뽑은 것 — 확인',
       '슬랫 종류 표(협업 업체: 1.2·1.6·1.3T, 15/22.4mm, 피치 72/75)와 카탈로그 슬랫(1.0T × 28mm, 피치 80) 다름 → 확인',
@@ -612,7 +677,7 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
   // ─────────────────────────── ⑶ 알루미늄셔터 ① 방범셔터 ───────────────────────────
   {
     slug: 'pipe-single',
-    category: 'aluminum',
+    category: 'security',
     name: '싱글 스텐파이프셔터',
     nameEn: 'Stainless Pipe Shutter',
     summary: '부식에 강한 스테인리스 파이프 방범셔터',
@@ -629,7 +694,7 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
   },
   {
     slug: 'pipe-double',
-    category: 'aluminum',
+    category: 'security',
     name: '이중 스텐파이프셔터',
     nameEn: 'Double Stainless Pipe Shutter',
     // 출처: 카탈로그 '이중 스텐파이프 셔터' 페이지 (특징·용도)
@@ -650,7 +715,7 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
   },
   {
     slug: 'steel-security',
-    category: 'aluminum',
+    category: 'security',
     name: '철재방범셔터',
     nameEn: 'Steel Security Shutter',
     summary: '스텐판 슬랫으로 방범과 방화를 함께하는 셔터',
@@ -666,7 +731,7 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
   },
   {
     slug: 'wave',
-    category: 'aluminum',
+    category: 'security',
     name: '웨이브셔터',
     nameEn: 'Wave Shutter',
     summary: '물결무늬 파이프로 매장을 보여주는 방범셔터',
@@ -679,6 +744,23 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
     ],
     uses: ['상가·점포', '고급주택', '빌딩 로비'],
     specs: [{ label: '웨이브 파이프', value: 'Ø13.8' }],
+  },
+  {
+    // 2026-12-08 방범셔터 하위 메뉴 「알루미늄」 추가 — 카탈로그 자료가 없어 문구는 모두 [가안]
+    slug: 'al-security',
+    category: 'security',
+    name: '알루미늄 방범셔터',
+    nameEn: 'Aluminum Security Shutter',
+    summary: '가볍고 녹이 잘 슬지 않는 알루미늄 슬랫 방범셔터',
+    intro: '알루미늄 슬랫으로 만든 방범셔터입니다. 철재보다 가벼워 부드럽게 여닫히고, 녹이 잘 슬지 않아 상가·점포와 건물 출입구에 두루 씁니다.',
+    features: [
+      { title: '가벼운 개폐', body: '알루미늄 슬랫이라 가볍고 개폐 소음이 적습니다.' },
+      { title: '내부식성', body: '녹이 잘 슬지 않아 오래 깔끔하게 씁니다.' },
+      { title: '깔끔한 외관', body: '매끈한 슬랫 표면이 건물 외관과 잘 어울립니다.' },
+    ],
+    uses: ['상가·점포', '사무실·건물 출입구', '창고 출입구'],
+    specs: [],
+    todo: ['카탈로그 자료 없음 — 슬랫 규격(두께·폭)·최대 사이즈·사진·특징 확인 필요 (요약·소개·특징 모두 [가안])'],
   },
 
   // ─────────────────────────── 스피드도어 · 오버헤드도어 ───────────────────────────
@@ -806,8 +888,8 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
   // ─────────────────────────── ⑹ 신제품 (2026-12-02 추가) ───────────────────────────
   {
     slug: 'steel-wind-insulated',
-    category: 'new',
-    name: '단열내풍압셔터',
+    category: 'insulated-wind',
+    name: '스틸 단열내풍압셔터', // 구분 탭 이름(단열내풍압셔터)과 겹치지 않게 소재를 앞에
     nameEn: 'Double Steel Insulated Wind Resistant Shutter',
     summary: '이중스틸 칼라강판으로 단열과 50m/s 내풍압을 갖춘 셔터',
     // 출처: 신제품 안내 메일 + 「이중스틸 단열내풍압셔터 설명자료」 + SGS 시험성적서 2종
@@ -919,7 +1001,7 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
   },
   {
     slug: 'composite',
-    category: 'new',
+    category: 'fire',
     name: '복합셔터',
     nameEn: 'Composite Fire Shutter (Screen + Fire Door)',
     summary: '스크린방화셔터와 방화문이 한 세트로 함께 닫히는 셔터',
@@ -994,7 +1076,10 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
   },
 ];
 
-export const getCategory = (key: string | undefined) => PRODUCT_CATEGORIES.find((c) => c.key === key);
+export const getCategory = (key: string | undefined) => {
+  const k = key && LEGACY_CATEGORY[key] ? LEGACY_CATEGORY[key].category : key;
+  return PRODUCT_CATEGORIES.find((c) => c.key === k);
+};
 export const getProduct = (slug: string | undefined) => PRODUCT_DETAILS.find((p) => p.slug === slug);
 export const productsOf = (slugs: string[]) => slugs.map((s) => getProduct(s)!);
 /** 제품이 속한 2단계 구분 (구분이 없는 카테고리면 undefined) */

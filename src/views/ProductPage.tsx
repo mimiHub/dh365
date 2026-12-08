@@ -3,6 +3,8 @@
 import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useParams } from '@/lib/router';
 import {
+  CASE_CATEGORY_OF,
+  LEGACY_CATEGORY,
   PRODUCT_CATEGORIES,
   getCategory,
   getProduct,
@@ -23,24 +25,18 @@ import { SectionNav } from './product/SectionNav';
 import { MOBILE, useMediaQuery } from '../hooks/useMediaQuery';
 import { PRODUCT_GALLERY } from './product/galleryImages';
 const steelShutterImg = '/images/product-steel-shutter.png';
-const screenShutterImg = '/images/product-screen-shutter.png';
 const pipeSingleDetailImg = '/images/detail-pipe-single.jpg';
 const pipeDoubleDetailImg = '/images/detail-pipe-double.jpg';
 const speedDoorImg = '/images/product-speed-door.jpg';
 const speedDoorRedImg = '/images/product-speed-door-red.jpg';
 const steelBannerImg = '/images/banner-steel-shutter.jpg';
-const aluminumBannerImg = '/images/banner-aluminum-shutter.jpg';
-const screenBannerImg = '/images/banner-screen-shutter.jpg';
 const overheadBannerImg = '/images/banner-overhead-door.jpg';
 const overheadDoorImg = '/images/product-overhead-door.jpg';
-const aluminumCardImg = '/images/card-aluminum-shutter.jpg';
 const steelDrawingImg = '/images/drawing-steel-shutter.png';
 const screenDrawingImg = '/images/drawing-screen-shutter.png';
 const steelReportImg = '/images/report-steel-kict.jpg';
 const speedMotorImg = '/images/component-speed-motor.jpg';
 const steelTypeNormalImg = '/images/steel-type-normal.jpg';
-const steelTypeDoorClosedImg = '/images/steel-type-door-closed.jpg';
-const steelTypeDoorOpenImg = '/images/steel-type-door-open.jpg';
 const steelForming1Img = '/images/steel-forming-1.jpg';
 const steelSlatImg = '/images/slat-steel.jpg';
 const steelForming2Img = '/images/steel-forming-2.jpg';
@@ -89,21 +85,19 @@ import s from './ProductPage.module.css';
 
 // 상세 상단 갤러리 사진은 product/galleryImages.ts (제품별 여러 장)
 const HERO_IMAGES: Partial<Record<ProductCategory, string>> = {
-  screen: screenShutterImg,
-  steel: steelShutterImg,
-  aluminum: aluminumCardImg, // 알루미늄셔터 정면 (하단 통풍 슬랫)
+  fire: steelShutterImg, // 방화셔터 (스크린·철재·복합)
+  'insulated-wind': steelWindInsulatedImg, // 단열내풍압셔터
+  security: '/images/product-pipe-single.jpg', // 방범셔터 — 지하주차장 스텐파이프셔터 (2026-12-04: 예전 알루미늄셔터 사진이 단열내풍압과 비슷해 교체)
   'speed-door': speedDoorRedImg,
   'overhead-door': overheadDoorImg,
-  new: steelWindInsulatedImg, // 단열내풍압셔터 / 복합셔터 — 단열내풍압셔터 사진 (복합셔터 사진 받기 전까지 공용)
 };
 // 히어로 배너 전용 사진 — 가로로 긴 와이드 컷. 없으면 카드 사진(HERO_IMAGES)을 배너로도 씀
 const BANNER_IMAGES: Partial<Record<ProductCategory, string>> = {
-  screen: screenBannerImg, // 스크린방화셔터 (와이드)
-  steel: steelBannerImg, // 물류센터 철재방화셔터 (와이드)
-  aluminum: aluminumBannerImg, // 알루미늄셔터 2연 (와이드)
+  fire: steelBannerImg, // 물류센터 철재방화셔터 (와이드)
+  'insulated-wind': steelWindInsulatedImg, // 단열내풍압셔터 (와이드)
+  security: '/images/product-pipe-double.jpg', // 방범셔터 — 상가 전면 이중 스텐파이프셔터 (와이드)
   'speed-door': speedDoorImg, // 물류센터 외벽 스피드도어 (와이드)
   'overhead-door': overheadBannerImg, // 물류창고 오버헤드도어 개방 (와이드)
-  new: steelWindInsulatedImg, // 단열내풍압셔터 / 복합셔터 — 단열내풍압셔터 사진 (와이드)
 };
 
 // 제품 구조도(도면) — 있으면 사양표 옆에 나란히. caption은 도면 기준 치수 안내
@@ -177,13 +171,8 @@ const OPEN_TYPE_IMAGES: Partial<Record<string, (string | undefined)[]>> = {
 
 // 형태 사진 — types와 같은 순서, 형태마다 여러 장이면 [닫힘 → 열림]처럼 화살표로 이어 보여줌
 // 형태별 사진 — 한 형태에 여러 장이면 장마다 카드 한 장 (비상문 일체형: 닫힘 / 열림 → 카드 2장, 총 3장 같은 크기)
-const STEEL_TYPE_IMAGES = [
-  [{ src: steelTypeNormalImg }],
-  [
-    { src: steelTypeDoorClosedImg, caption: '평소 — 셔터와 한 면으로 닫혀 있습니다.' },
-    { src: steelTypeDoorOpenImg, caption: '비상 시 — 셔터가 내려온 상태에서도 비상문을 열고 대피합니다.' },
-  ],
-];
+// 비상문 일체형(닫힘·열림 사진)은 인정제품이 없어 제거 (2026-12-04)
+const STEEL_TYPE_IMAGES = [[{ src: steelTypeNormalImg }]];
 const TYPE_IMAGES: Partial<Record<string, { src: string; caption?: string }[][]>> = {
   steel: STEEL_TYPE_IMAGES,
   'steel-insulated': STEEL_TYPE_IMAGES,
@@ -408,6 +397,9 @@ export function ProductPage() {
 
   // 잘못된 카테고리 주소 → 첫 카테고리로 (Hook 호출이 모두 끝난 뒤에 분기해야 Hook 순서 규칙을 지킴)
   if (!category || !product) return <Navigate to={productPath(PRODUCT_CATEGORIES[0])} replace />;
+  // 예전 카테고리 주소(/products/steel 등) → 새 주소로 (제품을 고르지 않았으면 예전 카테고리의 대표 제품)
+  const legacy = catKey ? LEGACY_CATEGORY[catKey] : undefined;
+  if (legacy) return <Navigate to={productPath(category, category.slugs.includes(slug ?? '') ? slug : legacy.slug)} replace />;
 
   // 카드·하위 탭 전환은 탭처럼 동작 → 기록을 쌓지 않고(replace) 스크롤도 유지
   const swap = { replace: true, state: { keepScroll: true } } as const;
@@ -527,7 +519,11 @@ function ProductBody({ product: p }: { product: ProductDetail }) {
 
           <div className={s.actions}>
             <Button href="#contact" arrow>견적문의</Button>
-            <Button href={`tel:${COMPANY.tel}`} variant="secondary">{COMPANY.tel}</Button>
+            {/* 같은 종류의 시공사례 게시판으로 (사례 분류가 있는 제품만) */}
+            {CASE_CATEGORY_OF[p.slug] && (
+              <Button href={`/cases/${CASE_CATEGORY_OF[p.slug]}`} variant="secondary" arrow>시공사례 보기</Button>
+            )}
+            <Button href={`tel:${COMPANY.mobile}`} variant="secondary">{COMPANY.mobile}</Button>
           </div>
         </div>
       </section>
@@ -608,7 +604,8 @@ function ProductBody({ product: p }: { product: ProductDetail }) {
 
       {p.comparison && <ComparisonBlock product={p} />}
 
-      {(p.types || p.usages) && <TypesBlock product={p} />}
+      {/* 형태가 하나뿐이고 용도 정보도 없으면(철재단열: 일반형만) 보여 줄 게 없어 구간째 생략 */}
+      {(p.usages || (p.types?.length ?? 0) > 1) && <TypesBlock product={p} />}
 
       {/* 슬랫 종류가 있는 제품(알루미늄)은 '셔터의 구성'을 슬랫 종류 바로 다음에 — 같은 '제품 구성요소' 묶음 */}
       {p.components && !p.slatGroups && <ComponentsBlock product={p} />}
@@ -978,6 +975,8 @@ function TypesBlock({ product: p }: { product: ProductDetail }) {
   const [index, setIndex] = useState(0);
   const trackId = useId();
   const total = p.types?.reduce((n, _x, i) => n + (imgs[i]?.length || 1), 0) ?? 0;
+  // 형태가 하나뿐이면(철재: 비상문 일체형 제거 2026-12-04) 형태 카드 없이 용도 중심으로 — 일반형은 설명 문장에만
+  const single = total === 1 && !!p.usages;
   const go = (i: number) => {
     const n = Math.max(0, Math.min(total - 1, i));
     setIndex(n);
@@ -994,7 +993,32 @@ function TypesBlock({ product: p }: { product: ProductDetail }) {
     setIndex(Math.round(el.scrollLeft / step));
   };
   return (
-    <section id="sec-types" data-nav="형태·용도" className={cx('container', s.block, s.typesSection)} aria-labelledby="types-title">
+    <section id="sec-types" data-nav={single ? '용도' : '형태·용도'} className={cx('container', s.block, s.typesSection)} aria-labelledby="types-title">
+      {single && p.usages ? (
+        // 형태가 하나뿐일 때(철재: 비상문 일체형 제거 2026-12-04) — 용도 중심 [사진 | 제목·설명 + 방화용·방범용 두 칸]. 일반형은 설명 문장에만
+        <div className={s.useSplit}>
+          <div className={s.useSplitImg}>
+            {imgs[0]?.[0] ? (
+              <img src={imgs[0][0].src} alt={`${p.name} 설치 모습`} loading="lazy" />
+            ) : (
+              <Media className={s.typeMediaEmpty} label="IMAGE" />
+            )}
+          </div>
+          <div>
+            <p className="dh-eyebrow">SHUTTER USAGE</p>
+            <h3 id="types-title" className={s.useSplitTitle}>용도에 맞는 슬랫 두께로</h3>
+            <p className={s.useSplitDesc}>
+              개구부 전체를 슬랫으로 막는 일반형으로 시공하고,
+              <br className={s.brPc} />{' '}
+              용도(방화·방범)에 따라 슬랫 두께만 달리합니다.
+            </p>
+            <div className={s.useSplitCards}>
+              {p.usages.map((u) => <UsageCard key={u.nameEn} u={u} />)}
+            </div>
+          </div>
+        </div>
+      ) : (
+      <>
       {/* 머리: [빨간 점 + 큰 영문 제목 | 오른쪽 설명] */}
       <div className={s.typeIntro}>
         <div>
@@ -1007,7 +1031,7 @@ function TypesBlock({ product: p }: { product: ProductDetail }) {
           </h3>
         </div>
         <p className={s.typeIntroDesc}>
-          {p.name}는 개구부를 막는 방식에 따라 일반형과 비상문 일체형으로 나뉩니다. 현장의 대피 동선에 맞춰 형태를 고르고, 용도(방화·방범)에 따라 슬랫 두께를 정합니다.
+          {p.name}는 현장 개구부에 맞춰 형태를 고르고, 용도(방화·방범)에 따라 슬랫 두께를 정합니다.
         </p>
       </div>
       <p className={s.typeCardsLabel}>({p.types?.map((x) => x.name).join(" · ")})</p>
@@ -1034,7 +1058,9 @@ function TypesBlock({ product: p }: { product: ProductDetail }) {
           <SliderNav current={index} total={total} onPrev={() => go(index - 1)} onNext={() => go(index + 1)} prevDisabled={index === 0} nextDisabled={index >= total - 1} controls={trackId} itemLabel="형태" />
         </div>
       )}
-      {p.usages && (
+      </>
+      )}
+      {!single && p.usages && (
         // 용도: 머리(가운데) → [방화용 카드 | 슬랫 그림 | 방범용 카드] — 슬랫이 가운데라 두 카드가 같은 높이로 마주 봄
         <div className={s.usageEd}>
           <div className={s.usageEdHead}>
@@ -1050,23 +1076,7 @@ function TypesBlock({ product: p }: { product: ProductDetail }) {
                     <figcaption>SLAT</figcaption>
                   </figure>
                 )}
-                <article className={cx(s.usageEdCard, u.icon === 'fire' && s.usageEdFire, i === 1 && s.usageEdRight)}>
-                  <div className={s.usageEdName}>
-                    <span className={s.usageEdIcon} aria-hidden="true">{USAGE_ICONS[u.icon]}</span>
-                    <div>
-                      <p className={s.usageEn}>{u.nameEn}</p>
-                      <p className={s.usageEdLabel}>{u.name}</p>
-                    </div>
-                  </div>
-                  <p className={s.usageEdSpec}>
-                    <span className="sr-only">{u.specLabel} </span>
-                    {u.spec.replace(/^EGI\s*/, '')}
-                    <small>{u.spec.match(/^EGI/) ? 'EGI' : ''}</small>
-                  </p>
-                  <ul className={s.usageEdItems}>
-                    {u.items.map((it) => <li key={it}>{it}</li>)}
-                  </ul>
-                </article>
+                <UsageCard u={u} right={i === 1} />
               </Fragment>
             ))}
           </div>
@@ -1083,6 +1093,30 @@ const USAGE_ICONS: Record<'fire' | 'security', ReactNode> = {
   fire: usageSvg(<path d="M12 21c-3.9 0-7-2.8-7-6.5 0-2.6 1.6-4.4 3-6 .4 1.6 1.4 2.5 2.2 2.8C10 8.6 11 5.5 14 3c.2 3 1.7 4.6 3 6.2 1.2 1.5 2 3.1 2 5.3 0 3.7-3.1 6.5-7 6.5Z" />),
   security: usageSvg(<><path d="M12 3 5 6v5.5c0 4.2 2.9 7.9 7 9.5 4.1-1.6 7-5.3 7-9.5V6l-7-3Z" /><rect x="9" y="11" width="6" height="5" rx="1" /><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11" /></>),
 };
+
+type Usage = NonNullable<ProductDetail['usages']>[number];
+/** 용도 카드 — 아이콘·이름 / 큰 두께 숫자 / 항목. right면 오른쪽 정렬(가운데 슬랫을 마주 보게) */
+function UsageCard({ u, right }: { u: Usage; right?: boolean }) {
+  return (
+    <article className={cx(s.usageEdCard, u.icon === 'fire' && s.usageEdFire, right && s.usageEdRight)}>
+      <div className={s.usageEdName}>
+        <span className={s.usageEdIcon} aria-hidden="true">{USAGE_ICONS[u.icon]}</span>
+        <div>
+          <p className={s.usageEn}>{u.nameEn}</p>
+          <p className={s.usageEdLabel}>{u.name}</p>
+        </div>
+      </div>
+      <p className={s.usageEdSpec}>
+        <span className="sr-only">{u.specLabel} </span>
+        {u.spec.replace(/^EGI\s*/, '')}
+        <small>{u.spec.match(/^EGI/) ? 'EGI' : ''}</small>
+      </p>
+      <ul className={s.usageEdItems}>
+        {u.items.map((it) => <li key={it}>{it}</li>)}
+      </ul>
+    </article>
+  );
+}
 
 /** 생산 설비 — 제목 띠 + 사진 4장 그리드 */
 function ProductionBlock({ product: p }: { product: ProductDetail }) {
@@ -1171,8 +1205,9 @@ function ComponentsBlock({ product: p }: { product: ProductDetail }) {
         <div key={gi} className={s.componentGroup}>
           {g.title && <h4 className={s.componentGroupTitle}>{g.title}</h4>}
           <ul className={cx(s.components, g.items.length >= 4 && s.componentsFour)}>
-            {g.items.map((c) => (
-              <li key={c.nameEn + c.name} className={cx(s.component, c.img?.wide && s.componentWide)}>
+            {g.items.map((c, ci) => (
+              // 같은 이름의 부품이 두 번 나올 수 있어(내풍압 가이드레일 2종) 순번을 함께 키로
+              <li key={`${ci}-${c.nameEn}`} className={cx(s.component, c.img?.wide && s.componentWide)}>
                 <Media className={cx(s.componentImg, c.img?.cover && s.componentImgCover)} src={c.img?.src} alt={`${p.name} ${c.name}`} label={`IMAGE — ${c.nameEn}`} />
                 <div className={s.componentText}>
                   <p className={s.componentEn}>{c.nameEn}</p>
@@ -1591,6 +1626,7 @@ function SpecSlatBlock({ product: p }: { product: ProductDetail }) {
               <SlatTable group={g} />
             </div>
           ))}
+          {p.performance && <PerformanceTable product={p} />}
         </div>
         <div className={s.specSlatImgs}>
           {groups.map((g, i) => (
@@ -1599,6 +1635,41 @@ function SpecSlatBlock({ product: p }: { product: ProductDetail }) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** 슬랫별 시험성적 — 내풍압·열관류율·기밀성 (슬랫이 행). 해당 없는 칸은 '—' */
+function PerformanceTable({ product: p }: { product: ProductDetail }) {
+  const rows = p.performance!;
+  const cols = [
+    { key: 'wind', label: '내풍압' },
+    { key: 'uValue', label: '열관류율' },
+    { key: 'airtight', label: '기밀성' },
+  ] as const;
+  const shown = cols.filter((c) => rows.some((r) => r[c.key]));
+  return (
+    <div className={s.specSlatGroup}>
+      <h4 className={s.specSlatHead}>
+        슬랫별 시험성적 <span>PERFORMANCE</span>
+      </h4>
+      <table className={cx(s.slatTable, s.perfTable)}>
+        <caption className="sr-only">{p.name} 슬랫별 {shown.map((c) => c.label).join('·')} 시험 결과</caption>
+        <thead>
+          <tr>
+            <th scope="col">슬랫</th>
+            {shown.map((c) => <th key={c.key} scope="col">{c.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.slat}>
+              <th scope="row">{r.slat}</th>
+              {shown.map((c) => <td key={c.key}>{r[c.key] ?? '—'}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

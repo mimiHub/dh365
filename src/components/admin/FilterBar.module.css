@@ -1,4 +1,4 @@
-.bar { display: flex; align-items: flex-end; gap: var(--space-4); padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--line); background: var(--surface); }
+.bar { display: flex; align-items: flex-end; gap: var(--space-4); margin-bottom: var(--space-5); padding: var(--space-5) var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); } /* 검색 조건 — 표 위 둥근 흰 띠 (사용자 사이트 검색칸 톤) */
 .fields { flex: 1; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); }
 /* 칸 폭 — 검색어 칸은 넓게, 나머지는 내용만큼 */
 .fields > * { min-width: 140px; }

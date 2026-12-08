@@ -1,5 +1,12 @@
-.boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
-.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+/* 카드 안 칸 배경 — 사이트 블루 톤의 아주 연한 색, 올리면 accent-soft */
+.cards, .quick { --tint-card: color-mix(in srgb, var(--accent) 5%, var(--surface)); --tint-arrow: color-mix(in srgb, var(--accent-text) 55%, var(--surface)); /* StatCard .go와 같은 색 */ }
+.boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+/* 카드 안 숫자 칸은 상자 없이 — 두 칸 사이 세로선만 (StatCard 기본 테두리·그림자를 이 자리에서만 끔) */
+.cards > :is(a, div) { padding: var(--space-3) var(--space-4); border: 0; border-radius: var(--radius-md); background: var(--tint-card); box-shadow: none; transition: background .2s ease; }
+.cards > a:hover { box-shadow: none; background: var(--accent-soft); }
+.cards > a > span:last-child { top: var(--space-3); right: var(--space-4); } /* 오른쪽 위 화살표 */
+.cards > a:hover p:last-of-type { color: var(--accent-text); }
 .all { font-size: 13px; font-weight: 600; color: var(--accent-text); text-decoration: none; }
 .all:hover { text-decoration: underline; }
 .all:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
@@ -9,6 +16,79 @@
 .notice a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .notice a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 
+/* 요약 숫자 4칸 */
+/* 한 화면(1440×900)에 다 들어가게 — 카드끼리 간격 12(PC·모바일 같게) · 카드 안 여백 20(모바일 16) · 카드 안 칸 사이 8 */
+.summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-3); }
+
+/* 추이 그래프 | 바로가기 */
+.middle { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-3); }
+.middle > div, .middle > div > section { height: 100%; }
+
+.chart { display: flex; flex-direction: column; gap: var(--space-5); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-5); font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-2); }
+.dotQuote, .dotDesign { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+/* 견적 = 네이비, 설계 = 주황 — 나란히 놓아도 바로 구분되게 대비 강하게 */
+.dotQuote, .barQuote { background: var(--brand); }
+.dotDesign, .barDesign { background: #f08a24; }
+.plot { position: relative; height: 170px; padding-left: 32px; }
+.grid { position: absolute; inset: 0 0 24px 32px; display: flex; flex-direction: column; justify-content: space-between; }
+.grid span { position: relative; border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.grid span:last-child { border-top-color: var(--line-strong); }
+.grid em { position: absolute; left: -32px; top: -8px; width: 24px; text-align: right; font-size: 11px; font-style: normal; color: var(--ink-subtle); font-variant-numeric: tabular-nums; }
+.bars { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-2); height: 100%; margin: 0; padding: 0; list-style: none; }
+.bars li { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.pair { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 3px; width: 100%; }
+.bar { position: relative; display: block; width: min(14px, 40%); border-radius: 4px 4px 0 0; transition: height .4s ease; }
+/* 막대 위 건수 */
+.bar b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: 2px; font-size: 11px; line-height: 14px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bars small { height: 24px; padding-top: 6px; font-size: 11px; color: var(--ink-subtle); white-space: nowrap; }
+
+/* 문의 0건 — 축·눈금 없이 안내만 */
+.chartEmpty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); min-height: 170px; padding: var(--space-4); text-align: center; } /* 흰 바탕 그대로 — 카드 안에 상자를 겹치지 않음 */
+.chartEmptyIcon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: var(--space-1); border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); }
+.chartEmptyTitle { font-size: 16px; font-weight: 700; color: var(--ink); }
+.chartEmptyDesc { font-size: 13px; line-height: 20px; color: var(--ink-subtle); word-break: keep-all; }
+
+/* 바로가기 */
+/* 테두리 상자 없이 얇은 구분선만 있는 목록 — 올리면 그 줄만 연하게 */
+.quick { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.quickLink { display: flex; align-items: center; gap: var(--space-3); padding: 7px var(--space-4); border-radius: var(--radius-md); background: var(--tint-card); color: inherit; text-decoration: none; transition: background .2s ease; }
+.quickLink:hover { background: var(--accent-soft); }
+.quickLink:hover .quickGo { color: var(--accent-text); }
+.quickLink:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.quickIcon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--surface); color: var(--accent-text); }
+.quickText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.quickText strong { font-size: 14px; font-weight: 700; }
+.quickText small { font-size: 12px; color: var(--ink-subtle); }
+.quickGo { position: relative; flex: none; display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; color: var(--tint-arrow); transition: color .2s ease; }
+
 @media (max-width: 1024px) {
   .boards { grid-template-columns: 1fr; }
+  .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .middle { grid-template-columns: 1fr; }
 }
+@media (max-width: 767px) {
+  .summary, .boards { gap: var(--space-3); }
+  .summary, .middle { margin-bottom: var(--space-3); }
+  .middle { gap: var(--space-3); }
+  .cards > :is(a, div) { padding: var(--space-4); }
+  .plot { height: 200px; }
+  .bars { gap: 2px; }
+  .pair { gap: 1px; }
+  .bar { width: 45%; }
+  .bar b { font-size: 9px; }
+  .bars small { font-size: 10px; }
+  .chartEmpty { min-height: 200px; }
+  /* 바로가기 — 설명·+ 없이 아이콘 + 짧은 이름만, 한 줄 4칸으로 압축 (세로 스크롤 줄이기) */
+  .quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); }
+  .quickLink { flex-direction: column; justify-content: flex-start; gap: 6px; height: 100%; padding: var(--space-3) var(--space-1); text-align: center; }
+  .quickIcon { width: 36px; height: 36px; }
+  .quickText strong { font-size: 12px; line-height: 16px; font-weight: 600; word-break: keep-all; }
+  .quickText small, .quickGo { display: none; }
+}
+
+/* + 아이콘에 마우스를 올리면 왼쪽에 '더보기' 말풍선 (카드 밖으로 잘리지 않게 왼쪽으로) */
+.quickGo[data-tip]::after { content: attr(data-tip); position: absolute; top: 50%; right: calc(100% + 10px); z-index: 5; padding: 5px 9px; border-radius: 6px; background: var(--ink); color: #ffffff; font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translate(4px, -50%); transition: opacity .15s ease, transform .15s ease; pointer-events: none; }
+.quickGo[data-tip]::before { content: ''; position: absolute; top: 50%; right: calc(100% + 5px); z-index: 5; border: 5px solid transparent; border-right: 0; border-left-width: 6px; border-left-color: var(--ink); opacity: 0; transform: translate(4px, -50%); transition: opacity .15s ease, transform .15s ease; pointer-events: none; }
+.quickGo[data-tip]:hover::after, .quickGo[data-tip]:hover::before { opacity: 1; transform: translate(0, -50%); }

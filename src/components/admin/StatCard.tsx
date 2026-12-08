@@ -1,4 +1,4 @@
-import { Icon, SmartLink, cx, type IconName } from '../ui';
+import { PlusIcon, Icon, SmartLink, cx, type IconName } from '../ui';
 import s from './StatCard.module.css';
 
 interface Props {
@@ -26,7 +26,7 @@ export function StatCard({ label, value, unit, icon, delta, tone = 'neutral', hr
       <p className={s.label}>
         {icon && (
           <span className={s.icon}>
-            <Icon name={icon} size={16} />
+            <Icon name={icon} size={18} />
           </span>
         )}
         {label}
@@ -35,14 +35,14 @@ export function StatCard({ label, value, unit, icon, delta, tone = 'neutral', hr
         {typeof value === 'number' ? value.toLocaleString('ko-KR') : value}
         {unit && <span className={s.unit}>{unit}</span>}
       </p>
-      {delta && <p className={cx(s.delta, s[tone])}>{delta} <span className={s.since}>지난주 대비</span></p>}
+      {delta && <p className={s.delta}><span className={s.since}>지난주 대비</span><span className={s[tone]}>{delta}</span></p>}
     </>
   );
   return href ? (
     <SmartLink href={href} className={cx(s.card, s.link)} aria-label={linkLabel}>
       {body}
-      <span className={s.go} aria-hidden="true">
-        <Icon name="right" size={16} />
+      <span className={s.go} data-tip="더보기" aria-hidden="true">
+        <PlusIcon />
       </span>
     </SmartLink>
   ) : (

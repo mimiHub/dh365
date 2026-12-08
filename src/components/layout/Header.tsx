@@ -182,9 +182,9 @@ export function Header() {
             </li>
           ))}
         </ul>
-        <a href={`tel:${COMPANY.tel}`} className={s.mTel} style={{ ['--i' as string]: NAV.length }}>
+        <a href={`tel:${COMPANY.mobile}`} className={s.mTel} style={{ ['--i' as string]: NAV.length }}>
           <span className={s.mTelLabel}>견적상담</span>
-          <strong className={s.mTelNum}>{COMPANY.tel}</strong>
+          <strong className={s.mTelNum}>{COMPANY.mobile}</strong>
           <span className={s.mTelHint}>누르면 바로 전화 연결됩니다</span>
           <span className={s.mTelIcon} aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

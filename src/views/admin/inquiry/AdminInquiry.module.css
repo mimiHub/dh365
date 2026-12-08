@@ -6,6 +6,7 @@
 .headMeta { display: inline-flex; align-items: center; gap: var(--space-3); }
 /* 세로 간격은 Panel 공용 CSS(.panel + .panel)가 줌 — gap을 같이 쓰면 간격이 두 배 */
 .stack { margin-top: var(--space-5); }
+.stack:first-child { margin-top: 0; } /* 본문 맨 위면 위 여백은 .content가 맡음 */
 .muted { margin: 0; color: var(--ink-subtle); font-size: 14px; }
 
 .info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3) var(--space-6); margin: 0; }
@@ -25,7 +26,6 @@
 
 /* 답변 편집 */
 .question { margin: 0; padding: var(--space-4); border-radius: var(--radius-md); background: var(--surface-alt); font-size: 14px; line-height: 1.7; color: var(--ink-muted); white-space: pre-line; max-height: 200px; overflow: auto; }
-.editorActions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-5); }
 
 @media (max-width: 767px) {
   .info { grid-template-columns: 1fr; }

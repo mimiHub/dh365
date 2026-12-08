@@ -10,4 +10,5 @@ export { SmartLink } from './SmartLink';
 export { SliderNav } from './SliderNav';
 export { Pagination } from './Pagination';
 export { Icon, type IconName } from './Icon';
+export { PlusIcon } from './PlusIcon';
 export { CountUp } from './CountUp';

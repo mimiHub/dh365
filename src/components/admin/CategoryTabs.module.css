@@ -1,0 +1,43 @@
+/* 표 바로 위에 붙는 폴더형 분류 탭.
+   선택된 탭 = 흰 바탕 + 위쪽 파란 굵은 선 + 아래 테두리 없음 → 표 윗선(네이비)을 덮고 표와 바닥이 이어져 '이 표 = 이 탭의 내용'으로 읽힘.
+   나머지 탭 = 옅은 테두리·위쪽 둥근 모서리·연회색 글자. 넘치는 탭은 [더보기 ▾] 목록으로 */
+.wrap { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 4px; min-width: 0; margin-bottom: -2px; } /* 표 윗선(2px)을 선택된 탭이 덮도록 겹침. z-index는 표보다만 위 — 스크롤 시 상단 바(.top 11·.sub 10) 아래로 지나감 */
+.list { display: flex; align-items: flex-end; gap: 4px; min-width: 0; }
+.tab { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 42px; margin-bottom: 2px; padding: 0 var(--space-5); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-md) var(--radius-md) 0 0; background: color-mix(in srgb, var(--surface) 55%, var(--surface-alt)); font: inherit; font-size: 14px; font-weight: 500; color: var(--ink-subtle); white-space: nowrap; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.tab:hover { background: var(--surface); color: var(--ink); } /* 호버는 바탕·글자색만 — 테두리 색은 그대로 */
+.tab:focus, .tab:focus-visible { outline: none; }
+.wrap[data-kbd] .tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; } /* 키보드로 옮길 때만 */
+.count { min-width: 18px; padding: 0 5px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 7%, var(--surface)); font-size: 11px; line-height: 17px; font-weight: 600; text-align: center; color: var(--ink-muted); font-variant-numeric: tabular-nums; } /* 숫자 = 제목과 분리된 작은 배지 */
+.on, .on:hover { height: 48px; margin-bottom: 0; padding-bottom: 2px; border-top: 3px solid var(--accent); background: var(--surface); color: var(--accent-text); font-weight: 700; }
+.on .count { background: var(--accent); color: #fff; }
+
+/* 더보기 */
+.moreWrap { position: relative; flex: none; }
+.more { gap: 6px; }
+.more[aria-expanded='true'] { background: var(--surface); color: var(--ink); }
+.caret { transition: transform .15s ease; }
+.more[aria-expanded='true'] .caret { transform: rotate(180deg); }
+.menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; min-width: 220px; max-height: 320px; overflow-y: auto; margin: 0; padding: 6px; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-card, 0 8px 24px rgba(10, 42, 102, .12)); }
+.menuItem { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; height: 40px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink); text-align: left; white-space: nowrap; cursor: pointer; }
+.menuItem:hover { background: var(--accent-soft); color: var(--accent-text); }
+.menuItem:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* 모바일 — 탭 대신 드롭다운 */
+.mobileWrap { display: none; margin-bottom: var(--space-3); }
+
+/* 폭 계산용 숨김 줄 */
+.measure { position: absolute; top: 0; left: 0; display: flex; gap: 4px; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+
+@media (max-width: 767px) {
+  .mobileWrap { display: block; }
+  .wrap { display: none; }
+  .list { flex: 1; overflow-x: auto; scrollbar-width: none; }
+  /* 끝 흐림은 더 밀 수 있는 쪽에만. 표 윗선은 탭 목록 밖(표)에 있어서 흐림이 덮지 않고, 선택된 탭은 reveal()로 흐림 밖까지 밀어 둠 */
+  .fadeR { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  .fadeL { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }
+  .fadeL.fadeR { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+  .list::-webkit-scrollbar { display: none; }
+  .list::after { content: ""; flex: none; width: 1px; } /* 마지막 탭 오른쪽 테두리가 스크롤 끝에서 잘리지 않게 */
+  .tab { height: 38px; padding: 0 var(--space-3); font-size: 13px; }
+  .on, .on:hover { height: 44px; }
+}

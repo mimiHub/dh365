@@ -49,7 +49,13 @@
 .logo {
   flex: none;
   display: block;
-  width: 168px;
+  width: 210px; /* 168 → 210 (2026-12-07 고객 피드백: 로고를 더 크게). 로고 비율 945:302 → 높이 약 67px, 헤더 90px 안에 여유 */
+  transition: width .3s ease;
+}
+
+/* 스크롤해 헤더가 72px로 줄면 로고도 살짝 줄여 위아래 여백 유지 */
+.compact .logo {
+  width: 186px;
 }
 
 .logo img {
@@ -474,7 +480,8 @@
     display: flex;
   }
 
-  .logo {
-    width: 136px;
+  .logo,
+  .compact .logo {
+    width: 160px; /* 136 → 160 — 72px 바 안에서 높이 약 51px */
   }
 }

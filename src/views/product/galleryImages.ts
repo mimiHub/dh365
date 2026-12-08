@@ -73,6 +73,8 @@ export const PRODUCT_GALLERY: Partial<Record<string, GalleryImage[]>> = {
     { src: waveImg, alt: '상가 전면 웨이브셔터' },
     { src: wave2Img, alt: '매장 안에서 본 웨이브셔터' },
   ],
+  // 알루미늄 방범셔터 — 실제 시공 사진이 없어 알루미늄셔터 참고 사진을 임시로 씀 → 받으면 교체 (2026-12-08)
+  'al-security': [{ src: '/images/card-aluminum-shutter.jpg', alt: '알루미늄 슬랫 셔터 (참고 사진)' }],
   'speed-door': [
     { src: speedDoorRedImg, alt: '스피드도어 정면' },
     { src: speedDoorImg, alt: '물류센터 외벽 스피드도어' },
@@ -82,4 +84,10 @@ export const PRODUCT_GALLERY: Partial<Record<string, GalleryImage[]>> = {
     { src: overheadBannerImg, alt: '물류창고 오버헤드도어 개방 모습' },
   ],
   'steel-wind-insulated': [{ src: steelWindInsulatedImg, alt: '실내 출입구에 설치된 그레이 단열내풍압셔터' }],
+  // 복합셔터 — 시공 완료 현장이 아직 없어 상세도(클라이언트 제공 PDF 3쪽)로 대체 → 시공 사진을 받으면 교체 (2026-12-04)
+  composite: [
+    { src: '/images/drawing-composite-1.jpg', alt: '복합방화셔터 상세도 — 정면도와 A·B 단면 상세', fit: 'contain' },
+    { src: '/images/drawing-composite-2.jpg', alt: '복합방화셔터 상세도 — 측단면도와 평면도', fit: 'contain' },
+    { src: '/images/drawing-composite-3.jpg', alt: '복합방화셔터 상세도 — 결선 및 시운전 계통도', fit: 'contain' },
+  ],
 };

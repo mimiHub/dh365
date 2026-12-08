@@ -1,47 +1,127 @@
-/* 관리자 틀 — 왼쪽 네이비 메뉴(240) + 본문(연회색 바탕 위 흰 패널들) */
-.shell { --side-w: 240px; --top-h: 60px; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); min-height: 100vh; background: var(--surface-alt); color: var(--ink); }
+/* 관리자 틀 — 네이비 왼쪽 메뉴(고객 사이트 모바일 메뉴 톤) + 흰 위쪽 막대 + 연회색 바탕 위 둥근 흰 카드 */
+.shell { --side-w: 248px; --top-h: 72px; display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); min-height: 100vh; background: var(--surface-alt); color: var(--ink); }
 /* embed — 카탈로그 안 미리보기: 화면 높이 대신 고정 높이, 서랍도 이 상자 안에서 */
 .embed { position: relative; min-height: 0; height: 720px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-md); }
 .embed .main { overflow-y: auto; }
 
+/* 왼쪽 메뉴 — 고객 사이트 모바일 전체 메뉴와 같은 톤: 네이비 면 + 흰 글자 + 항목 사이 옅은 흰 선, 지금 메뉴는 하늘색(#8fbdf7) */
 .side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: var(--brand); color: #ffffff; overflow-y: auto; }
 .embed .side { position: relative; height: auto; }
-.brand { display: flex; align-items: center; gap: var(--space-2); height: var(--top-h); padding: 0 var(--space-5); border-bottom: 1px solid rgba(255, 255, 255, .12); }
-.logo { width: 112px; height: auto; filter: brightness(0) invert(1); }
-.brandTag { padding: 2px 6px; border-radius: var(--radius-sm); background: rgba(255, 255, 255, .14); font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+/* 로고 칸 — 오른쪽 위쪽 막대(제목)와 같은 높이·같은 아래 선 위치. flex: none = 창이 낮아도 줄지 않음 */
+.brand { flex: none; display: flex; align-items: center; gap: var(--space-2); height: var(--top-h); padding: 0 var(--space-6); border-bottom: 1px solid rgba(255, 255, 255, .16); }
+.logo { width: 124px; height: auto; filter: brightness(0) invert(1); }
+.brandTag { padding: 2px 8px; border: 1px solid rgba(255, 255, 255, .4); border-radius: var(--radius-pill); font-size: 10px; line-height: 14px; font-weight: 700; letter-spacing: .12em; color: #ffffff; }
 
-.menu { display: grid; gap: 2px; padding: var(--space-4) var(--space-3); }
-.menuItem { display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, .72); text-align: left; text-decoration: none; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
-.menuItem:hover { background: rgba(255, 255, 255, .08); color: #ffffff; }
-.menuItem:focus-visible { outline: 2px solid #9cc4f5; outline-offset: -2px; }
-.on, .on:hover { background: rgba(255, 255, 255, .14); color: #ffffff; font-weight: 700; box-shadow: inset 3px 0 0 #9cc4f5; }
+.menu { display: grid; gap: 2px; padding: var(--space-4) var(--space-6); } /* 줄 대신 여백으로 항목·묶음을 나눔 */
+.menuItem { display: flex; align-items: center; gap: var(--space-3); width: 100%; height: 56px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: rgba(255, 255, 255, .72); text-align: left; text-decoration: none; cursor: pointer; transition: color .2s ease; }
+.menuItem svg { flex: none; opacity: .8; }
+.menuItem:hover { color: #ffffff; }
+.menuItem:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+.on, .on:hover { color: #8fbdf7; font-weight: 700; }
+.on svg { opacity: 1; }
 .menuLabel { flex: 1; }
+/* 묶음(문의 관리·게시판 관리) — 제목을 누르면 하위 메뉴가 펼쳐짐. 지금 페이지가 든 묶음 제목은 흰 글자 */
+.groupOn { color: #ffffff; }
+.chev { flex: none; opacity: .6; transition: transform .25s ease; }
+.menuItem[aria-expanded='true'] .chev { transform: rotate(180deg); }
+.subWrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s cubic-bezier(.22, 1, .36, 1); }
+.subWrap[data-open] { grid-template-rows: 1fr; }
+/* 하위 메뉴 — 구분선 없이, 아이콘 중심에서 내려오는 옅은 세로 안내선 + 들여쓰기 + 작은 글씨로 묶음 안임을 보여 줌 */
+.subMenu { overflow: hidden; min-height: 0; margin-left: 7px; padding-left: 23px; background: linear-gradient(rgba(255, 255, 255, .16), rgba(255, 255, 255, .16)) 1px 0 / 1px 100% no-repeat; } /* 선은 배경으로 — 접힐 때 함께 숨고, 선택 막대가 잘리지 않음 */
+.subWrap[data-open] { margin-bottom: var(--space-3); }
+.subItem { position: relative; height: 40px; font-size: 15px; font-weight: 500; }
+.subItem.on { font-weight: 700; }
+/* 지금 페이지 — 하늘색 글자 + 안내선 위에 하늘색 막대 */
+.subItem.on::before { content: ''; position: absolute; left: -23px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: #8fbdf7; }
+.subWrap:not([data-open]) .subItem { visibility: hidden; transition: visibility 0s .3s; } /* 접힌 하위 메뉴는 Tab 이동에서도 빠지게 */
 .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--fire); font-size: 11px; line-height: 20px; font-weight: 700; color: #ffffff; text-align: center; font-variant-numeric: tabular-nums; }
 
 .main { display: flex; flex-direction: column; min-width: 0; }
-.top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: var(--top-h); padding: 0 var(--space-6); background: var(--surface); border-bottom: 1px solid var(--line); }
-.menuBtn { display: none; place-items: center; width: 40px; height: 40px; margin-left: calc(var(--space-2) * -1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink); cursor: pointer; }
-.menuBtn:hover { background: var(--surface-alt); }
-.topRight { display: flex; align-items: center; gap: var(--space-4); margin-left: auto; }
-.user { font-size: 14px; font-weight: 600; color: var(--ink-muted); }
-.logout { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); font: inherit; font-size: 13px; color: var(--ink-muted); cursor: pointer; }
-.logout:hover { border-color: var(--line-strong); color: var(--ink); }
-.content { flex: 1; padding: var(--space-6); }
+.top { position: sticky; top: 0; z-index: 11; display: flex; align-items: center; justify-content: space-between; height: var(--top-h); padding: 0 var(--space-8); background: var(--surface); border-bottom: 1px solid var(--line); }
+.menuBtn { display: none; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; transition: background .15s ease, color .15s ease; }
+/* 로그아웃 버튼과 같은 톤 — 올리면 연한 파랑 동그라미. 마우스·터치로 누를 땐 테두리 없음, 키보드 포커스만 파랑 둥근 링 */
+.menuBtn:hover { background: var(--accent-soft); color: var(--accent-text); }
+.menuBtn:focus { outline: none; }
+.menuBtn:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+/* 위쪽 막대 제목 */
+.topH1 { margin: 0; min-width: 0; font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 위치 띠 — 위쪽 막대 바로 아래 전체 폭, 함께 붙어 있음 */
+.sub { position: sticky; top: var(--top-h); z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 48px; padding: 0 var(--space-8); background: var(--surface); border-bottom: 1px solid var(--line); }
+.subActions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2); padding: 6px 0; }
+.crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 18px; color: var(--ink-subtle); white-space: nowrap; }
+.crumb li + li::before { content: "/"; margin-right: 6px; color: var(--line-strong); }
+.crumb [aria-current="page"] { font-weight: 600; color: var(--accent-text); }
+.topRight { display: flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+/* 로그인 사용자 — 이니셜 동그라미 + 역할·아이디 두 줄 */
+.user { display: flex; align-items: center; gap: var(--space-3); padding-right: var(--space-4); margin-right: var(--space-2); border-right: 1px solid var(--line); }
+.avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font-size: 15px; font-weight: 700; flex: none; }
+.userText { display: flex; flex-direction: column; min-width: 0; }
+.userRole { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: .02em; color: var(--ink-subtle); }
+.userId { max-width: 160px; font-size: 14px; line-height: 20px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 로그아웃 — 테두리 없는 글자 버튼, 호버 때 연한 블루 바탕 */
+.logout { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-muted); cursor: pointer; transition: background .15s ease, color .15s ease; }
+.logout:hover { background: var(--accent-soft); color: var(--accent-text); }
+.logout:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.content { flex: 1; width: 100%; max-width: 1440px; padding: var(--space-6) var(--space-8); }
 
 .scrim { display: none; }
 
 /* 1024px 이하 — 메뉴는 왼쪽 서랍. embed는 상자 폭 기준이 아니라 화면 폭 기준이므로 카탈로그에서 창을 줄여 확인 */
 @media (max-width: 1024px) {
   .shell { grid-template-columns: minmax(0, 1fr); }
-  .side { position: fixed; z-index: 20; left: 0; top: 0; bottom: 0; width: var(--side-w); height: auto; transform: translateX(-100%); transition: transform .3s cubic-bezier(.22,1,.36,1); }
+  /* 고객 사이트 모바일 메뉴와 같은 방식 — 네이비 면이 햄버거 중심(--origin)에서 원으로 퍼지며 화면 전체를 덮음 */
+  .side { --origin: calc(var(--space-4) + 20px) calc(var(--top-h) / 2); position: fixed; z-index: 20; inset: 0; width: auto; height: auto; overscroll-behavior: contain; clip-path: circle(0px at var(--origin)); visibility: hidden; transition: clip-path .6s cubic-bezier(.65, 0, .35, 1), visibility 0s linear .6s; }
   .embed .side { position: absolute; }
-  .open .side { transform: none; box-shadow: var(--shadow-float); }
-  .scrim { position: fixed; z-index: 19; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
-  .embed .scrim { position: absolute; }
-  .open .scrim { display: block; opacity: 1; pointer-events: auto; }
-  .scrim { display: block; }
+  .open .side { clip-path: circle(150% at var(--origin)); visibility: visible; transition: clip-path .6s cubic-bezier(.65, 0, .35, 1), visibility 0s; }
+  .brand { padding: 0 var(--space-4); } /* 고객 사이트처럼 로고는 왼쪽, 닫기(X)는 오른쪽 끝 */
+  .menu { padding: var(--space-3) var(--space-5); }
+  .menuItem { height: 64px; font-size: 20px; }
+  .subItem { height: 48px; font-size: 17px; }
+  .subItem.on::before { top: 12px; bottom: 12px; }
+  /* 항목은 원이 어느 정도 퍼진 뒤(.2s) 70ms 간격으로 아래에서 올라옴 */
+  .menu li { opacity: 0; transform: translateY(24px); transition: opacity .3s ease, transform .3s ease; }
+  .open .menu li { opacity: 1; transform: none; transition: opacity .5s cubic-bezier(.22, 1, .36, 1), transform .5s cubic-bezier(.22, 1, .36, 1); transition-delay: calc(.2s + var(--i) * 70ms); }
+  .scrim { display: none; }
+  /* 메뉴가 열리면 위쪽 바는 네이비 면 위로 — 투명 바탕에 흰 X 버튼만 남김 */
+  .open .top { z-index: 21; background: transparent; backdrop-filter: none; border-color: transparent; }
+  .open .top > :not(.menuBtn) { visibility: hidden; }
+  .open .menuBtn { position: absolute; top: 50%; right: var(--space-4); margin: -20px 0 0; color: #ffffff; }
+  .open .menuBtn:hover { background: rgba(255, 255, 255, .12); color: #ffffff; } /* 네이비 위 X — 흰 글자 그대로, 옅은 흰 동그라미 */
+  .open .menuBtn:focus-visible { box-shadow: 0 0 0 2px #8fbdf7; }
   .menuBtn { display: grid; }
   .top { padding: 0 var(--space-4); }
-  .content { padding: var(--space-4); }
+  .topH1 { margin-left: var(--space-2); font-size: 17px; line-height: 24px; }
+  .user { padding-right: var(--space-2); margin-right: 0; border-right: 0; }
+  .userText, .logoutText { display: none; } /* 좁은 화면 — 이니셜 동그라미와 로그아웃 아이콘만 */
+  .avatar { width: 32px; height: 32px; font-size: 14px; }
+  .logout { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+  .sub { flex-direction: column; align-items: stretch; gap: 0; min-height: 44px; padding: 0 var(--space-4); }
+  .sub nav { display: flex; align-items: center; min-height: 44px; }
+  .subActions { justify-content: stretch; flex-wrap: nowrap; padding: 0 0 var(--space-3); }
+  .subActions > * { flex: 1; } /* 좁은 화면 — 위치 아래 한 줄에 버튼을 같은 폭으로 */
+  .subActions > [data-delete] { flex: none; margin-right: auto; } /* 작은 삭제 버튼은 제 크기로 왼쪽 끝에 */
+  .crumb { font-size: 12px; }
+  .content { padding: var(--space-5) var(--space-4); }
 }
-@media (prefers-reduced-motion: reduce) { .side, .scrim { transition: none; } }
+/* 햄버거 ☰ ↔ X — 고객 사이트와 같음 */
+.menuBtn svg { display: block; overflow: visible; }
+.menuBtn rect { fill: currentColor; transform-box: fill-box; transform-origin: center; transition: transform .4s cubic-bezier(.22, 1, .36, 1), opacity .2s ease; }
+.menuBtn[aria-expanded='true'] .l1 { transform: translateY(6px) rotate(45deg); }
+.menuBtn[aria-expanded='true'] .l2 { opacity: 0; transform: scaleX(0); }
+.menuBtn[aria-expanded='true'] .l3 { transform: translateY(-6px) rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) {
+  .side, .scrim, .menuBtn rect, .menu li { transition: none !important; }
+  .side { clip-path: none !important; }
+}
+
+/* 관리자 화면의 테두리만 있는 버튼(secondary: 순서 변경·목록·취소 등) — 회색 바탕이 비치지 않게 흰 배경. 고객 사이트 버튼은 그대로 */
+.shell :global(.dh-btn-secondary) { background: var(--surface); border-color: color-mix(in srgb, var(--line-strong) 55%, var(--surface)); color: var(--ink-muted); }
+.shell :global(.dh-btn-secondary:hover) { background: var(--surface-alt); border-color: var(--line-strong); color: var(--ink); }
+
+/* 관리자 화면의 버튼 색 — 대한방화 네이비·블루 중심의 차분한 톤.
+   주요 동작(수정·저장·등록 = solid)은 네이비, 마우스를 올리면 한 단계 밝은 블루.
+   삭제(danger)는 빨강을 채우지 않고 흰 바탕 + 채도를 낮춘 빨강 글씨·테두리, 마우스를 올리면 연한 빨강 바탕 — 눈에 덜 띄되 위험한 동작인 건 알 수 있게.
+   고객 사이트 버튼은 그대로 */
+.shell :global(.dh-btn-solid:hover) { opacity: 1; background: color-mix(in srgb, var(--brand) 82%, var(--accent)); }
+.shell :global(.dh-btn-danger) { background: var(--surface); border-color: color-mix(in srgb, var(--fire) 28%, var(--surface)); color: color-mix(in srgb, var(--fire) 78%, var(--ink)); }
+.shell :global(.dh-btn-danger:hover) { opacity: 1; background: var(--fire-soft); border-color: color-mix(in srgb, var(--fire) 45%, var(--surface)); }

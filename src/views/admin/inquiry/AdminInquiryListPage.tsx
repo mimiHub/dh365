@@ -2,8 +2,7 @@
 
 import { useTransition } from 'react';
 import { Link, useNavigate, useSearchParams } from '@/lib/router';
-import { AdminShell, Alert, DataTable, Field, FilterBar, PageHeader, Panel, Select, TextInput, type DataColumn } from '@/components/admin';
-import { Pagination } from '@/components/ui';
+import { AdminPagination, AdminShell, DataTable, ListToolbar, Panel, SearchBox, StatusTabs, type DataColumn, useAdminPageSize, Toast } from '@/components/admin';
 import type { AdminInquiryRow } from '@/lib/inquiry/adminTypes';
 import { INQUIRY_STATUS, INQUIRY_STATUS_LABEL, type InquiryStatus } from '@/lib/inquiry/rules';
 import { InquiryStatusChip } from '@/views/quote/InquiryStatusChip';
@@ -12,7 +11,6 @@ import { ADMIN_MENU } from '../adminMenu';
 import { formatDate, type AdminBoard } from './boards';
 import s from './AdminInquiry.module.css';
 
-const PAGE_SIZE = 20;
 const squash = (t: string) => t.replace(/[\s-]+/g, '').toLowerCase();
 
 /**
@@ -20,6 +18,7 @@ const squash = (t: string) => t.replace(/[\s-]+/g, '').toLowerCase();
  * 목록은 서버(page.tsx)가 로그인 확인 후 DB에서 읽어 넘김. 필터·검색·페이지는 주소에서 계산
  */
 export function AdminInquiryListPage({ board, rows, user }: { board: AdminBoard; rows: AdminInquiryRow[]; user: string }) {
+  const PAGE_SIZE = useAdminPageSize();
   const [, start] = useTransition();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -46,42 +45,46 @@ export function AdminInquiryListPage({ board, rows, user }: { board: AdminBoard;
   };
 
   const columns: DataColumn<AdminInquiryRow>[] = [
-    { key: 'no', header: '번호', width: 72, align: 'center', render: (r) => r.id },
+    { key: 'no', header: '번호', mobile: 'hide', width: 72, align: 'center', render: (r) => r.id },
     // 제목은 실제 링크 — 줄 클릭은 마우스 편의, 키보드는 Tab으로 링크에 닿음
-    { key: 'title', header: '제목', render: (r) => <Link to={`${board.path}/${r.id}`} className={s.titleLink}>{r.title}</Link> },
+    {
+      key: 'title',
+      header: '제목',
+      mobile: 'title',
+      render: (r) => (
+        <Link to={`${board.path}/${r.id}`} className={s.titleLink}>
+          {r.title}
+        </Link>
+      ),
+    },
     { key: 'name', header: '업체명/이름', width: 160, render: (r) => r.name },
     { key: 'phone', header: '연락처', width: 150, render: (r) => r.phone },
-    { key: 'files', header: '첨부', width: 64, align: 'center', render: (r) => (r.files ? r.files : '—') },
-    { key: 'status', header: '상태', width: 110, align: 'center', render: (r) => <InquiryStatusChip status={r.status} /> },
+    { key: 'files', header: '첨부', width: 64, align: 'center', render: (r) => (r.files ? r.files : '—'), mobileLabel: true, mobileRender: (r) => (r.files ? r.files : null) },
+    { key: 'status', header: '상태', mobile: 'end', width: 110, align: 'center', render: (r) => <InquiryStatusChip status={r.status} /> },
     { key: 'date', header: '등록일', width: 120, align: 'center', render: (r) => formatDate(r.createdAt) },
   ];
 
   return (
-    <AdminShell menu={ADMIN_MENU} current={board.key} user={user} onLogout={() => start(() => logout())}>
-      <PageHeader
-        breadcrumb={['문의 관리', board.title]}
-        title={board.title}
-        desc={`전체 ${rows.length.toLocaleString()}건 · 접수 ${counts.received} · 확인중 ${counts.checking} · 답변완료 ${counts.answered}`}
-      />
-
+    <AdminShell menu={ADMIN_MENU} current={board.key} user={user} onLogout={() => start(() => logout())} title={board.title} crumb={['문의 관리', board.title]}>
       {deleted && (
-        <Alert tone="success" onClose={() => go({})}>
+        <Toast tone="success" onClose={() => go({})}>
           {deleted}번 글을 삭제했습니다.
-        </Alert>
+        </Toast>
       )}
 
-      {/* key: 주소가 바뀌면(뒤로가기 등) 입력칸 기본값을 다시 맞춤 */}
-      <FilterBar key={`${status}|${q}`} onSubmit={(fd) => go({ status: String(fd.get('status') ?? ''), q: String(fd.get('q') ?? '').trim() })} onReset={() => go({ status: '', q: '' })}>
-        <Field label="상태">
-          <Select name="status" defaultValue={status} placeholder="전체" options={INQUIRY_STATUS.map((st) => ({ value: st, label: INQUIRY_STATUS_LABEL[st] }))} />
-        </Field>
-        <Field label="검색어">
-          <TextInput name="q" defaultValue={q} placeholder="제목·업체명/이름·연락처" maxLength={50} />
-        </Field>
-      </FilterBar>
+      {/* 상태 탭(건수 = 요약) + 검색 — 한 줄. key: 주소가 바뀌면(뒤로가기 등) 검색칸 기본값을 다시 맞춤 */}
+      <ListToolbar end={<SearchBox key={q} defaultValue={q} placeholder="제목·업체명/이름·연락처" onSearch={(nq) => go({ q: nq })} />}>
+        <StatusTabs
+          label={`${board.title} 상태별 보기`}
+          value={status}
+          onChange={(v) => go({ status: v, page: 1 })}
+          tabs={[{ value: '', label: '전체', count: rows.length }, ...INQUIRY_STATUS.map((st) => ({ value: st, label: INQUIRY_STATUS_LABEL[st], count: counts[st] }))]}
+        />
+      </ListToolbar>
 
       <Panel padding="none">
         <DataTable
+          fill
           caption={`${board.title} 목록 — 번호, 제목, 업체명/이름, 연락처, 첨부 수, 상태, 등록일`}
           columns={columns}
           rows={shown}
@@ -91,7 +94,7 @@ export function AdminInquiryListPage({ board, rows, user }: { board: AdminBoard;
         />
       </Panel>
 
-      <Pagination page={page} pages={pages} onGo={(n) => go({ page: n })} />
+      <AdminPagination page={page} pages={pages} onGo={(n) => go({ page: n })} />
     </AdminShell>
   );
 }

@@ -1,7 +1,8 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { BOARD_KEYS, MAX_BODY_BYTES, MAX_FILES, sanitizeText, validateInquiry, type BoardKey, type SubmitResult } from '@/lib/inquiry/rules';
 import { verifyCaptcha } from '@/lib/server/captcha';
 import { inspectFile, safeDisplayName, saveInquiry, type UploadedFile } from '@/lib/server/inquiry';
+import { notifyNewInquiry } from '@/lib/server/inquiryNotify';
 import { countSince, pruneRateEvents, record, sinceLast, take } from '@/lib/server/rateLimit';
 import { ipKey, isSameOrigin } from '@/lib/server/request';
 import { UPLOAD_BUSY_MESSAGE, reserveUpload } from '@/lib/server/uploadGate';
@@ -79,11 +80,17 @@ export async function POST(req: Request) {
       }
     }
 
+    let id: number;
     try {
-      await saveInquiry({ board, fd, files, ipHash: ip });
+      id = await saveInquiry({ board, fd, files, ipHash: ip });
     } catch (err) {
       console.error('[inquiry] save failed', err);
       return fail('일시적인 오류로 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.', 500);
+    }
+    // 견적문의 알림 메일 — 응답을 보낸 뒤 발송(after)해서 고객이 메일 서버를 기다리지 않게. 실패해도 등록은 그대로
+    if (board === 'quote') {
+      const origin = new URL(req.url).origin;
+      after(() => notifyNewInquiry({ board, id, fd, origin }).catch((err) => console.error('[inquiry] notify mail failed', err)));
     }
     record(`quote-ok:${ip}`);
     pruneRateEvents();

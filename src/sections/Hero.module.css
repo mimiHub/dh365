@@ -86,6 +86,29 @@
   .dimLabel { opacity: 1; }
 }
 
+/* ── 신제품 슬라이드: 상세도를 청사진처럼 ──
+   흰 바탕 도면을 invert로 검은 바탕·흰 선으로 바꾸고 screen 합성 → 검은 바탕은 사라지고 선만 남음.
+   천천히 위에서 아래로 드러나며(clip-path) '도면이 그려지는' 느낌 */
+.blueprintWrap { position: absolute; inset: 0; }
+.blueprint { position: absolute; top: 12%; right: 7%; width: 40%; max-width: 640px; aspect-ratio: 1400 / 1680; }
+.blueprint::before { content: ""; position: absolute; inset: -14% -12%; background-image:
+  linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 40px 40px; mask-image: radial-gradient(closest-side, #000 45%, transparent); animation: fadeIn 1.2s ease both; }
+.blueprint img { position: relative; width: 100%; height: 100%; object-fit: contain; filter: invert(1) brightness(1.15); mix-blend-mode: screen; opacity: .85;
+  clip-path: inset(0 0 100% 0); animation: drawDown 2.4s cubic-bezier(.65,0,.35,1) .3s forwards; }
+@keyframes drawDown { to { clip-path: inset(0 0 0 0); } }
+.badge { display: inline-block; margin-right: var(--space-3); padding: 3px 10px; border-radius: var(--radius-pill); background: var(--accent); font-size: 12px; line-height: 18px; font-weight: 700; letter-spacing: .12em; color: #ffffff; vertical-align: 1px; }
+/* 흐리게 할 때 opacity는 img에 — 부모(.blueprint)에 주면 합성 그룹이 따로 생겨 screen 합성이 안 먹고 검은 상자가 보임 */
+@media (max-width: 1024px) { .blueprint { width: 52%; right: 4%; top: calc(72px + var(--space-8)); } .blueprint img { opacity: .5; } }
+/* 모바일: 헤더(72px) 아래 ~ 글 블록 위 사이를 채우고, 그림은 그 안 가운데 (object-fit: contain) (2026-12-07) */
+@media (max-width: 767px) {
+  .blueprint { top: calc(72px + var(--space-6)); bottom: calc(470px + var(--space-4)); right: var(--gutter); left: var(--gutter); width: auto; max-width: none; aspect-ratio: auto; }
+  .blueprint img { opacity: .45; }
+  .blueprint::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .blueprint img { animation: none; clip-path: none; } }
+
 .inner { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 120px; }
 
 .slide { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 200px; max-width: 760px; opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility .8s; }
@@ -131,7 +154,10 @@
   /* 모바일: 글 블록이 아래에서 위로 쌓여 화면 높이가 낮을수록 위로 올라옴 → 도면은 헤더 바로 아래에 두고
      '남는 높이'만큼만 크게. 글 시작 위치 ≈ 화면 높이 − 450px, 도면 아래 치수선·라벨 ≈ 60px 이므로
      도면 높이 = 100svh − 600px 정도, 너비 = 높이 × 1.41(12,000 : 8,500 비율). 최대 58vw */
-  .spec { top: 84px; right: calc(var(--gutter) + 36px); width: min(58vw, calc((100svh - 600px) * 1.41)); }
+  /* 2026-12-07: 가운데 정렬 + 헤더(72px)와 글 블록(화면 아래 ≈470px) 사이 빈 공간의 세로 가운데에 놓음
+     left·right·margin auto로 가로 가운데 — 오른쪽 세로 치수(8,500) 자리만큼 right를 더 비워 치수까지 포함해 가운데로 보이게 */
+  .spec { --w: min(68vw, calc((100svh - 610px) * 1.41)); left: 0; right: 40px; margin-inline: auto; width: var(--w);
+    top: max(88px, calc((100svh - 470px + 72px - var(--w) / 1.41 - 44px) / 2)); }
   .dimLabel { font-size: 13px; }
   .dimW { bottom: -32px; } .dimH { right: -28px; }
   .dimH .dimLabel { left: 8px; }
@@ -139,5 +165,7 @@
 /* 아주 낮은 화면(가로 모드·작은 폰)은 도면 들어갈 높이가 없음 → 글 뒤의 옅은 배경 무늬로만 (치수선 숨김) */
 @media (max-width: 767px) and (max-height: 680px) {
   .spec { top: 84px; right: 6%; width: 72vw; opacity: .18; }
+  .blueprint { bottom: 30%; }
+  .blueprint img { opacity: .18; }
   .dimW, .dimH { display: none; }
 }

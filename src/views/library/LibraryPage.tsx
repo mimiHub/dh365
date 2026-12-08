@@ -54,7 +54,7 @@ export function LibraryPage({ category, items, counts }: { category: LibraryKey;
                 ) : undefined,
               })}
               columns={[
-                { key: 'no', header: '번호', width: 96, cell: (it) => it.id, mobile: 'meta' },
+                { key: 'no', header: '번호', width: 96, cell: (it) => it.no, mobile: 'meta' },
                 { key: 'title', header: '제목', cell: () => null },
                 { key: 'date', header: '등록일', width: 130, cell: (it) => formatNoticeDate(it.createdAt), mobile: 'meta' },
                 { key: 'views', header: '조회', width: 100, cell: (it) => it.views.toLocaleString(), mobile: 'meta' },

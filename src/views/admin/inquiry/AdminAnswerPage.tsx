@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { AdminShell, Alert, PageHeader, Panel, RichEditor } from '@/components/admin';
+import { AdminShell, PageHeader, Panel, RichEditor, DetailActions, Toast } from '@/components/admin';
 import { Button } from '@/components/ui';
 import type { AdminInquiry } from '@/lib/inquiry/adminTypes';
 import { InquiryStatusChip } from '@/views/quote/InquiryStatusChip';
@@ -36,10 +36,15 @@ export function AdminAnswerPage({ board, item, user }: { board: AdminBoard; item
   };
 
   return (
-    <AdminShell menu={ADMIN_MENU} current={board.key} user={user} onLogout={() => startLogout(() => logout())}>
+    <AdminShell
+      menu={ADMIN_MENU}
+      current={board.key}
+      user={user}
+      onLogout={() => startLogout(() => logout())}
+      title={editing ? '답변 수정' : '답변달기'}
+      crumb={['문의 관리', board.title, `${item.id}번`, editing ? '답변 수정' : '답변달기']}
+    >
       <PageHeader
-        breadcrumb={['문의 관리', board.title, `${item.id}번`, editing ? '답변 수정' : '답변달기']}
-        title={editing ? '답변 수정' : '답변달기'}
         desc={
           <span className={s.headMeta}>
             <InquiryStatusChip status={item.status} />
@@ -49,9 +54,9 @@ export function AdminAnswerPage({ board, item, user }: { board: AdminBoard; item
       />
 
       {error && (
-        <Alert tone="danger" onClose={() => setError('')}>
+        <Toast tone="danger" onClose={() => setError('')}>
           {error}
-        </Alert>
+        </Toast>
       )}
 
       <div className={s.stack}>
@@ -61,12 +66,14 @@ export function AdminAnswerPage({ board, item, user }: { board: AdminBoard; item
 
         <Panel title="답변" desc="고객이 비밀번호로 글을 열면 이 답변이 보입니다.">
           <RichEditor label="답변 내용" initialHtml={item.answer ?? ''} onChange={setHtml} placeholder="답변 내용을 입력하세요" disabled={saving} />
-          <div className={s.editorActions}>
-            <Button variant="secondary" href={detailPath}>취소</Button>
+          <DetailActions>
+            <Button variant="secondary" href={detailPath}>
+              취소
+            </Button>
             <Button variant="solid" onClick={save} disabled={saving} aria-busy={saving}>
               {saving ? '저장 중…' : editing ? '답변 수정' : '답변 저장'}
             </Button>
-          </div>
+          </DetailActions>
         </Panel>
       </div>
     </AdminShell>

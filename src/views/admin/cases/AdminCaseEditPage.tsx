@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition, type ChangeEvent, type DragEvent } from 'react';
 import { useNavigate } from '@/lib/router';
-import { AdminShell, Alert, ConfirmDialog, Field, PageHeader, Panel, Select, Sortable, Switch, TextInput } from '@/components/admin';
+import { AdminShell, ConfirmDialog, DeleteButton, Field, Panel, Select, Sortable, HeadSwitch, TextInput, DetailActions, Toast } from '@/components/admin';
 import { Button, Icon, cx } from '@/components/ui';
 import {
   ADMIN_CASES_PATH,
@@ -154,27 +154,32 @@ export function AdminCaseEditPage({ item, category, user }: { item?: CaseItem; c
   };
 
   return (
-    <AdminShell menu={ADMIN_MENU} current="cases" user={user} onLogout={() => startLogout(() => logout())}>
-      <PageHeader
-        breadcrumb={['게시판 관리', '시공사례', editing ? `${item.id}번 수정` : '등록']}
-        title={editing ? '시공사례 수정' : '시공사례 등록'}
-        actions={
-          editing && !item.hidden ? (
-            <a className={s.siteLink} href={casesPath(item.category)} target="_blank" rel="noopener noreferrer">
-              고객 화면에서 보기
-            </a>
-          ) : undefined
-        }
-      />
-
+    <AdminShell
+      menu={ADMIN_MENU}
+      current="cases"
+      user={user}
+      onLogout={() => startLogout(() => logout())}
+      title={editing ? '시공사례 수정' : '시공사례 등록'}
+      crumb={['게시판 관리', '시공사례', editing ? `${item.id}번 수정` : '등록']}
+      actions={
+        editing && !item.hidden ? (
+          <a className={s.siteLink} href={casesPath(item.category)} target="_blank" rel="noopener noreferrer">
+            고객 화면에서 보기
+          </a>
+        ) : undefined
+      }
+    >
       {error && (
-        <Alert tone="danger" onClose={() => setError('')}>
+        <Toast tone="danger" onClose={() => setError('')}>
           {error}
-        </Alert>
+        </Toast>
       )}
 
       <div className={s.stack}>
-        <Panel title="기본 정보">
+        <Panel
+          title="기본 정보"
+          actions={<HeadSwitch label="화면 노출" tip="끄면 고객 시공사례 목록과 메인 화면에 보이지 않습니다." checked={!hidden} onChange={(on) => setHidden(!on)} disabled={saving} />}
+        >
           <div className={s.form}>
             <Field label="분류" required>
               <Select value={cat} onChange={(e) => setCat(e.target.value)} placeholder="분류 선택" options={CATEGORY_OPTIONS} disabled={saving} />
@@ -182,10 +187,6 @@ export function AdminCaseEditPage({ item, category, user }: { item?: CaseItem; c
             <Field label="현장명" required>
               <TextInput value={title} onChange={(e) => setTitle(e.target.value)} maxLength={CASE_LIMITS.title} placeholder="예) 인천남동물류센터 하역장 스크린방화셔터" disabled={saving} />
             </Field>
-            <div className={s.switchRow}>
-              <Switch label="화면 노출" checked={!hidden} onChange={(on) => setHidden(!on)} disabled={saving} />
-              <span className={s.muted}>끄면 고객 시공사례 목록과 메인 화면에 보이지 않습니다.</span>
-            </div>
           </div>
         </Panel>
 
@@ -255,19 +256,15 @@ export function AdminCaseEditPage({ item, category, user }: { item?: CaseItem; c
           {editing && <p className={s.note}>지운 사진은 [수정]을 눌러 저장할 때 완전히 삭제됩니다.</p>}
         </Panel>
 
-        <div className={s.editorActions}>
-          {editing && (
-            <Button variant="danger" className={s.deleteBtn} onClick={() => setConfirm(true)} disabled={busy}>
-              삭제
-            </Button>
-          )}
+        <DetailActions>
+          {editing && <DeleteButton onClick={() => setConfirm(true)} disabled={busy} />}
           <Button variant="secondary" href={listTo}>
             취소
           </Button>
           <Button variant="solid" onClick={save} disabled={busy} aria-busy={busy}>
             {saving ? '저장 중…' : uploading ? '사진 올리는 중…' : editing ? '수정' : '등록'}
           </Button>
-        </div>
+        </DetailActions>
       </div>
 
       {item && (
@@ -275,7 +272,11 @@ export function AdminCaseEditPage({ item, category, user }: { item?: CaseItem; c
           open={confirm}
           tone="danger"
           title="시공사례를 삭제할까요?"
-          message={<>「{item.title}」 사례와 사진 {item.images.length}장이 모두 삭제되며 되돌릴 수 없습니다.</>}
+          message={
+            <>
+              「{item.title}」 사례와 사진 {item.images.length}장이 모두 삭제되며 되돌릴 수 없습니다.
+            </>
+          }
           confirmLabel="삭제"
           onConfirm={onDelete}
           onCancel={() => setConfirm(false)}

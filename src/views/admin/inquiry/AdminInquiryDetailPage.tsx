@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useNavigate, useSearchParams } from '@/lib/router';
-import { AdminShell, Alert, ConfirmDialog, PageHeader, Panel } from '@/components/admin';
+import { AdminShell, ConfirmDialog, PageHeader, Panel, DeleteButton, DetailActions, Toast } from '@/components/admin';
 import { Button, Icon } from '@/components/ui';
 import { RichContent } from '@/components/page';
 import type { AdminInquiry } from '@/lib/inquiry/adminTypes';
@@ -51,40 +51,26 @@ export function AdminInquiryDetailPage({ board, item, user }: { board: AdminBoar
   const answerPath = `${board.path}/${item.id}/answer`;
 
   return (
-    <AdminShell menu={ADMIN_MENU} current={board.key} user={user} onLogout={() => startLogout(() => logout())}>
+    <AdminShell menu={ADMIN_MENU} current={board.key} user={user} onLogout={() => startLogout(() => logout())} title={board.title} crumb={['문의 관리', board.title, `${item.id}번`]}>
       <PageHeader
-        breadcrumb={['문의 관리', board.title, `${item.id}번`]}
         title={item.title}
         desc={
           <span className={s.headMeta}>
             <InquiryStatusChip status={item.status} />
-            <span>No. {item.id}</span>
+            <span>글번호 {item.id}</span>
           </span>
-        }
-        actions={
-          <>
-            <Button variant="secondary" size="sm" href={board.path}>목록</Button>
-            <Button variant="danger" size="sm" onClick={() => setConfirm(true)} disabled={deleting}>
-              <Icon name="trash" size={16} />
-              {deleting ? '삭제 중…' : '삭제'}
-            </Button>
-            <Button variant="solid" size="sm" href={answerPath}>
-              <Icon name="pencil" size={16} />
-              {item.answer ? '답변 수정' : '답변달기'}
-            </Button>
-          </>
         }
       />
 
       {saved && (
-        <Alert tone="success" onClose={() => navigate(`${board.path}/${item.id}`, { replace: true })}>
+        <Toast tone="success" onClose={() => navigate(`${board.path}/${item.id}`, { replace: true })}>
           답변을 저장했습니다. 고객이 비밀번호로 글을 열면 답변을 볼 수 있습니다.
-        </Alert>
+        </Toast>
       )}
       {error && (
-        <Alert tone="danger" onClose={() => setError('')}>
+        <Toast tone="danger" onClose={() => setError('')}>
           {error}
-        </Alert>
+        </Toast>
       )}
 
       <div className={s.stack}>
@@ -125,7 +111,9 @@ export function AdminInquiryDetailPage({ board, item, user }: { board: AdminBoar
                 {[...images, ...videos].map((f) => (
                   <li key={f.id}>
                     <Icon name={f.kind === 'video' ? 'video' : 'image'} size={16} />
-                    <a href={`/admin/files/${f.id}`} download>{f.name}</a>
+                    <a href={`/admin/files/${f.id}`} download>
+                      {f.name}
+                    </a>
                     <span className={s.muted}>{formatBytes(f.size)}</span>
                   </li>
                 ))}
@@ -146,6 +134,19 @@ export function AdminInquiryDetailPage({ board, item, user }: { board: AdminBoar
           {item.answer ? <RichContent html={item.answer} /> : <p className={s.muted}>아직 답변이 없습니다.</p>}
         </Panel>
       </div>
+
+      <DetailActions>
+        <DeleteButton onClick={() => setConfirm(true)} disabled={deleting}>
+          {deleting ? '삭제 중…' : '삭제'}
+        </DeleteButton>
+        <Button variant="secondary" href={board.path}>
+          목록
+        </Button>
+        <Button variant="solid" href={answerPath}>
+          <Icon name="pencil" size={16} />
+          {item.answer ? '답변 수정' : '답변달기'}
+        </Button>
+      </DetailActions>
 
       <ConfirmDialog
         open={confirm}

@@ -11,9 +11,10 @@ interface Props {
   /**
    * 안쪽 여백
    * - md   : 기본 (폼·글)
+   * - sm   : 촘촘하게 (대시보드 — 한 화면에 다 들어가게)
    * - none : 표처럼 가장자리까지 채울 때 (DataTable)
    */
-  padding?: 'md' | 'none';
+  padding?: 'md' | 'sm' | 'none';
   className?: string;
 }
 
@@ -21,7 +22,7 @@ interface Props {
 export function Panel({ title, desc, actions, children, padding = 'md', className }: Props) {
   const id = useId();
   return (
-    <section className={cx(s.panel, className)} aria-labelledby={title ? id : undefined}>
+    <section className={cx(s.panel, padding === 'none' && s.flat, padding === 'sm' && s.sm, className)} aria-labelledby={title ? id : undefined}>
       {(title || actions) && (
         <div className={s.head}>
           <div>
@@ -31,7 +32,7 @@ export function Panel({ title, desc, actions, children, padding = 'md', classNam
           {actions && <div className={s.actions}>{actions}</div>}
         </div>
       )}
-      <div className={cx(padding === 'md' && s.body)}>{children}</div>
+      <div className={cx(padding !== 'none' && s.body)}>{children}</div>
     </section>
   );
 }

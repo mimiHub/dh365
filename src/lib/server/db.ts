@@ -115,6 +115,19 @@ function migrate(db: Database.Database) {
   // 담당자 답변 (관리자 화면에서 저장 — 2026-11-25 추가)
   if (!inquiry.has('answer')) db.exec('ALTER TABLE inquiries ADD COLUMN answer TEXT');
   if (!inquiry.has('answered_at')) db.exec('ALTER TABLE inquiries ADD COLUMN answered_at INTEGER');
+  // 로그인 세션 버전 — 비밀번호를 바꾸면 1 올려서 그 전에 발급한 로그인 쿠키를 모두 무효로 (2026-12-08 추가)
+  if (!cols('admins').has('session_version')) db.exec('ALTER TABLE admins ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0');
+  // 로그아웃한 쿠키 목록(만료 전까지) · 서버 비밀값 (2026-12-08 추가)
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS revoked_sessions (
+      token_hash TEXT PRIMARY KEY,
+      expires_at INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS app_secrets (
+      key TEXT PRIMARY KEY,
+      value TEXT NOT NULL
+    );
+  `);
 }
 
 /**

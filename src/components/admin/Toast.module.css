@@ -1,0 +1,18 @@
+/* 토스트 — 화면 하단 가운데, 어두운 네이비 바탕. 여러 개면 위로 쌓임 */
+.stack { position: fixed; left: 50%; bottom: var(--space-6); z-index: 1100; display: flex; flex-direction: column-reverse; align-items: center; gap: var(--space-2); width: max-content; max-width: calc(100vw - 32px); transform: translateX(-50%); pointer-events: none; }
+.toast { display: flex; align-items: center; gap: var(--space-3); min-height: 48px; max-width: 520px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); border-radius: var(--radius-md); background: #0f1d3a; color: #ffffff; font-size: 14px; line-height: 22px; box-shadow: 0 2px 6px rgba(10, 42, 102, .18), 0 14px 32px rgba(10, 42, 102, .32); pointer-events: auto; animation: toastIn .22s cubic-bezier(.22, 1, .36, 1); }
+.icon { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #ffffff; }
+.success .icon { background: var(--accent); }
+.info .icon { background: rgba(255, 255, 255, .18); }
+.danger .icon { background: var(--fire); }
+.body { flex: 1; min-width: 0; word-break: keep-all; }
+.close { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--radius-sm); background: none; color: rgba(255, 255, 255, .6); cursor: pointer; }
+.close:hover { background: rgba(255, 255, 255, .12); color: #ffffff; }
+.close:focus-visible { outline: 2px solid #8fbdf7; outline-offset: -2px; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px); } }
+
+@media (max-width: 767px) {
+  .stack { bottom: var(--space-4); width: calc(100vw - 32px); }
+  .toast { width: 100%; max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
