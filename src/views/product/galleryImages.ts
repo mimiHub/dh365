@@ -73,6 +73,8 @@ export const PRODUCT_GALLERY: Partial<Record<string, GalleryImage[]>> = {
     { src: waveImg, alt: '상가 전면 웨이브셔터' },
     { src: wave2Img, alt: '매장 안에서 본 웨이브셔터' },
   ],
+  // 알루미늄 방범셔터 — 실제 시공 사진이 없어 알루미늄셔터 참고 사진을 임시로 씀 → 받으면 교체 (2026-12-08)
+  'al-security': [{ src: '/images/card-aluminum-shutter.jpg', alt: '알루미늄 슬랫 셔터 (참고 사진)' }],
   'speed-door': [
     { src: speedDoorRedImg, alt: '스피드도어 정면' },
     { src: speedDoorImg, alt: '물류센터 외벽 스피드도어' },

@@ -172,16 +172,23 @@ export const PRODUCT_CATEGORIES: CategoryInfo[] = [
   }),
   withGroups({
     key: 'insulated-wind',
-    label: '단열내풍압셔터',
+    label: '단열/내풍압셔터',
     labelEn: 'Insulated Wind Shutter',
     summary: '강풍을 견디고 열을 지키는 단열·내풍압 셔터',
     highlight: '*강풍을 견디는 내풍압*과 *우레탄 단열*을 현장에 맞게 골라 적용합니다.',
+    // 2026-12-08 고객 요청으로 하위 메뉴 4개: 단열 / 스틸단열 / 내풍압 / 단열내풍압
     groups: [
       {
-        key: 'insulated-wind',
-        label: '단열내풍압셔터',
-        highlight: '알루미늄보다 *경제적인 스틸 단열내풍압셔터*와, *50m/s 내풍압*의 알루미늄 단열내풍압셔터입니다.',
-        slugs: ['steel-wind-insulated', 'al-wind-insulated'],
+        key: 'insulated',
+        label: '단열셔터',
+        highlight: '우레탄을 충진한 슬랫으로 *열관류율 1.233W/㎡K*, *기밀성 1등급*을 확인받은 단열셔터입니다.',
+        slugs: ['al-insulated'],
+      },
+      {
+        key: 'steel-insulated',
+        label: '스틸단열셔터',
+        highlight: '알루미늄보다 *부식에 강하고 경제적인 이중스틸* 슬랫에 *단열·50m/s 내풍압*을 함께 담았습니다.',
+        slugs: ['steel-wind-insulated'],
       },
       {
         key: 'wind',
@@ -190,10 +197,10 @@ export const PRODUCT_CATEGORIES: CategoryInfo[] = [
         slugs: ['al-wind'],
       },
       {
-        key: 'insulated',
-        label: '단열셔터',
-        highlight: '우레탄을 충진한 슬랫으로 *열관류율 1.233W/㎡K*, *기밀성 1등급*을 확인받은 단열셔터입니다.',
-        slugs: ['al-insulated'],
+        key: 'insulated-wind',
+        label: '단열내풍압셔터',
+        highlight: '우레탄 충진 슬랫에 윈드락을 더해 *단열*과 *50m/s 내풍압*을 함께 갖춘 알루미늄 셔터입니다.',
+        slugs: ['al-wind-insulated'],
       },
     ],
   }),
@@ -201,20 +208,39 @@ export const PRODUCT_CATEGORIES: CategoryInfo[] = [
     key: 'security',
     label: '방범셔터',
     labelEn: 'Security Shutter',
-    summary: '알루미늄·스텐, 매장과 출입구를 지키는 방범셔터',
-    highlight: '*알루미늄*과 *스테인리스* 방범셔터로 침입은 막고, 매장 안은 보여줍니다.',
+    summary: '파이프·웨이브·스텐·알루미늄, 매장과 출입구를 지키는 방범셔터',
+    highlight: '*스테인리스*와 *알루미늄* 방범셔터로 침입은 막고, 매장 안은 보여줍니다.',
+    // 2026-12-08 고객 요청으로 하위 메뉴 5개: 싱글파이프 / 이중파이프 / 웨이브방범 / 스텐방범(판형) / 알루미늄
     groups: [
       {
-        key: 'aluminum',
-        label: '알루미늄',
+        key: 'pipe-single',
+        label: '싱글파이프',
+        highlight: '부식에 강한 *스테인리스 파이프*로, 닫혀 있어도 *안이 보이는* 방범셔터입니다.',
+        slugs: ['pipe-single'],
+      },
+      {
+        key: 'pipe-double',
+        label: '이중파이프',
+        highlight: '수직으로 올라가 겹쳐지는 *이중 스텐파이프*로, *작은 박스 공간*에도 설치합니다.',
+        slugs: ['pipe-double'],
+      },
+      {
+        key: 'wave',
+        label: '웨이브방범',
         highlight: '물결형 그물망으로 *침입은 막고*, 매장 안은 *보여주는* 방범셔터입니다.',
         slugs: ['wave'],
       },
       {
-        key: 'stainless',
-        label: '스텐',
-        highlight: '부식에 강한 *스테인리스 파이프·판*으로 습기·염분이 많은 곳까지 지키는 방범셔터입니다.',
-        slugs: ['pipe-single', 'pipe-double', 'steel-security'],
+        key: 'stainless-plate',
+        label: '스텐방범(판형)',
+        highlight: '*스테인리스 판* 슬랫으로 방범과 방화를 *셔터 하나*로 해결합니다.',
+        slugs: ['steel-security'],
+      },
+      {
+        key: 'aluminum',
+        label: '알루미늄',
+        highlight: '가볍고 녹이 잘 슬지 않는 *알루미늄 슬랫* 방범셔터입니다.',
+        slugs: ['al-security'],
       },
     ],
   }),
@@ -241,7 +267,7 @@ export const LEGACY_CATEGORY: Record<string, { category: ProductCategory; slug: 
   screen: { category: 'fire', slug: 'screen' },
   steel: { category: 'fire', slug: 'steel' },
   new: { category: 'fire', slug: 'composite' },
-  aluminum: { category: 'security', slug: 'wave' },
+  aluminum: { category: 'security', slug: 'al-security' },
 };
 
 /** 제품별 시공사례 분류 (/cases/:key) — 제품소개에서 '시공사례 보기'로 연결. 사례가 없는 제품은 넣지 않음 */
@@ -255,6 +281,7 @@ export const CASE_CATEGORY_OF: Partial<Record<string, string>> = {
   'pipe-double': 'security',
   'steel-security': 'security',
   wave: 'security',
+  'al-security': 'security',
 };
 
 /**
@@ -695,6 +722,23 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
     ],
     uses: ['상가·점포', '고급주택', '빌딩 로비'],
     specs: [{ label: '웨이브 파이프', value: 'Ø13.8' }],
+  },
+  {
+    // 2026-12-08 방범셔터 하위 메뉴 「알루미늄」 추가 — 카탈로그 자료가 없어 문구는 모두 [가안]
+    slug: 'al-security',
+    category: 'security',
+    name: '알루미늄 방범셔터',
+    nameEn: 'Aluminum Security Shutter',
+    summary: '가볍고 녹이 잘 슬지 않는 알루미늄 슬랫 방범셔터',
+    intro: '알루미늄 슬랫으로 만든 방범셔터입니다. 철재보다 가벼워 부드럽게 여닫히고, 녹이 잘 슬지 않아 상가·점포와 건물 출입구에 두루 씁니다.',
+    features: [
+      { title: '가벼운 개폐', body: '알루미늄 슬랫이라 가볍고 개폐 소음이 적습니다.' },
+      { title: '내부식성', body: '녹이 잘 슬지 않아 오래 깔끔하게 씁니다.' },
+      { title: '깔끔한 외관', body: '매끈한 슬랫 표면이 건물 외관과 잘 어울립니다.' },
+    ],
+    uses: ['상가·점포', '사무실·건물 출입구', '창고 출입구'],
+    specs: [],
+    todo: ['카탈로그 자료 없음 — 슬랫 규격(두께·폭)·최대 사이즈·사진·특징 확인 필요 (요약·소개·특징 모두 [가안])'],
   },
 
   // ─────────────────────────── 스피드도어 · 오버헤드도어 ───────────────────────────

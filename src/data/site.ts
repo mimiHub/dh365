@@ -19,12 +19,12 @@ export const NAV: NavItem[] = [
     ],
   },
   {
-    // 2026-12-04 고객 요청으로 재편: 방화셔터(스크린·철재·복합) / 단열내풍압셔터(내풍압 포함) / 방범셔터(알루미늄·스텐) / 스피드도어 / 오버헤드도어
+    // 2026-12-04 고객 요청으로 재편: 방화셔터(스크린·철재·복합) / 단열/내풍압셔터 / 방범셔터 / 스피드도어 / 오버헤드도어 (2026-12-08 하위 메뉴 변경)
     label: '제품소개',
     href: '/products/fire',
     children: [
       { label: '방화셔터', href: '/products/fire' },
-      { label: '단열내풍압셔터', href: '/products/insulated-wind' },
+      { label: '단열/내풍압셔터', href: '/products/insulated-wind' },
       { label: '방범셔터', href: '/products/security' },
       { label: '스피드도어', href: '/products/speed-door' },
       { label: '오버헤드도어', href: '/products/overhead-door' },
