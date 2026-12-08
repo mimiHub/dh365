@@ -1205,8 +1205,9 @@ function ComponentsBlock({ product: p }: { product: ProductDetail }) {
         <div key={gi} className={s.componentGroup}>
           {g.title && <h4 className={s.componentGroupTitle}>{g.title}</h4>}
           <ul className={cx(s.components, g.items.length >= 4 && s.componentsFour)}>
-            {g.items.map((c) => (
-              <li key={c.nameEn + c.name} className={cx(s.component, c.img?.wide && s.componentWide)}>
+            {g.items.map((c, ci) => (
+              // 같은 이름의 부품이 두 번 나올 수 있어(내풍압 가이드레일 2종) 순번을 함께 키로
+              <li key={`${ci}-${c.nameEn}`} className={cx(s.component, c.img?.wide && s.componentWide)}>
                 <Media className={cx(s.componentImg, c.img?.cover && s.componentImgCover)} src={c.img?.src} alt={`${p.name} ${c.name}`} label={`IMAGE — ${c.nameEn}`} />
                 <div className={s.componentText}>
                   <p className={s.componentEn}>{c.nameEn}</p>
@@ -1625,6 +1626,7 @@ function SpecSlatBlock({ product: p }: { product: ProductDetail }) {
               <SlatTable group={g} />
             </div>
           ))}
+          {p.performance && <PerformanceTable product={p} />}
         </div>
         <div className={s.specSlatImgs}>
           {groups.map((g, i) => (
@@ -1633,6 +1635,41 @@ function SpecSlatBlock({ product: p }: { product: ProductDetail }) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** 슬랫별 시험성적 — 내풍압·열관류율·기밀성 (슬랫이 행). 해당 없는 칸은 '—' */
+function PerformanceTable({ product: p }: { product: ProductDetail }) {
+  const rows = p.performance!;
+  const cols = [
+    { key: 'wind', label: '내풍압' },
+    { key: 'uValue', label: '열관류율' },
+    { key: 'airtight', label: '기밀성' },
+  ] as const;
+  const shown = cols.filter((c) => rows.some((r) => r[c.key]));
+  return (
+    <div className={s.specSlatGroup}>
+      <h4 className={s.specSlatHead}>
+        슬랫별 시험성적 <span>PERFORMANCE</span>
+      </h4>
+      <table className={cx(s.slatTable, s.perfTable)}>
+        <caption className="sr-only">{p.name} 슬랫별 {shown.map((c) => c.label).join('·')} 시험 결과</caption>
+        <thead>
+          <tr>
+            <th scope="col">슬랫</th>
+            {shown.map((c) => <th key={c.key} scope="col">{c.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.slat}>
+              <th scope="row">{r.slat}</th>
+              {shown.map((c) => <td key={c.key}>{r[c.key] ?? '—'}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

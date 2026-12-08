@@ -563,6 +563,9 @@
 .specSlatHead { display: flex; align-items: baseline; gap: var(--space-2); font-size: 18px; line-height: 28px; font-weight: 700; }
 .specSlatHead span { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--accent-text); }
 .specSlatGroup .slatTable { margin-top: var(--space-4); }
+/* 슬랫별 시험성적 — 슬랫 이름 칸이 길어 넓게, 모바일은 글자 작게 */
+.specSlatGroup .slatTable.perfTable tbody th, .specSlatGroup .slatTable.perfTable thead th:first-child { width: 40%; text-align: left; padding-left: var(--space-4); }
+@media (max-width: 767px) { .perfTable { font-size: 13px; line-height: 20px; } .specSlatGroup .slatTable.perfTable tbody th { padding-left: var(--space-2); } }
 /* 위 사양표와 첫 열(항목명) 폭을 같게 → 두 표의 세로 구분선이 한 줄로 맞음 */
 .specSlatGroup .slatTable thead th:first-child, .specSlatGroup .slatTable tbody th { width: 140px; }
 .specSlatImgs { display: flex; flex-direction: column; gap: var(--space-4); }

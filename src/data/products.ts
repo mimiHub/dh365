@@ -98,6 +98,8 @@ export interface ProductDetail {
   production?: { title: string; body: string; steps?: { title: string; body: string }[] };
   /** 슬랫 계열별 두께 비교표 — 계열마다 [사진 + 두께별 전체두께·피치 표] (사진은 ProductPage의 SLAT_GROUP_IMAGES, 같은 순서) */
   slatGroups?: { name: string; nameEn: string; body: string; rows: { thickness: string; total: string; pitch: string }[] }[];
+  /** 슬랫별 시험성적 — 내풍압(m/s)·열관류율·기밀성. 출처: 대한방화 단가표의 시험성적서 스펙 (2026-12-08). 값이 없는 칸은 '—' */
+  performance?: { slat: string; wind?: string; uValue?: string; airtight?: string }[];
   /** 개폐 방식 — 헤드룸(천장 여유 공간)에 따라 고르는 타입 (그림은 OPEN_TYPE_IMAGES, 같은 순서) */
   openTypes?: { name: string; nameEn: string; headroom: string; body: string }[];
   /** 작동 순서 — 도면 자리에 [셔터+방화문 그림 + 단계 선택]으로 표시 (복합셔터). 그림 상태는 단계 순서로 정해짐: 평상시·감지·닫힘·대피 */
@@ -516,6 +518,11 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
       { label: '슬랫 (16mm형)', value: 'Pitch 72mm, AL 0.8T / 1.2T × 16mm AL6063 이중압출물(우레탄 충진)' },
       { label: '가이드레일', value: 'SUS 1.2T H/L' },
       { label: '하단', value: 'I BAR (16mm형 I 또는 T BAR)' },
+      { label: '색상', value: '기본 회색·백색·아이보리 / 지정색 분체도장, 불소수지 도장(폭 8m 미만) 가능' },
+    ],
+    performance: [
+      { slat: 'AL 1.2T × 20mm 단열', uValue: '0.692 W/㎡K', airtight: '1등급' },
+      { slat: 'AL 1.0T × 28mm 단열', uValue: '1.233 W/㎡K', airtight: '1등급' },
     ],
     // 슬랫 2종: 카탈로그 p.14 「AL. 열관류율셔터」(28mm) + p.16 「AL. 압출(단열)셔터」(16mm)
     // p.16 도면의 슬랫 표기가 "AL 1.2T (이중압출, 우레탄 충진)"이라 단열셔터의 16mm형으로 묶음
@@ -567,10 +574,10 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
     name: '내풍압셔터',
     nameEn: 'AL. Wind Resistant Shutter',
     model: 'DOORS-4000',
-    summary: '45~50m/s 강풍을 견디는 윈드락 알루미늄셔터',
+    summary: '최대 57m/s 강풍을 견디는 윈드락 알루미늄셔터',
     // 출처: 카탈로그 p.15 + 협업 업체 「AL. 내풍압셔터」 상세 페이지(특징·제품구성요소)
     intro:
-      '이중압출 슬랫과 윈드락, AL 내풍압 가이드레일로 45~50m/s의 풍압을 견디도록 설계한 알루미늄셔터입니다. 강한 역풍에도 정상 작동 상태를 유지하고, 악천후로부터 시설과 장비를 보호합니다.',
+      '이중압출 슬랫과 윈드락, AL 내풍압 가이드레일로 45~57m/s의 풍압을 견디도록 설계한 알루미늄셔터입니다. 강한 역풍에도 정상 작동 상태를 유지하고, 악천후로부터 시설과 장비를 보호합니다.',
     features: [
       { title: '뛰어난 복원력', body: '부드럽게 열리고 멈추며 소음이 적고, 철제보다 풍압에 의한 복원력이 뛰어납니다.' },
       { title: '초대형 내풍압셔터 제작', body: '윈드락을 장착해 강한 풍압을 견디며, 최대 14m까지 초대형으로 제작할 수 있습니다.' },
@@ -579,11 +586,16 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
     uses: ['발전소', '공장·기계반입실', '대형 물류창고·물류센터', '남부지방·해안가', '군부대', '백화점·상가·차고'],
     specs: [
       { label: '슬랫', value: 'Pitch 72mm, 1.2T × 16mm AL6063 이중압출물' },
-      { label: '가이드레일', value: '150 × 5T AL6063 이중압출물' },
+      { label: '가이드레일', value: '150 × 5T AL6063 이중압출물 (16·20mm 슬랫) / 130 × 4T (20mm 슬랫)' },
       { label: '윈드락', value: 'AL6063 BEARING TYPE (10단마다 체결)' },
       { label: '하단', value: 'I BAR' },
       { label: '셔터박스', value: '600 ~ VAR.' },
       { label: '최대 크기', value: '폭 14m × 높이 12m (초대형 제작)' },
+      { label: '색상', value: '기본 회색·백색·아이보리 / 지정색 분체도장, 불소수지 도장(폭 8m 미만) 가능' },
+    ],
+    performance: [
+      { slat: 'AL 1.2T × 16mm 내풍압', wind: '45 m/s' },
+      { slat: 'AL 1.3T × 16mm 내풍압', wind: '57 m/s', airtight: '1등급' },
     ],
     // 슬랫 종류: 협업 업체 「SLAT의 종류」 — 이중압출 × 두께 3종 (단열 슬랫은 내풍압단열셔터로)
     slatGroups: [
@@ -601,12 +613,12 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
     // 셔터의 구성: 협업 업체 「제품구성요소 > 셔터의 구성」 (3묶음 × 4) — 내풍압단열셔터와 공통
     componentsHead: { en: 'SHUTTER PARTS', title: '셔터의 구성' },
     components: WIND_SHUTTER_PARTS,
-    certs: ['AL 1.2T × 16mm 45m/s 시험성적서', '방음 시험성적서'],
+    certs: ['AL 1.2T × 16mm 45m/s 시험성적서', 'AL 1.3T × 16mm 57m/s · 기밀성 1등급', '방음 시험성적서'],
     todo: [
       '협업 업체 표: 이중압출 1.3T 피치 72mm (단열셔터 페이지 표는 75mm) → 확인',
       '전체두께 15mm(협업 업체) vs 16mm(카탈로그 p.15) 확인',
       '최대 크기 14m × 12m는 협업 업체 사진 표기 기준 → 대한방화 시공 가능 범위 확인',
-      '내풍압 성능: 카탈로그 45m/s, 협업 업체 45~50m/s → 확인',
+      '내풍압 성능: 단가표 시험성적 스펙(2026-12-08 받음) 기준 1.2T×16mm 45m/s, 1.3T×16mm 57m/s로 반영 — 성적서 원본 받으면 시험성적서 구간 추가',
       '셔터의 구성 두 번째 가이드레일: 원자료에 설명 없음("GUIDE RAIL"만) → "AL 내풍압 가이드레일"로 임시 표기, 확인',
     ],
   },
@@ -615,20 +627,27 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
     category: 'insulated-wind',
     name: '알루미늄 단열내풍압셔터', // 카탈로그명 '내풍압단열셔터' — 같은 구분 안의 스틸 제품과 소재로 구분되게 (2026-12-04)
     nameEn: 'AL. Insulated Wind Resistant Shutter',
-    summary: '50m/s 내풍압에 우레탄 단열까지 더한 셔터',
+    summary: '최대 57m/s 내풍압에 우레탄 단열까지 더한 셔터',
     intro:
-      '우레탄 충진 28mm 슬랫에 윈드락을 더해 단열 성능과 50m/s 내풍압 성능을 함께 갖춘 알루미늄셔터입니다.',
+      '우레탄을 충진한 20·28mm 슬랫에 윈드락을 더해 단열 성능과 50~57m/s 내풍압 성능을 함께 갖춘 알루미늄셔터입니다.',
     features: [
-      { title: '풍속 50m/s 시험 통과', body: 'AL 1.0T × 28mm 슬랫 기준 50m/s 시험성적서를 보유하고 있습니다.' },
+      { title: '최대 57m/s 내풍압', body: 'AL 1.2T × 20mm 슬랫 57m/s, 0.8T × 20mm 51m/s, 1.0T × 28mm 50m/s 시험 결과를 보유하고 있습니다.' },
       { title: '단열 + 내풍압', body: '열관류율 기준을 만족하는 우레탄 충진 슬랫으로 단열과 내풍압을 한 번에 해결합니다.' },
       { title: '윈드락 체결', body: '슬랫 10단마다 윈드락을 체결해 강풍에도 슬랫 이탈을 막습니다.' },
     ],
     uses: ['해수담수화·하수처리 시설', '물류센터·식품공장', '발전소', '해안가 시설'],
     specs: [
       { label: '슬랫', value: 'Pitch 80mm, 1.0T × 28mm AL6063 이중압출물(우레탄 충진)' },
-      { label: '가이드레일', value: '150 × 4T AL6063 이중압출물 (150 × 100)' },
+      { label: '슬랫 (20mm형)', value: 'AL 0.8T / 1.2T × 20mm 내풍압단열 슬랫' },
+      { label: '가이드레일', value: '150 × 4T AL6063 이중압출물 (150 × 100, 28mm 슬랫) / 130 × 4T·150 × 5T (20mm 슬랫)' },
       { label: '윈드락', value: 'AL6063 BEARING TYPE (83 × 35, 10단마다 체결)' },
       { label: '하단', value: 'I BAR' },
+      { label: '색상', value: '기본 회색·백색·아이보리 / 지정색 분체도장, 불소수지 도장(폭 8m 미만) 가능' },
+    ],
+    performance: [
+      { slat: 'AL 0.8T × 20mm 내풍압단열', wind: '51 m/s', uValue: '0.795 W/㎡K', airtight: '1등급' },
+      { slat: 'AL 1.2T × 20mm 내풍압단열', wind: '57 m/s', uValue: '0.693 W/㎡K', airtight: '1등급' },
+      { slat: 'AL 1.0T × 28mm 내풍압단열', wind: '50 m/s', uValue: '1.233 W/㎡K', airtight: '1등급' },
     ],
     // 슬랫 종류: 협업 업체 「AL. 내풍압셔터」 페이지의 단열 슬랫 표 (우레탄 충진 = 내풍압단열)
     slatGroups: [
@@ -645,7 +664,7 @@ export const PRODUCT_DETAILS: ProductDetail[] = [
     ],
     componentsHead: { en: 'SHUTTER PARTS', title: '셔터의 구성' },
     components: WIND_SHUTTER_PARTS,
-    certs: ['AL 1.0T × 28mm 50m/s 시험성적서', '열관류율 1.233W/㎡K'],
+    certs: ['AL 1.0T × 28mm 50m/s 시험성적서', 'AL 1.2T × 20mm 57m/s · 열관류율 0.693W/㎡K', '열관류율 1.233W/㎡K', '기밀성 1등급'],
     todo: [
       '용도 목록은 시공실적(다산 해수담수화, 인천 금곡동 푸드존, 영종도 하수처리장 = 단열내풍압)에서 뽑은 것 — 확인',
       '슬랫 종류 표(협업 업체: 1.2·1.6·1.3T, 15/22.4mm, 피치 72/75)와 카탈로그 슬랫(1.0T × 28mm, 피치 80) 다름 → 확인',
