@@ -8,7 +8,12 @@ import { newToken, sha256 } from './password';
  * 관리자 세션 — 쿠키에는 무작위 토큰, DB에는 그 해시만 저장.
  * 로그아웃·비밀번호 변경 시 DB 행을 지우면 바로 무효.
  */
-const SECURE = process.env.NODE_ENV === 'production';
+/**
+ * Secure 쿠키(HTTPS 전용)는 운영이면서 APP_URL이 http://가 아닐 때만.
+ * 임시: 인증서 발급 전 운영(APP_URL=http://IP)에서는 브라우저가 Secure 쿠키를 저장하지 않아 로그인이 안 되므로 끔.
+ * 인증서 발급 후 APP_URL을 https://로 바꾸고 재시작하면 자동으로 다시 켜짐 (docs/deploy-cafe24.md)
+ */
+const SECURE = process.env.NODE_ENV === 'production' && !(process.env.APP_URL ?? '').startsWith('http://');
 /**
  * 운영에서는 __Host- 접두사 — 브라우저가 'HTTPS에서, Secure·Path=/·Domain 없이' 만든 쿠키만 이 이름으로 받아 줌
  * → 하위 도메인이나 HTTP 페이지에서 같은 이름의 쿠키를 심어 덮어쓰는 공격 차단.

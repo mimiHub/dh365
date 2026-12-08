@@ -33,7 +33,7 @@
 | 적절하지 않은 난수 값 사용 | 토큰·캡차·파일명은 `node:crypto`(randomBytes·randomInt·randomUUID)만 사용. `Math.random()` 금지 | `password.ts`, `captcha.ts`, `inquiry.ts` |
 | 취약한 비밀번호 허용 | 관리자 비밀번호 최소 길이 강제. 문의 글 비밀번호는 현재 4자 이상 — **강화 여부 확인 필요** | `MIN_PASSWORD`, `LIMITS.passwordMin` |
 | 하드코드된 중요정보 | 계정·비밀번호·SMTP는 `.env`. 저장소에 올리지 않음 (`.gitignore`) | `.env.example` |
-| 암호화되지 않은 중요정보 | 운영은 HTTPS만. 로그인 쿠키 `Secure`·`HttpOnly`·`SameSite` | `session.ts`, Nginx |
+| 암호화되지 않은 중요정보 | 운영은 HTTPS만. 로그인 쿠키 `Secure`·`HttpOnly`·`SameSite` (예외: 인증서 발급 전 임시로 `APP_URL`이 `http://`인 동안은 Secure 없음) | `session.ts`, Nginx |
 | 중요한 자원에 대한 잘못된 권한 설정 | 업로드 폴더 700, 파일 600. DB·업로드 폴더는 웹으로 직접 열 수 없는 위치 | `data/` (공개 폴더 밖) |
 | 적절한 인증 없는 중요 기능 허용 / 부적절한 인가 | 관리자 화면(page.tsx)은 `requireAdmin()`, 관리자 Server Action(삭제·답변 저장)은 실행할 때마다 `getAdmin()`으로 다시 확인 (Server Action은 주소만 알면 호출 가능). 공지 저장(`POST /api/admin/notice`)은 Origin + 로그인 확인. 공지 첨부는 `/notice/files/:id`로 누구나 받되 숨긴 글의 첨부는 관리자만, 항상 내려받기(attachment). 문의 첨부 파일은 관리자만 `/admin/files/:id`로 — 응답에 nosniff·CSP sandbox·no-store, 저장 경로가 업로드 폴더 밖이면 거부 | `src/app/admin/**/page.tsx`, `src/views/admin/inquiry/actions.ts`, `src/app/admin/files/[id]/route.ts` |
 | 개인정보 최소화 | IP는 원문 대신 해시로 저장. 공개 목록에는 글쓴이 가운데 가림(`maskName()`), 글 내용·연락처는 비밀번호 확인 후 서버에서만 내려 줌 (페이지 소스에 없음) | `ipKey()`, `inquiryRead.ts` |
