@@ -83,6 +83,16 @@
 /* 전무·상무 — 대표 아래로 세로선 하나로 이어지는 카드 (대표보다 한 단계 작게, 흰 바탕 + 브랜드 테두리) */
 .exec { display: flex; align-items: baseline; justify-content: center; gap: var(--space-2); width: 300px; margin: var(--space-10) auto 0; padding: var(--space-5) var(--space-6); border: 2px solid var(--brand); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-card); }
 .exec::before { content: ""; position: absolute; left: 50%; top: calc(var(--space-10) * -1 - 2px); height: var(--space-10); width: 2px; margin-left: -1px; background: var(--brand); }
+/* 대표이사 직속: 가운데 세로선(.staff::before) 양옆에 작은 박스, 박스마다 가운데 선까지 가로선 */
+.staff { --c: 48px; display: grid; grid-template-columns: 1fr var(--c) 1fr; margin-top: var(--space-8); }
+.staff::before { content: ""; position: absolute; left: 50%; top: calc(var(--space-8) * -1); bottom: 0; width: 2px; margin-left: -1px; background: var(--brand); }
+.staffSide { display: grid; gap: var(--space-3); align-content: center; }
+.staffLeft { grid-column: 1; justify-items: end; }
+.staffRight { grid-column: 3; justify-items: start; }
+.staffBox { position: relative; min-width: 150px; padding: 10px var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); font-size: 15px; font-weight: 700; color: var(--brand); text-align: center; word-break: keep-all; box-shadow: var(--shadow-card); }
+.staffBox::after { content: ""; position: absolute; top: 50%; width: calc(var(--c) / 2); height: 1px; background: var(--brand); }
+.staffLeft .staffBox::after { left: 100%; }
+.staffRight .staffBox::after { right: 100%; }
 .execRole { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: .08em; color: var(--brand); }
 .execName { font-size: 16px; font-weight: 600; color: var(--ink-muted); }
 .orgNote { margin-top: var(--space-6); font-size: 13px; color: var(--ink-subtle); text-align: right; }
@@ -206,6 +216,9 @@
   .unit::after { display: none; }
   .unit::before { display: none; }
   .head, .exec { width: 100%; }
+  .staff { --c: 24px; }
+  .staffBox { min-width: 0; width: 100%; padding: 8px 6px; font-size: 13px; }
+  .staffSide { justify-items: stretch; }
   .siteHead { width: 100%; }
   .tree { padding: var(--space-6) var(--space-4); }
   /* 본부(하위 팀 있음)는 한 줄에 하나, 팀은 3칸으로 — 팀이 많아도 카드가 길어지지 않게 */
@@ -254,7 +267,8 @@
 /* 조직도 — 선이 먼저 다 그려지고 나서 카드가 뜸
    대표 카드(0s) → ① 아래로 선(.5s) → ② 가로선이 가운데서 양옆으로(.9s) → ③ 각 칸으로 짧은 선(1.35s) → 사업장 카드 차례로(1.6s~) */
 .tree.reveal { opacity: 1; transform: none; }
-.tree .head, .tree .exec, .tree .siteHead, .tree .unitCard { opacity: 0; }
+.tree .head, .tree .exec, .tree .staffBox, .tree .siteHead, .tree .unitCard { opacity: 0; }
+.tree[data-revealed] .staffBox { animation: popUp .6s cubic-bezier(.22,1,.36,1) .3s both; }
 .tree[data-revealed] .head { animation: popUp .6s cubic-bezier(.22,1,.36,1) both; }
 .tree[data-revealed] .exec { animation: popUp .6s cubic-bezier(.22,1,.36,1) calc(.4s + var(--e, 0) * .35s) both; }
 .units::before, .unit::before { transform: scaleY(0); transform-origin: top; }
@@ -277,8 +291,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .fromLeft[data-revealed], .fromRight[data-revealed], .pop[data-revealed], .zoomIn[data-revealed],
-  .tree[data-revealed] .head, .tree[data-revealed] .exec, .tree[data-revealed] .siteHead, .tree[data-revealed] .unitCard { animation: none; opacity: 1; }
-  .tree .head, .tree .exec, .tree .siteHead, .tree .unitCard { opacity: 1; }
+  .tree[data-revealed] .head, .tree[data-revealed] .exec, .tree[data-revealed] .staffBox, .tree[data-revealed] .siteHead, .tree[data-revealed] .unitCard { animation: none; opacity: 1; }
+  .tree .head, .tree .exec, .tree .staffBox, .tree .siteHead, .tree .unitCard { opacity: 1; }
   .line > *, .units::before, .unit::after, .unit::before, .sites::before, .site::after, .site::before, .letter::before, .statsBg { transform: none !important; transition: none !important; }
   .signature { clip-path: none !important; }
 }

@@ -6,7 +6,7 @@ import s from './About.module.css';
 /** 회사소개 > 조직도 — 대표이사 → 상무이사 → 본사·부산지사·광주지사 → 본부(하위 팀) · 지사는 팀만 */
 export function Organization() {
   const ref = useReveal<HTMLElement>();
-  const { head, executives, sites, note } = ORGANIZATION;
+  const { head, staff, executives, sites, note } = ORGANIZATION;
   let order = 0; // 부서 카드 등장 순서 (사업장을 넘어 이어서 셈)
   return (
     <section ref={ref} className={cx('container', s.narrow, s.section, s.first)} aria-labelledby="org-title">
@@ -19,6 +19,18 @@ export function Organization() {
         <div className={s.head}>
           <span className={s.headRole}>{head.role}</span>
           <strong className={s.headName}>{head.name}</strong>
+        </div>
+        {/* 대표이사 직속 — 가운데 세로선 양옆으로 가지 */}
+        <div className={s.staff}>
+          {[staff.left, staff.right].map((side, si) => (
+            <ul key={si} className={cx(s.staffSide, si === 0 ? s.staffLeft : s.staffRight)} aria-label="대표이사 직속">
+              {side.map((x) => (
+                <li key={x} className={s.staffBox}>
+                  {x}
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
         {executives.map((e, i) => (
           <div key={e.role} className={s.exec} style={{ ['--e' as string]: i }}>
