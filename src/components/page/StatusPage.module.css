@@ -1,6 +1,6 @@
 /* 상태 안내 페이지 — 연회색 바탕 위 가운데 정렬 */
 /* 헤더가 fixed라 페이지가 화면 맨 위부터 시작 — 헤더 포함 한 화면(100svh)을 꽉 채워 바닥글이 첫 화면에 걸치지 않게 */
-.page { display: flex; align-items: center; justify-content: center; min-height: 100vh; min-height: 100svh; padding: calc(var(--header-height) + var(--space-10)) var(--gutter) var(--space-10); background: var(--surface-alt); text-align: center; }
+.page { display: flex; align-items: center; justify-content: center; min-height: 100vh; min-height: 100svh; padding: calc(var(--header-height) + var(--topbar-height) + var(--space-10)) var(--gutter) var(--space-10); background: var(--surface-alt); text-align: center; }
 .inner { width: 100%; max-width: 640px; }
 
 /* ── 방화셔터 일러스트 ──
@@ -67,10 +67,10 @@
 .maintenance .eyebrow svg { transform-origin: 70% 30%; animation: wrench .7s ease-in-out 1.8s 2; }
 
 @media (max-width: 1023px) {
-  .page { padding: calc(var(--header-height) + var(--space-8)) var(--gutter) var(--space-8); }
+  .page { padding: calc(var(--header-height) + var(--topbar-height) + var(--space-8)) var(--gutter) var(--space-8); }
 }
 @media (max-width: 767px) {
-  .page { padding: calc(var(--header-height) + var(--space-6)) var(--space-5) var(--space-6); }
+  .page { padding: calc(var(--header-height) + var(--topbar-height) + var(--space-6)) var(--space-5) var(--space-6); }
   .shutter { width: min(100%, 320px); }
   .housing { height: 20px; }
   .opening { height: 136px; border-inline-width: 4px; }

@@ -78,6 +78,7 @@
   --container-narrow: 1200px;
   --gutter: 40px;
   --header-height: 90px;
+  --topbar-height: 32px; /* 헤더 위 유틸리티 바 (2026-12-09). 1024px 이하는 0 — 아래 미디어쿼리 */
   --z-indicator: 50;
   --z-header: 100;
   --z-modal: 1000;
@@ -95,3 +96,6 @@
 .t-body-lg { font-size: 18px; line-height: 30px; font-weight: 400; letter-spacing: -0.01em; }
 .t-body { font-size: 16px; line-height: 26px; font-weight: 400; letter-spacing: -0.01em; }
 .t-body-sm { font-size: 14px; line-height: 22px; font-weight: 400; letter-spacing: -0.005em; }
+
+/* 유틸리티 바는 PC에서만 (모바일은 메뉴 안으로) */
+@media (max-width: 1024px) { :root { --topbar-height: 0px; } }

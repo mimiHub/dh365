@@ -27,6 +27,9 @@ const isCurrentPage = (href: string, pathname: string) => {
  * 주소가 '/'인 채로 메인에서 오류가 나면 헤더가 '메인 히어로 위'로 판단해 투명+흰 글자가 되어
  * 밝은 배경 위에서 로고·메뉴가 안 보였음 → 화면이 떠 있는 동안 요청 수를 세어 헤더가 구독
  */
+/** 유틸리티 바 링크 — 관리자 메뉴 등을 나중에 여기에 추가 */
+const UTIL_LINKS = [{ label: '관리자 로그인', href: '/admin' }];
+
 let solidRequests = 0;
 const solidListeners = new Set<() => void>();
 const emitSolid = () => solidListeners.forEach((fn) => fn());
@@ -97,6 +100,18 @@ export function Header() {
       className={cx(s.header, solid && s.solid, scrolled && !mobileOpen && s.compact, mobileOpen && s.menuOpen)}
       onMouseLeave={closeMega}
     >
+      {/* 유틸리티 바 — 메인 네비 위 얇은 줄. 관리자 입구 등 고객이 아닌 사람이 쓰는 링크를 둠 (2026-12-09).
+          링크를 더 붙일 때는 UTIL_LINKS에 추가. 스크롤해 헤더가 줄면 접히고, 모바일(1024px 이하)은 메뉴 안으로 */}
+      <div className={s.topbar}>
+        <ul className={cx('container', s.topbarInner)} aria-label="유틸리티 메뉴">
+          {UTIL_LINKS.map((l) => (
+            <li key={l.href}>
+              <SmartLink href={l.href} className={s.topLink}>{l.label}</SmartLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+
       <div className={cx('container', s.bar)}>
         <SmartLink href="/" className={s.logo} aria-label={`${COMPANY.name} 홈`}>
           <img src={logo} alt={COMPANY.name} />
@@ -131,8 +146,6 @@ export function Header() {
         <div className={s.util}>
           {/* 관리자 입구 — 2026-12-09 견적문의 버튼 자리로 이동(본문 우측 퀵메뉴에 견적문의가 있어 겹침).
               /admin은 로그인 안 했으면 로그인 화면으로 보냄. 나중에 관리자 메뉴(드롭다운)를 붙일 때 이 자리를 키우면 됨 */}
-          {/* 네비 글자와 같은 톤의 텍스트 링크 (PC·모바일 공통). 로그인 안 했으면 /admin이 로그인 화면으로 보냄 */}
-          <SmartLink href="/admin" className={s.admin} aria-label="관리자 로그인">ADMIN</SmartLink>
           <button
             type="button"
             className={s.burger}
@@ -195,6 +208,13 @@ export function Header() {
             </svg>
           </span>
         </a>
+        <ul className={s.mUtil} style={{ ['--i' as string]: NAV.length + 1 }}>
+          {UTIL_LINKS.map((l) => (
+            <li key={l.href}>
+              <SmartLink href={l.href} onClick={() => setMobileOpen(false)}>{l.label}</SmartLink>
+            </li>
+          ))}
+        </ul>
       </div>
     </header>
   );
