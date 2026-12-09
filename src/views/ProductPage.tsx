@@ -1333,6 +1333,8 @@ function OptionsBlock({ product: p }: { product: ProductDetail }) {
 /**
  * 작동 쇼케이스 (operation) — 도면 자리에 [셔터+방화문 SVG 그림 | 아래 단계 버튼]
  *  단계(0 평상시 · 1 화재 감지 · 2 동시 닫힘 · 3 피난)에 따라 스크린이 내려오고 방화문이 닫히는 모습을 CSS 전환으로 보여 줌
+ *  구조(2026-12-09 고객 피드백·상세도): 셔터박스가 개구부 전체를 덮고, 셔터 레일 안에 방화문이 함께 들어 있음.
+ *  스크린은 왼쪽은 바닥까지, 방화문 쪽은 문 위 '하장바 가이드 바'까지 내려옴
  *  처음엔 자동으로 넘어가고, 단계를 누르면 자동 넘김을 멈춤 (동작 줄이기 설정이면 자동 넘김 없음)
  */
 function OperationShowcase({ product: p }: { product: ProductDetail }) {
@@ -1365,37 +1367,48 @@ function OperationShowcase({ product: p }: { product: ProductDetail }) {
               <stop offset="1" stopColor="#0a2a66" stopOpacity="0" />
             </linearGradient>
           </defs>
-          {/* 천장 · 바닥 · 벽체 */}
+          {/* 천장 · 바닥 · 양옆 벽체 */}
           <line x1="16" y1="22" x2="624" y2="22" className={s.opLine} />
           <line x1="16" y1="330" x2="624" y2="330" className={s.opLine} />
+          <rect x="16" y="22" width="24" height="308" className={s.opWall} />
           <rect x="560" y="22" width="64" height="308" className={s.opWall} />
-          <text x="592" y="186" className={s.opLabel} textAnchor="middle">벽체</text>
-          {/* 감지기 + 신호선 */}
-          <circle cx="500" cy="30" r="7" className={s.opDetector} />
-          <circle cx="500" cy="30" r="7" className={s.opPulse} />
-          <path d="M500 38 V 92 M 500 92 H 420 M 500 92 V 118" className={s.opSignal} />
-          {/* 스크린셔터: 박스 · 레일 · 스크린 */}
-          <rect x="40" y="22" width="380" height="40" rx="3" className={s.opBox} />
+          <text x="592" y="200" className={s.opLabel} textAnchor="middle">벽체</text>
+          {/* 감지기 + 신호선(셔터박스·방화문 닫힘장치로) */}
+          <circle cx="592" cy="34" r="7" className={s.opDetector} />
+          <circle cx="592" cy="34" r="7" className={s.opPulse} />
+          <path d="M592 42 V 72 H 560 M 592 72 V 102 H 548" className={s.opSignal} />
+          {/* 셔터박스 — 개구부 전체 폭 (방화문 위까지 덮음) */}
+          <rect x="40" y="22" width="520" height="40" rx="3" className={s.opBox} />
+          <text x="300" y="48" className={s.opLabelOnBox} textAnchor="middle">스크린 방화셔터 (셔터박스)</text>
+          {/* 스크린: 개구부 모양(방화문 자리는 비움)으로 잘라, 위에서 아래로 내려옴 — 왼쪽은 바닥까지, 오른쪽은 방화문 위 하장바 가이드까지 */}
+          <clipPath id="op-open">
+            <path d="M50 62 H550 V98 H420 V330 H50 Z" />
+          </clipPath>
+          <g clipPath="url(#op-open)">
+            <g className={s.opScreen}>
+              <rect x="50" y="62" width="500" height="268" fill="url(#op-weave)" />
+              <rect x="50" y="62" width="500" height="268" fill="url(#op-shade)" />
+              <rect x="50" y="322" width="370" height="8" className={s.opBottom} />
+              <rect x="420" y="90" width="130" height="8" className={s.opBottom} />
+            </g>
+          </g>
+          {/* 셔터 레일: 양 끝 + 가운데(셔터 레일 겸 방화문 프레임) */}
           <rect x="40" y="62" width="10" height="268" className={s.opRail} />
-          <rect x="410" y="62" width="10" height="268" className={s.opRail} />
-          <g className={s.opScreen}>
-            <rect x="50" y="62" width="360" height="268" fill="url(#op-weave)" />
-            <rect x="50" y="62" width="360" height="268" fill="url(#op-shade)" />
-            <rect x="50" y="322" width="360" height="8" className={s.opBottom} />
-          </g>
-          <text x="230" y="48" className={s.opLabelOnBox} textAnchor="middle">스크린 방화셔터</text>
-          {/* 방화문: 문틀 + 문짝(투시창). 열림 = 벽 쪽으로 접혀 좁게 */}
-          <rect x="440" y="118" width="120" height="212" className={s.opFrame} />
+          <rect x="550" y="62" width="10" height="268" className={s.opRail} />
+          <rect x="414" y="98" width="10" height="232" className={s.opRail} />
+          {/* 하장바 가이드 바 — 방화문 머리, 스크린이 여기까지 내려와 멈춤 */}
+          <rect x="414" y="98" width="136" height="6" className={s.opHead} />
+          {/* 방화문: 셔터 안(레일 사이)에 들어 있는 문짝 — 열림 = 오른쪽 경첩 쪽으로 접혀 좁게 */}
           <g className={s.opDoor}>
-            <rect x="446" y="124" width="108" height="206" className={s.opLeaf} />
-            <rect x="472" y="150" width="56" height="70" rx="2" className={s.opGlass} />
-            <rect x="452" y="226" width="14" height="4" rx="2" className={s.opHandle} />
+            <rect x="426" y="106" width="122" height="224" className={s.opLeaf} />
+            <rect x="460" y="136" width="54" height="66" rx="2" className={s.opGlass} />
+            <rect x="434" y="226" width="14" height="4" rx="2" className={s.opHandle} />
           </g>
-          <text x="500" y="108" className={s.opLabel} textAnchor="middle">방화문</text>
-          {/* 피난 화살표 */}
+          <text x="487" y="84" className={s.opLabelDoor} textAnchor="middle">방화문</text>
+          {/* 피난 표시 */}
           <g className={s.opExit}>
-            <path d="M470 300 H 610" className={s.opArrow} />
-            <path d="M598 290 L 612 300 L 598 310" className={s.opArrow} />
+            <path d="M440 300 H 536" className={s.opArrow} />
+            <path d="M524 290 L 538 300 L 524 310" className={s.opArrow} />
           </g>
         </svg>
       </div>
