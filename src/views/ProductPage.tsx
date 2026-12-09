@@ -1334,7 +1334,7 @@ function OptionsBlock({ product: p }: { product: ProductDetail }) {
  * 작동 쇼케이스 (operation) — 도면 자리에 [셔터+방화문 SVG 그림 | 아래 단계 버튼]
  *  단계(0 평상시 · 1 화재 감지 · 2 동시 닫힘 · 3 피난)에 따라 스크린이 내려오고 방화문이 닫히는 모습을 CSS 전환으로 보여 줌
  *  구조(2026-12-09 고객 피드백·시험 영상): 한 틀 안에 셔터박스가 전체 폭을 덮고 스크린 하나가 전체 폭으로 내려옴.
- *  방화문은 정면 오른쪽 1/3, 위에 살짝 여백을 두고 서 있고 스크린은 문 뒤로 지나감
+ *  방화문은 정면 오른쪽 1/3. 스크린이 하나처럼 내려오다가 왼쪽 2/3은 바닥까지, 방화문 쪽은 문 위에서 멈춤
  *  처음엔 자동으로 넘어가고, 단계를 누르면 자동 넘김을 멈춤 (동작 줄이기 설정이면 자동 넘김 없음)
  */
 function OperationShowcase({ product: p }: { product: ProductDetail }) {
@@ -1377,27 +1377,28 @@ function OperationShowcase({ product: p }: { product: ProductDetail }) {
           <circle cx="592" cy="40" r="7" className={s.opDetector} />
           <circle cx="592" cy="40" r="7" className={s.opPulse} />
           <path d="M592 48 V 76 H 562" className={s.opSignal} />
-          {/* 하나의 사각형 틀: 셔터박스가 전체 폭을 덮고, 스크린 하나가 전체 폭으로 내려옴 (시험 영상 기준) */}
+          {/* 하나의 사각형 틀: 셔터박스가 전체 폭을 덮고, 스크린이 하나처럼 내려오다가 방화문 쪽은 문 위에서 멈춤 (시험 영상 기준) */}
           <rect x="40" y="22" width="520" height="308" className={s.opFrame} />
           <clipPath id="op-open">
-            <rect x="50" y="62" width="500" height="268" />
+            <path d="M50 62 H550 V100 H388 V330 H50 Z" />
           </clipPath>
           <g clipPath="url(#op-open)">
             <g className={s.opScreen}>
               <rect x="50" y="62" width="500" height="268" fill="url(#op-weave)" />
               <rect x="50" y="62" width="500" height="268" fill="url(#op-shade)" />
-              <rect x="50" y="322" width="500" height="8" className={s.opBottom} />
+              <rect x="50" y="322" width="338" height="8" className={s.opBottom} />
+              <rect x="388" y="92" width="162" height="8" className={s.opBottom} />
             </g>
           </g>
           <rect x="43" y="25" width="514" height="37" rx="2" className={s.opBox} />
           <text x="300" y="48" className={s.opLabelOnBox} textAnchor="middle">스크린 방화셔터</text>
           <rect x="43" y="62" width="7" height="268" className={s.opRail} />
           <rect x="550" y="62" width="7" height="268" className={s.opRail} />
-          {/* 방화문: 정면 오른쪽 1/3, 위에 살짝 여백. 스크린은 문 뒤로 내려옴. 열림 = 오른쪽 경첩 쪽으로 접혀 좁게 */}
-          <rect x="384" y="80" width="8" height="250" className={s.opRail} />
+          {/* 방화문: 정면 오른쪽 1/3, 문 위 여백까지만 스크린이 내려옴. 열림 = 오른쪽 경첩 쪽으로 접혀 좁게 */}
+          <rect x="384" y="62" width="8" height="268" className={s.opRail} />
           <g className={s.opDoor}>
-            <rect x="392" y="82" width="158" height="248" className={s.opLeaf} />
-            <rect x="452" y="112" width="44" height="64" rx="2" className={s.opGlass} />
+            <rect x="392" y="102" width="158" height="228" className={s.opLeaf} />
+            <rect x="452" y="128" width="44" height="60" rx="2" className={s.opGlass} />
             <rect x="402" y="206" width="16" height="5" rx="2" className={s.opHandle} />
           </g>
           {/* 피난 표시 */}
