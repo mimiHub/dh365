@@ -103,6 +103,15 @@
 
 .certs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-8); }
+.telIcon { display: none; width: 20px; height: 20px; flex: none; }
+/* 모바일: 버튼을 낮게·좁게, 견적문의·시공사례는 남은 폭을 나눠 갖고 전화는 동그란 아이콘 버튼 → 한 줄 */
+@media (max-width: 767px) {
+  .actions { flex-wrap: nowrap; gap: var(--space-2); margin-top: var(--space-6); }
+  .actions > :global(.dh-btn) { flex: 1 1 0; min-width: 0; height: 44px; padding: 0 var(--space-3); font-size: 14px; gap: 6px; }
+  .actions > .telBtn { flex: none; width: 44px; padding: 0; }
+  .telIcon { display: block; }
+  .telNum { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 
 .block { margin-top: var(--space-16); }
 .blockHead { margin-bottom: var(--space-8); }
