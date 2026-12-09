@@ -2,7 +2,7 @@ const logo = '/images/logo.png';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from '@/lib/router';
 import { NAV, COMPANY, type NavItem } from '../../data/site';
-import { Button, SmartLink, cx } from '../ui';
+import { Icon, SmartLink, cx } from '../ui';
 import { useScrolled } from '../../hooks/useScrolled';
 import s from './Header.module.css';
 
@@ -129,7 +129,12 @@ export function Header() {
         </nav>
 
         <div className={s.util}>
-          <Button href="/quote/write" size="sm" className={s.cta}>견적문의</Button>
+          {/* 관리자 입구 — 2026-12-09 견적문의 버튼 자리로 이동(본문 우측 퀵메뉴에 견적문의가 있어 겹침).
+              /admin은 로그인 안 했으면 로그인 화면으로 보냄. 나중에 관리자 메뉴(드롭다운)를 붙일 때 이 자리를 키우면 됨 */}
+          <SmartLink href="/admin" className={s.admin} aria-label="관리자 로그인">
+            <Icon name="lock" size={15} />
+            <span className={s.adminLabel}>관리자</span>
+          </SmartLink>
           <button
             type="button"
             className={s.burger}

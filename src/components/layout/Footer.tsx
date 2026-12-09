@@ -44,15 +44,11 @@ export function Footer() {
         </div>
         <div className={s.copyRow}>
           <p className={s.copy}>Copyright © {COMPANY.name}. All Rights Reserved.</p>
-          {/* 포트폴리오용 — 컴포넌트 카탈로그·관리자 사이트 바로가기 (클라이언트 공개 전에 빼기) */}
+          {/* 포트폴리오용 — 컴포넌트 카탈로그 바로가기 (관리자 입구는 2026-12-09 헤더로 이동) (클라이언트 공개 전에 빼기) */}
           <div className={s.devLinks}>
             <SmartLink href="/components" className={s.devLink}>
               <Icon name="dashboard" size={14} />
               컴포넌트
-            </SmartLink>
-            <SmartLink href="/admin" className={s.devLink}>
-              <Icon name="lock" size={14} />
-              관리자 사이트
             </SmartLink>
           </div>
         </div>
