@@ -1357,10 +1357,11 @@ function OperationShowcase({ product: p }: { product: ProductDetail }) {
         <span className={s.opBadge}>{op.title}</span>
         <svg className={s.opSvg} viewBox="0 0 640 360" role="img" aria-label={`${p.name} ${cur.title} — ${cur.body}`}>
           <defs>
-            {/* 스크린 원단: 아주 옅은 직물 결 + 위→아래 은은한 음영 */}
-            <pattern id="op-weave" width="6" height="6" patternUnits="userSpaceOnUse">
-              <rect width="6" height="6" fill="#eef1f4" />
-              <path d="M0 3h6M3 0v6" stroke="#e2e7ed" strokeWidth=".8" />
+            {/* 셔터면: 가로 슬랫 줄무늬(윗면 밝게·아랫면 그늘) + 위→아래 은은한 음영 */}
+            <pattern id="op-weave" width="12" height="10" patternUnits="userSpaceOnUse">
+              <rect width="12" height="10" fill="#dfe4ea" />
+              <rect width="12" height="2" fill="#f4f6f8" />
+              <rect y="8" width="12" height="2" fill="#b9c1cb" />
             </pattern>
             <linearGradient id="op-shade" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor="#0a2a66" stopOpacity=".08" />
