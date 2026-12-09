@@ -85,6 +85,7 @@
 .exec::before { content: ""; position: absolute; left: 50%; top: calc(var(--space-10) * -1 - 2px); height: var(--space-10); width: 2px; margin-left: -1px; background: var(--brand); }
 .execRole { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: .08em; color: var(--brand); }
 .execName { font-size: 16px; font-weight: 600; color: var(--ink-muted); }
+.orgNote { margin-top: var(--space-6); font-size: 13px; color: var(--ink-subtle); text-align: right; }
 .teams { display: grid; gap: 6px; margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
 .teams li { padding: 8px 6px; border-radius: var(--radius-md); background: var(--accent-soft); font-size: 14px; font-weight: 600; color: var(--accent-text); word-break: keep-all; }
 /* 사업장 줄 — 상무 → 세로선 → 가로선(본사 가운데 ~ 광주지사 가운데) → 각 사업장 */
@@ -201,6 +202,11 @@
   .head, .exec { width: 100%; }
   .siteHead { width: 100%; }
   .tree { padding: var(--space-6) var(--space-4); }
+  /* 본부(하위 팀 있음)는 한 줄에 하나, 팀은 3칸으로 — 영업본부처럼 팀이 많아도 길어지지 않게 */
+  .units:has(.teams) { grid-template-columns: 1fr; }
+  .unitCard .teams { grid-template-columns: repeat(3, 1fr); }
+  .unitCard .teams li { padding: 8px 4px; font-size: 13px; }
+  .orgNote { text-align: left; }
 }
 /* 태블릿: 사업장을 세로로 쌓고 부서는 한 줄 (본사 4칸 / 지사 2칸) */
 @media (min-width: 768px) and (max-width: 1024px) {

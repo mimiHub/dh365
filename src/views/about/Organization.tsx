@@ -3,10 +3,10 @@ import { cx } from '../../components/ui';
 import { useReveal } from '../../hooks/useReveal';
 import s from './About.module.css';
 
-/** 회사소개 > 조직도 — 대표이사 → 상무이사 → 본사·부산지사·광주지사 → 부서(팀) */
+/** 회사소개 > 조직도 — 대표이사 → 상무이사 → 본사·부산지사·광주지사 → 본부(하위 팀) · 지사는 팀만 */
 export function Organization() {
   const ref = useReveal<HTMLElement>();
-  const { head, executives, sites } = ORGANIZATION;
+  const { head, executives, sites, note } = ORGANIZATION;
   let order = 0; // 부서 카드 등장 순서 (사업장을 넘어 이어서 셈)
   return (
     <section ref={ref} className={cx('container', s.narrow, s.section, s.first)} aria-labelledby="org-title">
@@ -39,11 +39,13 @@ export function Organization() {
                   <li key={d.name} className={s.unit} style={{ ['--i' as string]: order++ }}>
                     <div className={s.unitCard}>
                       <h4 className={s.unitName}>{d.name}</h4>
-                      <ul className={s.teams} aria-label={`${site.name} ${d.name} 팀`}>
-                        {d.teams.map((t) => (
-                          <li key={t}>{t}</li>
-                        ))}
-                      </ul>
+                      {d.teams.length > 0 && (
+                        <ul className={s.teams} aria-label={`${site.name} ${d.name} 팀`}>
+                          {d.teams.map((t) => (
+                            <li key={t}>{t}</li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                   </li>
                 ))}
@@ -52,6 +54,7 @@ export function Organization() {
           ))}
         </ul>
       </div>
+      {note && <p className={cx(s.orgNote, 'reveal')}>※ {note}</p>}
     </section>
   );
 }
