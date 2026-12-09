@@ -1391,6 +1391,8 @@ function OperationShowcase({ product: p }: { product: ProductDetail }) {
               <rect x="392" y="92" width="158" height="8" className={s.opBottom} />
             </g>
           </g>
+          {/* 큰 셔터(왼쪽)와 문 위 작은 셔터·방화문 경계 — 얇은 실선 */}
+          <line x1="392" y1="62" x2="392" y2="330" className={s.opSplit} />
           <rect x="43" y="25" width="514" height="37" rx="2" className={s.opBox} />
           <text x="300" y="48" className={s.opLabelOnBox} textAnchor="middle">스크린 방화셔터</text>
           <rect x="43" y="62" width="7" height="268" className={s.opRail} />

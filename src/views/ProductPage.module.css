@@ -852,6 +852,7 @@
 .opExit { opacity: 0; transition: opacity .4s; }
 /* 움직이는 부분 — transform-box: view-box 라 origin은 viewBox 좌표 */
 .opScreen { transform: translateY(-262px); transition: transform 1.1s cubic-bezier(.4, 0, .2, 1); } /* 박스 속에 감겨 있다가 아래로 */
+.opSplit { stroke: #8f99a6; stroke-width: 1.5; }
 .opLabelDoor { font-size: 13px; font-weight: 700; fill: var(--ink-muted); }
 .opDoor { transform-box: view-box; transform-origin: 556px 0; transform: scaleX(.14); transition: transform .9s cubic-bezier(.4, 0, .2, 1); }
 .opShow[data-step="1"] .opPulse { animation: opPulse 1.2s ease-out infinite; }
