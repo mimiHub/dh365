@@ -62,7 +62,8 @@
 .logout { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm); background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-muted); cursor: pointer; transition: background .15s ease, color .15s ease; }
 .logout:hover { background: var(--accent-soft); color: var(--accent-text); }
 .logout:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.content { flex: 1; width: 100%; max-width: 1440px; padding: var(--space-6) var(--space-8); }
+/* 본문 폭 — 와이드 모니터(2560 등)에서 왼쪽에 몰리지 않게 최대 1680px로 넓히고 가운데 정렬 (2026-12-09) */
+.content { flex: 1; width: 100%; max-width: 1680px; margin-inline: auto; padding: var(--space-6) var(--space-8); }
 
 .scrim { display: none; }
 
