@@ -26,7 +26,7 @@ export function Organization() {
             {e.name && <span className={s.execName}>{e.name}</span>}
           </div>
         ))}
-        {/* 사업장 칸 폭 = 부서 수에 비례 (본사 4 : 지사 2 : 2) */}
+        {/* 사업장 칸 폭 = 본부·팀 카드 수에 비례 (본사 5 : 지사 2 : 2) */}
         <ul className={s.sites} style={{ gridTemplateColumns: sites.map((x) => `${x.depts.length}fr`).join(' ') }} aria-label="사업장">
           {sites.map((site, si) => (
             <li key={site.name} className={s.site} style={{ ['--s' as string]: si }}>
