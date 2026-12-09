@@ -2,7 +2,7 @@
 
 import { useTransition } from 'react';
 import { Link } from '@/lib/router';
-import { AdminShell, Panel, StatCard } from '@/components/admin';
+import { AdminShell, Alert, Panel, StatCard } from '@/components/admin';
 import { PlusIcon, Icon, cx, type IconName } from '@/components/ui';
 import type { DashboardStats } from '@/lib/server/inquiryAdmin';
 import { BOARD_KEYS, INQUIRY_STATUS_LABEL, type BoardKey, type InquiryStatus } from '@/lib/inquiry/rules';
@@ -16,12 +16,31 @@ const TODO: InquiryStatus[] = ['received', 'checking'];
 
 /**
  * 대시보드 — 견적문의·설계문의의 '접수'·'확인중' 건수.
- * 카드를 누르면 그 상태로 거른 목록(/admin/quote?status=received)으로 이동
+ * 카드를 누르면 그 상태로 거른 목록(/admin/quote?status=received)으로 이동.
+ * 처음 비밀번호를 그대로 쓰고 있으면 맨 위에 변경 안내 (initialPassword)
  */
-export function AdminDashboardPage({ user, counts, stats }: { user: string; counts: Record<BoardKey, Record<InquiryStatus, number>>; stats: DashboardStats }) {
+export function AdminDashboardPage({
+  user,
+  counts,
+  stats,
+  initialPassword = false,
+}: {
+  user: string;
+  counts: Record<BoardKey, Record<InquiryStatus, number>>;
+  stats: DashboardStats;
+  initialPassword?: boolean;
+}) {
   const [, start] = useTransition();
   return (
     <AdminShell menu={ADMIN_MENU} current="dashboard" user={user} onLogout={() => start(() => logout())} title="대시보드">
+      {initialPassword && (
+        <div className={s.notice}>
+          <Alert tone="warning" title="처음 받은 비밀번호를 아직 바꾸지 않았습니다">
+            <Link to="/admin/password/forgot">비밀번호 찾기</Link>에서 재설정 링크를 받아 새 비밀번호로 바꿔 주세요. 바꾼 뒤에는 서버 <code>.env</code>의{' '}
+            <code>ADMIN_INITIAL_PASSWORD</code> 줄을 지워도 됩니다.
+          </Alert>
+        </div>
+      )}
       {/* 요약 숫자 4칸 */}
       <div className={s.summary}>
         <StatCard

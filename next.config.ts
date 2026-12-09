@@ -2,20 +2,38 @@ import type { NextConfig } from 'next';
 
 /**
  * 보안 응답 헤더 — 모든 페이지에 붙음 (docs/security-guide.md)
- * CSP는 Next가 넣는 인라인 스크립트와 충돌하지 않는 항목만 우선 적용 (프레임 삽입·플러그인·base 태그 차단)
+ *
+ * CSP — 허용 목록 방식. 스크립트·연결·이미지·폰트는 이 사이트에서만 받음:
+ *  - XSS가 생겨도 바깥 스크립트를 불러오거나 빼낸 정보를 바깥 서버로 보내지(fetch·이미지 요청) 못하게
+ *  - script-src의 'unsafe-inline'은 Next가 페이지에 직접 넣는 스크립트 때문에 필요.
+ *    nonce 방식은 모든 페이지를 요청마다 새로 그려야 해서(정적 페이지 못 씀) 1코어 서버에 부담 → 쓰지 않음
+ *  - 'unsafe-eval'은 개발 서버(코드 바로 반영)에서만
+ *  - img-src data: — 견적문의 캡차 그림(data:image/svg+xml)
+ *  - frame-src: 페이지 안에 넣을 수 있는 외부 화면 — 오시는 길 지도(구글), 자료실 동영상(유튜브·비메오)만
+ *  - 바깥 스크립트·폰트·이미지를 새로 쓰게 되면 여기에 주소를 추가해야 함
  */
+const isDev = process.env.NODE_ENV !== 'production';
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "media-src 'self'",
+  "frame-src 'self' https://maps.google.com https://www.google.com https://www.youtube-nocookie.com https://player.vimeo.com",
+  "frame-ancestors 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' }, // 파일 형식 추측 금지 — 이미지로 올린 파일을 스크립트로 실행하지 않게
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' }, // 다른 사이트가 iframe으로 감싸 클릭을 가로채는 것(클릭재킹) 차단
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
-  // frame-src: 페이지 안에 넣을 수 있는 외부 화면 — 오시는 길 지도(구글), 자료실 동영상(유튜브·비메오)만
-  {
-    key: 'Content-Security-Policy',
-    value:
-      "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; " +
-      "frame-src 'self' https://maps.google.com https://www.google.com https://www.youtube-nocookie.com https://player.vimeo.com",
-  },
+  { key: 'Content-Security-Policy', value: csp },
 ];
 
 const nextConfig: NextConfig = {

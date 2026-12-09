@@ -15,7 +15,18 @@ import { newToken, sha256 } from './password';
  * - 로그아웃: 쿠키 삭제 + 그 쿠키를 만료 전까지 revoked_sessions에 기록(같은 서버에서는 바로 무효).
  * - 비밀번호 변경: admins.session_version을 올려 그 전에 발급한 쿠키를 모두 무효.
  */
-const COOKIE = 'dh_admin';
+/**
+ * Secure 쿠키(HTTPS 전용)는 운영이면서 APP_URL이 http://가 아닐 때만.
+ * 임시: 인증서 발급 전 운영(APP_URL=http://IP)에서는 브라우저가 Secure 쿠키를 저장하지 않아 로그인이 안 되므로 끔.
+ * 인증서 발급 후 APP_URL을 https://로 바꾸고 재시작하면 자동으로 다시 켜짐 (docs/deploy-cafe24.md)
+ */
+const SECURE = process.env.NODE_ENV === 'production' && !(process.env.APP_URL ?? '').startsWith('http://');
+/**
+ * 운영에서는 __Host- 접두사 — 브라우저가 'HTTPS에서, Secure·Path=/·Domain 없이' 만든 쿠키만 이 이름으로 받아 줌
+ * → 하위 도메인이나 HTTP 페이지에서 같은 이름의 쿠키를 심어 덮어쓰는 공격 차단.
+ * 개발(http://localhost)에서는 Secure를 못 쓰므로 접두사 없이
+ */
+const COOKIE = SECURE ? '__Host-dh_admin' : 'dh_admin';
 const TTL_MS = 12 * 60 * 60 * 1000; // 12시간
 
 export type SessionAdmin = Pick<AdminRow, 'id' | 'login_id' | 'email'>;
@@ -71,7 +82,7 @@ export async function createSession(adminId: number) {
   const expires = Date.now() + TTL_MS;
   (await cookies()).set(COOKIE, encode({ l: admin.login_id, v: admin.session_version, e: expires, n: newToken().slice(0, 16) }), {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: SECURE,
     sameSite: 'lax',
     path: '/',
     expires: new Date(expires),
@@ -105,7 +116,8 @@ export async function destroySession() {
     db.prepare('DELETE FROM revoked_sessions WHERE expires_at < ?').run(Date.now());
     db.prepare('INSERT OR IGNORE INTO revoked_sessions (token_hash, expires_at) VALUES (?, ?)').run(sha256(token), p.e);
   }
-  jar.delete(COOKIE);
+  // delete()는 Secure 없이 지우라고 보내 __Host- 쿠키는 브라우저가 무시함 → 만들 때와 같은 속성으로 만료시킴
+  jar.set(COOKIE, '', { httpOnly: true, secure: SECURE, sameSite: 'lax', path: '/', maxAge: 0 });
 }
 
 /** 비밀번호 변경 등 — 이 계정으로 발급한 모든 로그인 쿠키 무효 */

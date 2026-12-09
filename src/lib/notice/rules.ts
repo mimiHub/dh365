@@ -6,7 +6,7 @@ export const NOTICE_LIMITS = {
 } as const;
 
 export const NOTICE_MAX_FILES = 5;
-export const NOTICE_MAX_FILE_MB = 20;
+export const NOTICE_MAX_FILE_MB = 5;
 /** 요청 전체 크기 상한 — 첨부 5개 + 본문 여유분 */
 export const NOTICE_MAX_BODY_BYTES = (NOTICE_MAX_FILES * NOTICE_MAX_FILE_MB + 2) * 1024 * 1024;
 
@@ -42,7 +42,8 @@ export const noticeExt = (name: string) => (name.includes('.') ? name.slice(name
 
 /** 브라우저 1차 검사 — 확장자·용량만. 문제가 있으면 안내 문구 */
 export function precheckNoticeFile(name: string, size: number): string | null {
-  if (!NOTICE_FILE_RULES[noticeExt(name)]) return `${NOTICE_FILE_LABEL} 파일만 첨부할 수 있습니다.`;
+  // 자기 속성만 — 'in'·[]는 객체 기본 속성(constructor, __proto__)까지 찾아 '파일.constructor'가 통과하므로
+  if (!Object.prototype.hasOwnProperty.call(NOTICE_FILE_RULES, noticeExt(name))) return `${NOTICE_FILE_LABEL} 파일만 첨부할 수 있습니다.`;
   if (size <= 0) return '빈 파일은 첨부할 수 없습니다.';
   if (size > NOTICE_MAX_FILE_MB * 1024 * 1024) return `${NOTICE_MAX_FILE_MB}MB 이하의 파일만 첨부할 수 있습니다.`;
   return null;

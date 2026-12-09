@@ -39,7 +39,7 @@ export const LIBRARY_LIMITS = {
 } as const;
 
 export const LIBRARY_MAX_FILES = 10;
-export const LIBRARY_MAX_FILE_MB = 50;
+export const LIBRARY_MAX_FILE_MB = 5;
 /** 요청 전체 크기 상한 — 첨부 10개 + 본문 여유분 */
 export const LIBRARY_MAX_BODY_BYTES = (LIBRARY_MAX_FILES * LIBRARY_MAX_FILE_MB + 2) * 1024 * 1024;
 
@@ -47,7 +47,7 @@ export const LIBRARY_MAX_LINKS = 20;
 
 /** 보도자료 본문 이미지 */
 export const LIBRARY_MAX_IMAGES = 20;
-export const LIBRARY_MAX_IMAGE_MB = 10;
+export const LIBRARY_MAX_IMAGE_MB = 5;
 export const LIBRARY_IMAGE_ACCEPT = '.jpg,.jpeg,.png';
 export const LIBRARY_IMAGE_LABEL = 'JPG, PNG';
 
@@ -87,7 +87,8 @@ export const fileExt = (name: string) => (name.includes('.') ? name.slice(name.l
 
 /** 브라우저 1차 검사 — 확장자·용량만. 문제가 있으면 안내 문구 */
 export function precheckLibraryFile(name: string, size: number): string | null {
-  if (!LIBRARY_FILE_RULES[fileExt(name)]) return `${LIBRARY_FILE_LABEL} 파일만 첨부할 수 있습니다.`;
+  // 자기 속성만 — 'in'·[]는 객체 기본 속성(constructor, __proto__)까지 찾아 '파일.constructor'가 통과하므로
+  if (!Object.prototype.hasOwnProperty.call(LIBRARY_FILE_RULES, fileExt(name))) return `${LIBRARY_FILE_LABEL} 파일만 첨부할 수 있습니다.`;
   if (size <= 0) return '빈 파일은 첨부할 수 없습니다.';
   if (size > LIBRARY_MAX_FILE_MB * 1024 * 1024) return `${LIBRARY_MAX_FILE_MB}MB 이하의 파일만 첨부할 수 있습니다.`;
   return null;

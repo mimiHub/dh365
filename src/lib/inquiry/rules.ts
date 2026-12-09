@@ -73,8 +73,8 @@ export const LIMITS = {
 } as const;
 
 export const MAX_FILES = 5;
-export const MAX_FILE_MB = 10;
-export const MAX_VIDEO_MB = 100;
+export const MAX_FILE_MB = 5;
+export const MAX_VIDEO_MB = 50;
 /** 요청 전체 크기 상한 — 이미지 5개 + 동영상 1개 + 글 여유분 */
 export const MAX_BODY_BYTES = (MAX_FILES * MAX_FILE_MB + MAX_VIDEO_MB + 2) * 1024 * 1024;
 
@@ -189,7 +189,7 @@ export function validateInquiry(fd: FormData): Errors {
 
   const products = fd.getAll('products');
   if (products.length === 0) e.products = '제품을 하나 이상 선택해 주세요.';
-  else if (!products.every((p) => typeof p === 'string' && p in PRODUCT_LABELS)) e.products = '제품을 다시 선택해 주세요.';
+  else if (!products.every((p) => typeof p === 'string' && Object.prototype.hasOwnProperty.call(PRODUCT_LABELS, p))) e.products = '제품을 다시 선택해 주세요.';
 
   const sizeOk = (v: string) => v === '' || new RegExp(`^\\d{1,${LIMITS.size}}$`).test(v);
   const qty = str('qty');

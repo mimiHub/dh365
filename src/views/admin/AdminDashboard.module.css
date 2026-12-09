@@ -11,6 +11,11 @@
 .all:hover { text-decoration: underline; }
 .all:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
 
+/* 초기 비밀번호 안내 — 아래 패널과 간격, 안의 링크는 밑줄로 링크임을 보이게 */
+.notice { margin-bottom: var(--space-5); }
+.notice a { color: var(--accent-text); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.notice a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+
 /* 요약 숫자 4칸 */
 /* 한 화면(1440×900)에 다 들어가게 — 카드끼리 간격 12(PC·모바일 같게) · 카드 안 여백 20(모바일 16) · 카드 안 칸 사이 8 */
 .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-3); }
