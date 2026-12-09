@@ -1380,22 +1380,21 @@ function OperationShowcase({ product: p }: { product: ProductDetail }) {
           {/* 하나의 사각형 틀: 셔터박스가 전체 폭을 덮고, 스크린이 하나처럼 내려오다가 방화문 쪽은 문 위에서 멈춤 (시험 영상 기준) */}
           <rect x="40" y="22" width="520" height="308" className={s.opFrame} />
           <clipPath id="op-open">
-            <path d="M50 62 H550 V100 H388 V330 H50 Z" />
+            <path d="M50 62 H550 V100 H392 V330 H50 Z" />
           </clipPath>
           <g clipPath="url(#op-open)">
             <g className={s.opScreen}>
               <rect x="50" y="62" width="500" height="268" fill="url(#op-weave)" />
               <rect x="50" y="62" width="500" height="268" fill="url(#op-shade)" />
-              <rect x="50" y="322" width="338" height="8" className={s.opBottom} />
-              <rect x="388" y="92" width="162" height="8" className={s.opBottom} />
+              <rect x="50" y="322" width="342" height="8" className={s.opBottom} />
+              <rect x="392" y="92" width="158" height="8" className={s.opBottom} />
             </g>
           </g>
           <rect x="43" y="25" width="514" height="37" rx="2" className={s.opBox} />
           <text x="300" y="48" className={s.opLabelOnBox} textAnchor="middle">스크린 방화셔터</text>
           <rect x="43" y="62" width="7" height="268" className={s.opRail} />
           <rect x="550" y="62" width="7" height="268" className={s.opRail} />
-          {/* 방화문: 정면 오른쪽 1/3, 문 위 여백까지만 스크린이 내려옴. 열림 = 오른쪽 경첩 쪽으로 접혀 좁게 */}
-          <rect x="384" y="62" width="8" height="268" className={s.opRail} />
+          {/* 방화문: 정면 오른쪽 1/3, 문 위 여백까지만 스크린이 내려옴. 스크린과 방화문 사이에 벽 없음. 열림 = 오른쪽 경첩 쪽으로 접혀 좁게 */}
           <g className={s.opDoor}>
             <rect x="392" y="102" width="158" height="228" className={s.opLeaf} />
             <rect x="452" y="128" width="44" height="60" rx="2" className={s.opGlass} />
