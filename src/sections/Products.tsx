@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { PRODUCTS } from '../data/site';
+import { PRODUCTS as ALL_PRODUCTS } from '../data/site';
 import { Badge, Media, SliderNav, cx } from '../components/ui';
 import { useReveal } from '../hooks/useReveal';
 const steelShutterImg = '/images/product-steel-shutter.png';
@@ -9,6 +9,11 @@ const wiredGlassImg = '/images/product-wired-glass.png';
 const windShutterImg = '/images/product-wind-shutter.png';
 const securityShutterImg = '/images/product-security-shutter.png';
 import s from './Products.module.css';
+
+/** 랜딩 슬라이더 순서 — 철재 → 스크린 → 내풍압 → 방범, 나머지는 기존 순서로 뒤에 (2026-12-10 고객 요청) */
+const SLIDER_ORDER = ['steel', 'screen', 'wind', 'security'];
+const rank = (key: string) => { const i = SLIDER_ORDER.indexOf(key); return i < 0 ? SLIDER_ORDER.length : i; };
+const PRODUCTS = [...ALL_PRODUCTS].sort((a, b) => rank(a.key) - rank(b.key));
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
