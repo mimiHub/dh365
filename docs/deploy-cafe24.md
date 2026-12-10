@@ -241,6 +241,7 @@ curl -I https://도메인/admin  # 307 → /admin/login 이면 정상
 | 접속 | `http://139.162.72.176` (HTTP만). Nginx 설정은 `default_server` + `server_name dh365.co.kr www.dh365.co.kr 139.162.72.176` |
 | `APP_URL` | 임시로 `http://139.162.72.176`. 앱이 같은 출처 검사를 `APP_URL`로 하므로 접속 주소와 같아야 문의 등록·관리자 처리가 됨 |
 | 관리자 로그인 | **임시로 HTTP에서도 로그인됨** (2026-12-08) — `APP_URL`이 `http://`면 쿠키를 Secure 없이(`dh_admin`) 만듦. 비밀번호·쿠키가 암호화 없이 오가므로 공용 와이파이에서는 로그인하지 말 것. `APP_URL`을 `https://`로 바꾸고 재시작하면 자동으로 `__Host-dh_admin`(Secure)로 돌아감 |
+| 메일 발송 | 2026-12-10 설정·발송 확인 — 네이버웍스 SMTP(`smtp.worksmobile.com:587`, 보내는 주소 `dh365@dh365.co.kr`). 값은 서버 `/srv/dh365/.env`의 `SMTP_*`·`MAIL_FROM` (4번 참고) |
 | 관리자 계정 | 아이디·이메일은 작업자 PC `.env`와 같음. 초기 비밀번호는 서버 `/srv/dh365/.env`의 `ADMIN_INITIAL_PASSWORD`에만 있음 (`ssh dh365 grep ADMIN_INITIAL /srv/dh365/.env`로 확인 → 첫 로그인 후 변경) |
 | 배포 이력 | 2026-12-02 첫 배포 / 2026-12-04 보안 수정(`cce31c1`까지 — 로그인 잠금·업로드 용량 축소·CSP·`__Host-` 쿠키 등) 배포, Nginx `client_max_body_size` 80m. / 2026-12-08 디자이너 수정분 병합·HTTP 임시 로그인 배포. 직전 앱 백업 `/srv/dh365/app.bak-20261208` (문제 시 `app`과 바꾸고 `pm2 restart dh365`) |
 | 국가별 접근 제한 | 2026-12-07 적용 — 관리자·견적문의·설계문의는 한국에서만 (2-1 참고) |
@@ -249,11 +250,16 @@ curl -I https://도메인/admin  # 307 → /admin/login 이면 정상
 
 **DNS 이전 날 할 일**: dh365.co.kr(·www) A 레코드를 서버 IP로 변경 → 반영 확인 → `certbot --nginx -d dh365.co.kr -d www.dh365.co.kr` → `/srv/dh365/.env`의 `APP_URL=https://dh365.co.kr` → `pm2 restart dh365` (이때 관리자 쿠키가 Secure로 바뀌어 한 번 다시 로그인해야 함). DNS를 바꾸는 순간 기존 사이트가 내려가므로 날짜는 고객과 정한다.
 
-## 4. 메일 발송 (확인 필요)
+## 4. 메일 발송
 
-- 카페24 이지업 상품 페이지에 외부 메일 발송(SMTP 포트) 허용 여부가 나와 있지 않다 → **카페24 고객센터 문의**.
-- 서버에서 메일 서버를 직접 운영하지 않고, 외부 SMTP(587 포트)를 쓰는 것을 권장: 회사 메일(네이버웍스·다음스마트워크 등) 또는 Gmail 앱 비밀번호.
-- 설정 후 관리자 로그인 화면의 '아이디 찾기'로 실제 수신 확인.
+2026-12-10 설정 완료 — 네이버웍스 회사 메일 계정으로 보낸다.
+
+- 카페24 이지업 서버에서 바깥으로 나가는 SMTP 포트(587·465)는 막혀 있지 않다 (2026-12-09 서버에서 연결 확인).
+- `/srv/dh365/.env`: `SMTP_HOST=smtp.worksmobile.com` · `SMTP_PORT=587` · `SMTP_USER`·`MAIL_FROM`=`dh365@dh365.co.kr` · `SMTP_PASS`. 값을 바꾼 뒤 `pm2 restart dh365`.
+- **네이버웍스는 관리자 화면(`admin.worksmobile.com`)에서 메일 IMAP/SMTP 사용을 허용해야 한다.** 꺼져 있으면 비밀번호가 맞아도 `535 5.7.1 Username and Password not accepted`가 난다. 켠 뒤 적용까지 약 5분 걸린다. 허용 전에는 사용자 메일 환경설정에 IMAP/SMTP 항목이 보이지 않는다.
+- 계정에 2단계 인증을 켜면 일반 비밀번호로는 SMTP 로그인이 안 되므로, 환경설정 > 보안 > 「외부 앱 비밀번호」를 만들어 `SMTP_PASS`에 넣는다.
+- SPF 레코드에 `include:spf.worksmobile.com`이 이미 있어 스팸 처리 가능성이 낮다. 네임서버를 옮길 때 이 레코드를 빠뜨리지 않는다.
+- 발송 확인: 관리자 로그인 화면의 '아이디 찾기' 또는 비밀번호 찾기. 오지 않으면 `pm2 logs dh365 --lines 50`에서 SMTP 오류를 본다.
 
 ## 5. 주의 사항 (이 상품 특성)
 
