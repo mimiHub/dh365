@@ -133,10 +133,9 @@
   font-weight: 600;
 }
 
+/* 투명 헤더 호버 — 밑줄은 쓰지 않음(세부 메뉴가 열리기 전 0.18초 동안만 밑줄이 보였다 사라져 어색함, 2026-12-10) */
 .header:not(.solid) .d1link:hover {
   color: #ffffff;
-  text-decoration: underline;
-  text-underline-offset: 8px;
 }
 
 .depth2 {
