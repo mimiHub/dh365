@@ -160,7 +160,7 @@
   /* 2026-12-10: 1번 배너 도면처럼 글 뒤에 크게 깔아 배경으로 겹침 — 화면 높이가 짧은 실제 폰에서도 작아지지 않게.
      가로 가운데, 세로는 헤더 아래~버튼 위 영역의 가운데쯤 */
   .spec { --w: 76vw; left: 0; right: 0; margin-inline: auto; width: var(--w);
-    top: calc(50% - var(--w) / 1.41 / 2 - 24px); opacity: .4; }
+    top: calc(72px + var(--space-8)); opacity: .55; } /* 세로는 헤더 바로 아래 — 글자를 피해 위쪽에 (짧은 화면에선 글 뒤로 일부 겹침) */
   .dimLabel { font-size: 13px; }
   .dimW { display: none; } .dimH { right: -28px; } /* 아래 치수(12,000)는 설명 글과 겹쳐 숨김 */
   .dimH .dimLabel { left: 8px; }
