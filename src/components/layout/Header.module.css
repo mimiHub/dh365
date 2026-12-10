@@ -48,7 +48,8 @@
 
 .logo {
   flex: none;
-  display: block;
+  display: grid;
+  align-items: center;
   width: 210px; /* 168 → 210 (2026-12-07 고객 피드백: 로고를 더 크게). 로고 비율 945:302 → 높이 약 67px, 헤더 90px 안에 여유 */
   transition: width .3s ease;
 }
@@ -59,15 +60,16 @@
 }
 
 .logo img {
+  grid-area: 1 / 1;
   width: 100%;
   height: auto;
-  transition: filter .3s ease;
+  transition: opacity .3s ease;
 }
 
-/* 투명 상태: 화이트 로고 원본이 없어 임시로 필터 처리 → 반전 로고 파일 받으면 교체 */
-.header:not(.solid) .logo img {
-  filter: brightness(0) invert(1);
-}
+/* 투명 상태(스크롤 전): 입체 심볼 흰 로고(logo-white.png), 흰 바탕(스크롤 후)에서는 원래 로고 — 두 장을 겹쳐 두고 투명도로 바꿈 (2026-12-10) */
+.logoWhite { opacity: 0; }
+.header:not(.solid) .logoColor, .menuOpen .logoColor { opacity: 0; }
+.header:not(.solid) .logoWhite, .menuOpen .logoWhite { opacity: 1; }
 
 .gnb {
   flex: 1;
@@ -520,9 +522,6 @@
   background: transparent;
 }
 
-.menuOpen .logo img {
-  filter: brightness(0) invert(1);
-}
 
 @media (prefers-reduced-motion: reduce) {
 

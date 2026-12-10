@@ -1,4 +1,6 @@
 const logo = '/images/logo.png';
+/** 투명 헤더(스크롤 전·메뉴 열림)용 — 입체 금속 심볼 + 흰 글씨 (2026-12-10 고객 제공) */
+const logoWhite = '/images/logo-white.png';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from '@/lib/router';
 import { NAV, COMPANY, type NavItem } from '../../data/site';
@@ -114,7 +116,8 @@ export function Header() {
 
       <div className={cx('container', s.bar)}>
         <SmartLink href="/" className={s.logo} aria-label={`${COMPANY.name} 홈`}>
-          <img src={logo} alt={COMPANY.name} />
+          <img className={s.logoColor} src={logo} alt={COMPANY.name} />
+          <img className={s.logoWhite} src={logoWhite} alt="" aria-hidden="true" />
         </SmartLink>
 
         <nav className={s.gnb} aria-label="주 메뉴" onMouseEnter={openMegaSoon}
