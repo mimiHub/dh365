@@ -93,6 +93,7 @@ export interface HeroSlide {
   link?: string;
 }
 
+// 순서: 신제품(복합) → 스크린 → 내풍압 → 시공책임 (2026-12-10 고객 요청)
 export const HERO_SLIDES: HeroSlide[] = [
   {
     // 2026-12-04 신제품 안내 — 팝업 대신 메인 비주얼 첫 장 (사진을 받으면 visual을 photo로)
@@ -104,16 +105,16 @@ export const HERO_SLIDES: HeroSlide[] = [
     link: '/products/fire/composite',
   },
   {
-    eyebrow: 'WIND RESISTANT SHUTTER',
-    title: ['강풍·풍압에도 끄떡없는', '내풍압셔터'],
-    description: '물류센터·공장 출입구에 최적화된 내풍압셔터로 강풍과 풍압을 견디는 안전한 개구부를 만듭니다.',
-    visual: { kind: 'photo', src: '/images/hero-slide-1.png' },
-  },
-  {
     eyebrow: 'LARGE SCREEN SHUTTER',
     title: ['폭 12,000mm까지,', '대형 방화스크린셔터'],
     description: '최대 12,000 × 8,500mm로 인정 사이즈를 상향, 2025년 3월 인정서를 발급받은 제품입니다.',
     visual: { kind: 'spec' },
+  },
+  {
+    eyebrow: 'WIND RESISTANT SHUTTER',
+    title: ['강풍·풍압에도 끄떡없는', '내풍압셔터'],
+    description: '물류센터·공장 출입구에 최적화된 내풍압셔터로 강풍과 풍압을 견디는 안전한 개구부를 만듭니다.',
+    visual: { kind: 'photo', src: '/images/hero-slide-1.png' },
   },
   {
     eyebrow: 'RESPONSIBLE CONSTRUCTION',
