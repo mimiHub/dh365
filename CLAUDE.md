@@ -8,6 +8,7 @@
 - 명령어: `npm run dev` · `npm run build` · `npm run lint` · `npm run tokens`
 - 구조·스타일 규칙은 `README.md`, 프로젝트 현황은 `docs/renewal-current-status.md`, 메뉴별 진행 현황은 `docs/tasks-by-menu.md`
 - **디자이너 겸 퍼블리셔의 작업이면 먼저 `docs/designer-guide.md`를 읽는다** — 처음 실행, DB(SQLite), 관리자 아이디·비밀번호 설정·변경, 퍼블 작업 범위
+- **서버 배포를 요청받으면 `docs/deploy-guide-publisher.md`를 따른다** (전체 서버 구성은 `docs/deploy-cafe24.md`)
 
 ## 폴더 규칙 (요약)
 
