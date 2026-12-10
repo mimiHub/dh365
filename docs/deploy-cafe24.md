@@ -79,7 +79,7 @@ HOSTNAME=127.0.0.1           # 외부에서 3000 포트로 직접 접속 못 하
 ADMIN_ID=...
 ADMIN_EMAIL=...
 ADMIN_INITIAL_PASSWORD=...
-APP_URL=https://도메인
+APP_URL=https://dh365.co.kr     # 접속 주소와 정확히 같아야 함 — 견적문의·관리자 처리의 출처(Origin) 검사 기준. www는 Nginx가 루트로 넘김
 # SESSION_SECRET=  (선택 — 비우면 DB에 자동 생성. 서버 한 대면 비워도 됨)
 SITE_URL=https://dh365.co.kr
 # GOOGLE_SITE_VERIFICATION=  (구글 서치콘솔 소유 확인 코드 — docs/seo-guide.md)
@@ -109,7 +109,9 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 
 ### 방화벽
 
-카페24 콘솔 방화벽과 서버 방화벽 모두 **22(SSH), 80, 443**만 연다. 3000 포트는 열지 않는다.
+서버 방화벽(ufw)에서 **22(SSH), 80, 443**만 연다. 3000 포트는 열지 않는다.
+
+- 카페24 콘솔 방화벽(나의서비스관리 > 호스팅관리 > 서버관리 > 방화벽관리)은 **꺼 둔 상태**다 (2026-12-10 확인). 기본 규칙이 `ANY (DROP)`뿐이라 그대로 켜면 SSH까지 막힌다. 켜야 하면 「허용 IP 추가」로 22·80·443을 먼저 등록한 뒤 켠다.
 
 서버 방화벽(ufw)은 처음에 꺼져 있다. **SSH를 먼저 허용한 뒤** 켠다 (순서가 바뀌면 접속이 끊김).
 
@@ -120,40 +122,68 @@ sudo ufw --force enable && sudo ufw status
 
 ## 2. Nginx + HTTPS
 
-`/etc/nginx/sites-available/dh365`:
+사이트 설정은 저장소의 `deploy/nginx/dh365.conf` → 서버 `/etc/nginx/sites-available/dh365` (2026-12-10 HTTPS 적용본).
 
-```nginx
-server {
-    listen 80;
-    server_name 도메인 www.도메인;
-
-    client_max_body_size 80m;  # 견적문의 첨부(이미지 5개×5MB + MP4 1개 50MB) — 앱 상한 중 가장 큰 값(약 77MB)보다 조금 크게 (2026-12-04 160m→80m)
-
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
+| 주소 | 처리 |
+| --- | --- |
+| `http://` (dh365.co.kr·www·IP) | `https://dh365.co.kr`로 301. 예외: `/.well-known/pki-validation/` (인증서 HTTP 인증 파일, `/srv/dh365/ssl-validation/` 아래) |
+| `https://www.dh365.co.kr` | `https://dh365.co.kr`로 301 — 앱의 출처 검사가 `APP_URL` 하나만 허용하므로 대표 주소를 하나로 |
+| `https://dh365.co.kr` | 3000 포트(앱)로 전달. 국가별 접근 제한(2-1)·업로드 상한 80m |
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/dh365 /etc/nginx/sites-enabled/
+sudo cp deploy/nginx/dh365.conf /etc/nginx/sites-available/dh365   # 서버에 올린 뒤
+sudo ln -sf /etc/nginx/sites-available/dh365 /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t && sudo systemctl reload nginx
-
-# 무료 인증서 (Let's Encrypt) — 도메인 DNS가 서버 IP를 가리킨 뒤 실행. 443 설정·자동 갱신까지 처리
-sudo apt-get install -y certbot python3-certbot-nginx
-sudo certbot --nginx -d 도메인 -d www.도메인
 ```
 
 - 운영에서는 로그인 쿠키에 `Secure`가 붙으므로 **HTTPS가 없으면 관리자 로그인이 유지되지 않는다.**
 
+### 2-0. SSL 인증서 — 카페24 SSL보안 라이트 (2026-12-10 설치)
+
+Let's Encrypt(certbot)는 쓰지 않는다. 고객이 카페24에서 산 인증서를 직접 설치했다.
+
+| 항목 | 내용 |
+| --- | --- |
+| 상품 | SSL보안 라이트 (Sectigo DV) — `dh365.co.kr`, `www.dh365.co.kr` 포함. 카페24 아이디 `sdenc365`로 2026-09-17 결제, **상품 만료 2027-09-17** |
+| 지금 인증서 | 1차 인증서, **2027-04-04 만료** |
+| 서버 파일 | `/etc/ssl/dh365/fullchain.pem` (인증서 + `chain_all_ssl.crt`), `/etc/ssl/dh365/dh365.co.kr.key` (암호 푼 개인키, root 600) |
+| 개인키 암호 | 카페24에서 받은 키는 암호로 잠겨 있음. 암호는 PM의 비밀번호 관리자에만 보관 (저장소·서버·대화에 적지 않음) |
+| 관리 화면 | 카페24 나의서비스관리 > 인증서관리 > 인증서 받기 (`sdenc365`). 2차 인증서 발급 안내 메일도 이 아이디 가입자 메일로 옴 |
+
+**2차 인증서로 교체 — 2027-03 (1차 만료 2027-04-04 전에 반드시)**
+
+카페24는 1차 만료 약 33일 전(2027-03-02 무렵)부터 2차 인증서를 발급하고 가입자 메일로 알린다. **서버호스팅에는 자동 설치되지 않는다** — 교체하지 않으면 2027-04-04에 HTTPS가 끊긴다.
+
+1. 재인증: 발급 방식이 HTTP 인증이면 [인증서 받기 > HTTP인증]의 새 파일을 서버 `/srv/dh365/ssl-validation/.well-known/pki-validation/`에 올리고(이전 파일은 지움), CNAME 인증이면 카페24 DNS 관리에 값 등록. 카페24는 CNAME 인증 전환을 권장 (인증서 받기 > 인증수단 변경).
+2. 발급 후 [인증서 받기]에서 Apache-ModSSL 형식으로 **개인키·인증서·체인인증서(`chain_all_ssl.crt`) 모두** 다시 받는다 (개인키도 바뀔 수 있음).
+3. PC에서 키 암호 풀기·짝 확인·체인 만들기:
+   ```bash
+   mkdir -p ~/dh365-ssl && chmod 700 ~/dh365-ssl
+   openssl pkey -in ~/Downloads/ssl.key -out ~/dh365-ssl/dh365.co.kr.key && chmod 600 ~/dh365-ssl/dh365.co.kr.key   # 암호 입력 (영문 입력 상태 확인)
+   # 두 값이 같아야 함
+   openssl x509 -in ~/Downloads/ssl.crt -noout -pubkey | openssl sha256
+   openssl pkey -in ~/dh365-ssl/dh365.co.kr.key -pubout | openssl sha256
+   # 파일 끝 줄바꿈이 없어서 그냥 이어 붙이면 Nginx가 거부(bad end line) → 빈 줄 정리하며 합침
+   { cat ~/Downloads/ssl.crt; echo; cat ~/Downloads/chain_all_ssl.crt; echo; } | sed '/^[[:space:]]*$/d' | tr -d '\r' > ~/dh365-ssl/fullchain.pem
+   ```
+4. 서버에 올려 교체:
+   ```bash
+   scp ~/dh365-ssl/fullchain.pem ~/dh365-ssl/dh365.co.kr.key dh365:/tmp/
+   ssh dh365 'set -e; D=$(date +%Y%m%d)
+     sudo cp -a /etc/ssl/dh365 /root/ssl-dh365.bak-$D
+     sudo install -m 644 /tmp/fullchain.pem /etc/ssl/dh365/fullchain.pem
+     sudo install -m 600 /tmp/dh365.co.kr.key /etc/ssl/dh365/dh365.co.kr.key
+     rm -f /tmp/fullchain.pem /tmp/dh365.co.kr.key
+     sudo nginx -t && sudo systemctl reload nginx'
+   echo | openssl s_client -connect dh365.co.kr:443 -servername dh365.co.kr 2>/dev/null | openssl x509 -noout -enddate   # 새 만료일 확인
+   ```
+5. PC의 `~/dh365-ssl/dh365.co.kr.key`와 `~/Downloads`의 인증서 파일은 지운다.
+6. 상품 만료(2027-09-17) 전에 연장 결제 — 연장하면 같은 절차로 다시 교체.
+
 ### 2-1. 국가별 접근 제한 (한국에서만) — 2026-12-07 적용
 
-관리자·견적문의·설계문의는 **한국(KR) IP에서만** 열린다. 그 밖의 페이지(메인·제품·공지·자료실·시공사례 등)는 해외에서도 열린다 — 구글 검색 로봇(미국)과 Let's Encrypt 인증서 확인(해외 서버)이 막히지 않게.
+관리자·견적문의·설계문의는 **한국(KR) IP에서만** 열린다. 그 밖의 페이지(메인·제품·공지·자료실·시공사례 등)는 해외에서도 열린다 — 구글 검색 로봇(미국)과 인증서 HTTP 인증(해외 서버)이 막히지 않게.
 
 | 해외에서 막는 것 | 이유 |
 | --- | --- |
@@ -186,7 +216,7 @@ curl -s -o /dev/null -w "%{http_code}\n" -H "X-Geo-Test: 8.8.8.8" http://127.0.0
 curl -s -o /dev/null -w "%{http_code}\n" -H "X-Geo-Test: 211.234.0.1" http://127.0.0.1/admin/login  # 200 (한국)
 ```
 
-- `certbot --nginx`가 사이트 설정에 HTTPS 블록을 추가한 뒤에도 `location /` 안의 `if ($geo_deny) { return 403; }`와 `error_page 403` 줄이 HTTPS 쪽에 남아 있는지 확인하고, 위 시험을 다시 한다.
+- 사이트 설정을 고치면 HTTPS(443) 블록의 `location /` 안에 `if ($geo_deny) { return 403; }`와 `error_page 403` 줄이 있는지 확인하고, 위 시험을 다시 한다 (2026-12-10부터 80은 리다이렉트만 하므로 차단은 443 블록에서).
 - 되돌리기: `sudo cp /root/dh365.nginx.bak-20261207 /etc/nginx/sites-available/dh365 && sudo rm /etc/nginx/conf.d/geoip-kr.conf && sudo nginx -t && sudo systemctl reload nginx`
 
 ## 3. 배포 (매번)
@@ -230,30 +260,38 @@ pm2 restart dh365
 ```bash
 pm2 status
 pm2 logs dh365 --lines 50   # SMTP 미설정이면 메일 내용도 여기 찍힘
-curl -I https://도메인/admin  # 307 → /admin/login 이면 정상
+curl -I https://dh365.co.kr/admin  # 307 → /admin/login 이면 정상
 ```
 
-## 현재 운영 상태 (2026-12-02 첫 배포, 2026-12-04 보안 수정 배포)
+## 현재 운영 상태 (2026-12-02 첫 배포, 2026-12-10 도메인 전환·HTTPS)
 
 | 항목 | 상태 |
 | --- | --- |
 | 서버 | `139.162.72.176` (Ubuntu 24.04.5, Node 24.23, Nginx 1.24, PM2 — 재부팅 시 자동 시작 `pm2-root`) |
-| 접속 | `http://139.162.72.176` (HTTP만). Nginx 설정은 `default_server` + `server_name dh365.co.kr www.dh365.co.kr 139.162.72.176` |
-| `APP_URL` | 임시로 `http://139.162.72.176`. 앱이 같은 출처 검사를 `APP_URL`로 하므로 접속 주소와 같아야 문의 등록·관리자 처리가 됨 |
-| 관리자 로그인 | **임시로 HTTP에서도 로그인됨** (2026-12-08) — `APP_URL`이 `http://`면 쿠키를 Secure 없이(`dh_admin`) 만듦. 비밀번호·쿠키가 암호화 없이 오가므로 공용 와이파이에서는 로그인하지 말 것. `APP_URL`을 `https://`로 바꾸고 재시작하면 자동으로 `__Host-dh_admin`(Secure)로 돌아감 |
-| 관리자 계정 | 아이디·이메일은 작업자 PC `.env`와 같음. 초기 비밀번호는 서버 `/srv/dh365/.env`의 `ADMIN_INITIAL_PASSWORD`에만 있음 (`ssh dh365 grep ADMIN_INITIAL /srv/dh365/.env`로 확인 → 첫 로그인 후 변경) |
-| 배포 이력 | 2026-12-02 첫 배포 / 2026-12-04 보안 수정(`cce31c1`까지 — 로그인 잠금·업로드 용량 축소·CSP·`__Host-` 쿠키 등) 배포, Nginx `client_max_body_size` 80m. / 2026-12-08 디자이너 수정분 병합·HTTP 임시 로그인 배포. 직전 앱 백업 `/srv/dh365/app.bak-20261208` (문제 시 `app`과 바꾸고 `pm2 restart dh365`) / 2026-12-10 퍼블리셔 배포(`530ba91` — 투명 헤더 입체 로고, 인사말 회사명, 랜딩 배너·제품 슬라이더 순서, '스크린방화셔터' 명칭 통일, 관리자 본문 폭). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1148` / 2026-12-10 퍼블리셔 배포(`884e281` — 헤더 대메뉴 호버 밑줄 제거, 메가메뉴 세부 메뉴 펼침 동기화). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1211` / 2026-12-10 퍼블리셔 배포(`bf204e8` — 견적상담 등 전화번호를 대표번호로(C.P는 푸터만), 퀵메뉴 전화 아이콘). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1346` |
+| 접속 | **`https://dh365.co.kr`** (2026-12-10 DNS 전환). `http://`·www·IP 주소는 모두 `https://dh365.co.kr`로 301 (2번 참고) |
+| `APP_URL`·`SITE_URL` | `https://dh365.co.kr` (2026-12-10). 앱이 같은 출처 검사를 `APP_URL`로 하므로 접속 주소와 같아야 문의 등록·관리자 처리가 됨 |
+| 관리자 로그인 | HTTPS 전용 쿠키 `__Host-dh_admin`(Secure) — 2026-12-10 `APP_URL`을 https로 바꾸며 복귀 (12-08~12-10은 HTTP 임시 로그인) |
+| SSL 인증서 | 카페24 SSL보안 라이트, 지금 인증서 **2027-04-04 만료 → 2027-03에 2차 인증서로 직접 교체** (2-0 참고) |
+| 도메인·DNS | `dh365.co.kr` — 등록 후이즈, 네임서버 카페24. 2026-12-10 카페24 관리 화면에서 **`sdenc365`(웹호스팅)의 도메인 연결을 삭제하고 `dhfire365`(이지업 서버호스팅)에 연결**해 루트가 `139.162.72.176`을 가리키게 함 (www는 `*.dh365.co.kr` CNAME으로 루트를 따름). 메일은 네이버웍스 — 전환 뒤에도 MX 2건·SPF 유지 확인. 예전 웹호스팅(`183.111.242.27`)은 이제 403을 줌 |
+| 메일 발송 | 2026-12-10 설정·발송 확인 — 네이버웍스 SMTP(`smtp.worksmobile.com:587`, 보내는 주소 `dh365@dh365.co.kr`). 값은 서버 `/srv/dh365/.env`의 `SMTP_*`·`MAIL_FROM` (4번 참고) |
+| 관리자 계정 | 아이디는 작업자 PC `.env`와 같음. 이메일은 `dh365@dh365.co.kr` (2026-12-10 예시 주소 `manager@example.com`이던 것을 DB에서 직접 변경 — 관리자 화면에 이메일 변경 메뉴 없음. 백업 `/root/admin.db.bak-20261210-email`). 초기 비밀번호는 서버 `/srv/dh365/.env`의 `ADMIN_INITIAL_PASSWORD`에만 있음 (`ssh dh365 grep ADMIN_INITIAL /srv/dh365/.env`로 확인 → 첫 로그인 후 변경) |
+| 배포 이력 | 2026-12-02 첫 배포 / 2026-12-04 보안 수정(`cce31c1`까지 — 로그인 잠금·업로드 용량 축소·CSP·`__Host-` 쿠키 등) 배포, Nginx `client_max_body_size` 80m. / 2026-12-08 디자이너 수정분 병합·HTTP 임시 로그인 배포. 직전 앱 백업 `/srv/dh365/app.bak-20261208` (문제 시 `app`과 바꾸고 `pm2 restart dh365`) / 2026-12-10 퍼블리셔 배포(`530ba91` — 투명 헤더 입체 로고, 인사말 회사명, 랜딩 배너·제품 슬라이더 순서, '스크린방화셔터' 명칭 통일, 관리자 본문 폭). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1148` / 2026-12-10 퍼블리셔 배포(`884e281` — 헤더 대메뉴 호버 밑줄 제거, 메가메뉴 세부 메뉴 펼침 동기화). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1211` / 2026-12-10 도메인 전환·HTTPS — 카페24 인증서 설치, Nginx 리다이렉트, `.env`의 `APP_URL`·`SITE_URL` 변경 (백업 `/root/dh365.nginx.bak-20261210-https`, `/root/dh365.env.bak-20261210`), 앱 재배포(`7a91a35` — SITE_URL 기본값 수정. ⚠ origin을 받지 않고 빌드해 퍼블리셔 배포분이 빠졌음). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1856` / 2026-12-10 퍼블리셔 배포분(`bf204e8`까지 — 대표번호·퀵메뉴 전화 아이콘 등)과 합쳐 재배포(`9a638ef`). 직전 앱 백업 `/srv/dh365/app.bak-20261210-2002` |
 | 국가별 접근 제한 | 2026-12-07 적용 — 관리자·견적문의·설계문의는 한국에서만 (2-1 참고) |
-| 앱 실행 계정 | root (`pm2-root`) — 전용 계정으로 바꾸는 작업 예정 (도메인 연결 후) |
+| 앱 실행 계정 | root (`pm2-root`) — 전용 계정으로 바꾸는 작업 예정 |
 | 데이터 | 서버 DB를 새로 만들어 기존 공지 8·자료실 12·FAQ 13·시공사례 27건이 자동으로 들어감 (작업자 PC의 DB는 올리지 않음) |
 
-**DNS 이전 날 할 일**: dh365.co.kr(·www) A 레코드를 서버 IP로 변경 → 반영 확인 → `certbot --nginx -d dh365.co.kr -d www.dh365.co.kr` → `/srv/dh365/.env`의 `APP_URL=https://dh365.co.kr` → `pm2 restart dh365` (이때 관리자 쿠키가 Secure로 바뀌어 한 번 다시 로그인해야 함). DNS를 바꾸는 순간 기존 사이트가 내려가므로 날짜는 고객과 정한다.
+**DNS 전환 (2026-12-10 완료)**: 인증서를 새 서버에 먼저 설치(도메인 기준 발급이라 DNS 전환 전에도 가능) → 카페24에서 `sdenc365` 웹호스팅의 dh365.co.kr 연결 삭제 → `dhfire365` 서버호스팅에 도메인 연결 → 반영 확인(`dig +short dh365.co.kr @8.8.8.8`)과 MX·SPF 유지 확인(`dig +short dh365.co.kr MX`) → Nginx 80→443 리다이렉트 → `/srv/dh365/.env`의 `APP_URL`·`SITE_URL`=`https://dh365.co.kr` → `pm2 restart dh365` (관리자는 한 번 다시 로그인). 브라우저가 예전 IP를 기억하면 잠시 403(예전 호스팅)이 보일 수 있음 → 크롬 `chrome://net-internals/#dns`에서 캐시 비우기.
 
-## 4. 메일 발송 (확인 필요)
+## 4. 메일 발송
 
-- 카페24 이지업 상품 페이지에 외부 메일 발송(SMTP 포트) 허용 여부가 나와 있지 않다 → **카페24 고객센터 문의**.
-- 서버에서 메일 서버를 직접 운영하지 않고, 외부 SMTP(587 포트)를 쓰는 것을 권장: 회사 메일(네이버웍스·다음스마트워크 등) 또는 Gmail 앱 비밀번호.
-- 설정 후 관리자 로그인 화면의 '아이디 찾기'로 실제 수신 확인.
+2026-12-10 설정 완료 — 네이버웍스 회사 메일 계정으로 보낸다.
+
+- 카페24 이지업 서버에서 바깥으로 나가는 SMTP 포트(587·465)는 막혀 있지 않다 (2026-12-09 서버에서 연결 확인).
+- `/srv/dh365/.env`: `SMTP_HOST=smtp.worksmobile.com` · `SMTP_PORT=587` · `SMTP_USER`·`MAIL_FROM`=`dh365@dh365.co.kr` · `SMTP_PASS`. 값을 바꾼 뒤 `pm2 restart dh365`.
+- **네이버웍스는 관리자 화면(`admin.worksmobile.com`)에서 메일 IMAP/SMTP 사용을 허용해야 한다.** 꺼져 있으면 비밀번호가 맞아도 `535 5.7.1 Username and Password not accepted`가 난다. 켠 뒤 적용까지 약 5분 걸린다. 허용 전에는 사용자 메일 환경설정에 IMAP/SMTP 항목이 보이지 않는다.
+- 계정에 2단계 인증을 켜면 일반 비밀번호로는 SMTP 로그인이 안 되므로, 환경설정 > 보안 > 「외부 앱 비밀번호」를 만들어 `SMTP_PASS`에 넣는다.
+- SPF 레코드에 `include:spf.worksmobile.com`이 이미 있어 스팸 처리 가능성이 낮다. 네임서버를 옮길 때 이 레코드를 빠뜨리지 않는다.
+- 발송 확인: 관리자 로그인 화면의 '아이디 찾기' 또는 비밀번호 찾기. 오지 않으면 `pm2 logs dh365 --lines 50`에서 SMTP 오류를 본다.
 
 ## 5. 주의 사항 (이 상품 특성)
 

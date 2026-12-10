@@ -27,7 +27,7 @@
 - **Node.js 서버 실행이 필요**하다 (`node server.js`를 PM2로 실행). 정적 호스팅에서는 로그인이 동작하지 않는다.
 - **SQLite 파일을 쓸 수 있는 영구 디스크**가 필요하다 — 이지업은 단독 가상서버라 충족. DB는 앱 폴더와 분리된 `/srv/dh365/data/`에 둔다.
 - 빌드는 작업자 PC에서 한다 (서버 메모리 1GB). `output: 'standalone'` 결과에 리눅스 x64용 `better-sqlite3` 바이너리가 함께 들어가도록 `next.config.ts`에 설정되어 있다.
-- HTTPS로 서비스한다 (Let's Encrypt). 운영(`NODE_ENV=production`)에서는 로그인 쿠키에 `Secure`가 붙어 HTTP에서는 로그인이 유지되지 않는다.
+- HTTPS로 서비스한다 (카페24 SSL보안 라이트, 2027-03에 2차 인증서로 직접 교체 — `docs/deploy-cafe24.md` 2-0). 운영(`NODE_ENV=production`)에서는 로그인 쿠키에 `Secure`가 붙어 HTTP에서는 로그인이 유지되지 않는다.
 - 서버 한 대로 운영한다 — SQLite 파일 하나를 서버 한 대가 쓰는 구성을 전제로 한다.
 - 서버 위치가 **일본**이다. 개인정보처리방침에 국외 저장 반영 여부를 고객이 확인한다.
 
