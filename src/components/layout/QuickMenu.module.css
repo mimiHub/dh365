@@ -8,7 +8,7 @@
 .show { transform: none; opacity: 1; }
 .call { display: flex; flex-direction: column; align-items: center; padding: var(--space-4) var(--space-2); background: var(--brand); color: #ffffff; text-align: center; }
 .callLabel { font-size: 12px; font-weight: 600; opacity: .8; }
-.callNum { margin-top: 4px; font-size: 15px; line-height: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.callIcon { width: 26px; height: 26px; margin-top: 6px; }
 .btn { display: grid; place-items: center; height: 56px; font-size: 13px; font-weight: 700; border-top: 1px solid var(--line); color: var(--ink); }
 .btn:hover { color: var(--accent-text); background: var(--surface-alt); }
 .top { font-size: 12px; letter-spacing: 0.1em; color: var(--ink-subtle); }
@@ -17,6 +17,6 @@
   .dock { top: auto; bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px) + var(--dock-lift, 0px)); right: calc(var(--space-4) + env(safe-area-inset-right, 0px)); padding-bottom: 0; gap: var(--space-3); }
   .quick { width: 60px; }
   .call { padding: var(--space-3) 4px; }
-  .callNum { font-size: 11px; line-height: 15px; }
+  .callIcon { width: 22px; height: 22px; margin-top: 4px; }
   .btn:not(.top) { display: none; }
 }

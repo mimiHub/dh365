@@ -14,9 +14,12 @@ export function QuickMenu() {
   return (
     <div className={s.dock} style={{ ['--dock-lift' as string]: `${lift}px` }}>
       <aside className={cx(s.quick, show && s.show)} aria-label="빠른 메뉴" inert={!show}>
-        <a href={`tel:${COMPANY.tel}`} className={s.call}>
+        {/* 번호 대신 전화 아이콘 — 누르면 대표번호로 전화 (2026-12-10) */}
+        <a href={`tel:${COMPANY.tel}`} className={s.call} aria-label={`견적상담 전화 ${COMPANY.tel}`} title={COMPANY.tel}>
           <span className={s.callLabel}>견적상담</span>
-          <span className={s.callNum}>{COMPANY.tel.split('-').slice(0, 1)}<br />{COMPANY.tel.split('-').slice(1).join('-')}</span>
+          <svg className={s.callIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+          </svg>
         </a>
         <SmartLink href="/quote/write" className={s.btn}>견적문의</SmartLink>
         <a href="#top" className={cx(s.btn, s.top)}>TOP</a>
