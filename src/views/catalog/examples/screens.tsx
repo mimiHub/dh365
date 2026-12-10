@@ -175,10 +175,10 @@ export function BannerFormScreen({ onCancel }: { onCancel?: () => void }) {
       <form id="banner-form" onSubmit={submit} noValidate>
         <Panel title="기본 정보">
           <Field label="배너명" layout="row" required help="관리용 이름 — 사이트에는 나오지 않습니다." error={errors.title}>
-            <TextInput name="title" maxLength={40} placeholder="예) 대형 방화스크린셔터" />
+            <TextInput name="title" maxLength={40} placeholder="예) 대형 스크린방화셔터" />
           </Field>
           <Field label="큰 글" layout="row" help="배너 위 제목 — 두 줄까지 권장">
-            <Textarea name="heading" rows={2} placeholder="폭 12,000mm까지,&#10;대형 방화스크린셔터" />
+            <Textarea name="heading" rows={2} placeholder="폭 12,000mm까지,&#10;대형 스크린방화셔터" />
           </Field>
           <Field label="작은 글" layout="row">
             <TextInput name="sub" placeholder="2025년 3월 인정서 발급" />

@@ -8,7 +8,7 @@ const DURATION = 6000;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 // 슬라이드별 배경은 data/site.ts의 HERO_SLIDES[].visual
-// photo = 사진 / spec = 인정 사이즈 도면 애니메이션(대형 방화스크린셔터, 수치 출처: 기존 공지 '대형화 인정서 발급 안내')
+// photo = 사진 / spec = 인정 사이즈 도면 애니메이션(대형 스크린방화셔터, 수치 출처: 기존 공지 '대형화 인정서 발급 안내')
 // blueprint = 상세도를 네이비 위 흰 선(청사진)으로 — 시공 사진이 없는 신제품용 / 없으면 셔터 하강 그래픽
 
 /**

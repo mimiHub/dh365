@@ -8,7 +8,7 @@ export function TabsDemo() {
   const [v, setV] = useState<'all' | 'steel' | 'screen'>('all');
   return (
     <div className={s.col}>
-      <Tabs label="제품 분류" idPrefix="demo-tabs" value={v} onChange={setV} items={[{ value: 'all', label: '전체' }, { value: 'steel', label: '철재방화셔터' }, { value: 'screen', label: '방화스크린셔터' }]} />
+      <Tabs label="제품 분류" idPrefix="demo-tabs" value={v} onChange={setV} items={[{ value: 'all', label: '전체' }, { value: 'steel', label: '철재방화셔터' }, { value: 'screen', label: '스크린방화셔터' }]} />
       <p className={s.note}>선택: {v}</p>
     </div>
   );

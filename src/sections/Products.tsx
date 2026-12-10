@@ -20,7 +20,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 // 제품별 사진. 실제 이미지가 있는 제품만 채우고, 나머지는 Media가 슬랫 패턴 플레이스홀더로 표시합니다.
 const PRODUCT_IMAGES: Partial<Record<string, string>> = {
   steel: steelShutterImg, // 쿠팡 물류센터 철재방화셔터 시공 현장
-  screen: screenShutterImg, // 방화스크린셔터 시공 현장
+  screen: screenShutterImg, // 스크린방화셔터 시공 현장
   smoke: smokeScreenImg, // 구내식당 제연스크린 시공 현장
   wired: wiredGlassImg, // 상가 망입유리 시공 현장
   wind: windShutterImg, // 내풍압셔터
@@ -81,7 +81,7 @@ export function Products() {
             <h2 id="products-title" className="dh-heading-title">
               현장에 맞는 <em>방화·방범 셔터</em>
             </h2>
-            <p className="dh-heading-desc">철재방화셔터부터 방화스크린셔터, 제연스크린, 방범셔터까지 대한방화가 함께합니다.</p>
+            <p className="dh-heading-desc">철재방화셔터부터 스크린방화셔터, 제연스크린, 방범셔터까지 대한방화가 함께합니다.</p>
           </div>
           <SliderNav
             className={s.nav}

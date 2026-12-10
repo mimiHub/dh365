@@ -35,7 +35,7 @@ export const NAV: NavItem[] = [
     href: '/cases',
     children: [
       { label: '철재방화셔터', href: '/cases/steel' },
-      { label: '방화스크린셔터', href: '/cases/screen' },
+      { label: '스크린방화셔터', href: '/cases/screen' },
       { label: '제연스크린', href: '/cases/smoke' },
       { label: '망입유리', href: '/cases/wired' },
       { label: '내풍압셔터', href: '/cases/wind' },
@@ -106,7 +106,7 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
   {
     eyebrow: 'LARGE SCREEN SHUTTER',
-    title: ['폭 12,000mm까지,', '대형 방화스크린셔터'],
+    title: ['폭 12,000mm까지,', '대형 스크린방화셔터'],
     description: '최대 12,000 × 8,500mm로 인정 사이즈를 상향, 2025년 3월 인정서를 발급받은 제품입니다.',
     visual: { kind: 'spec' },
   },
@@ -149,8 +149,8 @@ export const STRENGTHS = [
 
 export const STATS = [
   // 출처: 기존 사이트 공지 '방화셔터(스크린) 대형화(12m x 8.5m) 인정서 발급 안내'
-  { value: '12,000', unit: 'mm', label: '방화스크린셔터 인정 폭' },
-  { value: '8,500', unit: 'mm', label: '방화스크린셔터 인정 높이' },
+  { value: '12,000', unit: 'mm', label: '스크린방화셔터 인정 폭' },
+  { value: '8,500', unit: 'mm', label: '스크린방화셔터 인정 높이' },
   { value: '8,000', unit: 'mm', label: '철재방화셔터 인정 폭' },
   // 지사 삭제(2026-12-04)로 '사업장 3곳' 대신 — 출처: 철재 비차열 60분 인정, 복합 방화셔터 60분 품질인정서 [가안]
   { value: '60', unit: '분', label: '방화셔터 인정 시간' },
@@ -166,7 +166,7 @@ export interface Product {
 
 export const PRODUCTS: Product[] = [
   { key: 'steel', name: '철재방화셔터', nameEn: 'Steel Fire Shutter', description: '강판 슬랫으로 개구부를 차단하는 방화셔터. 인정 규격 8,000 × 4,000.', tags: ['인정제품'] },
-  { key: 'screen', name: '방화스크린셔터', nameEn: 'Fire Screen Shutter', description: '내화 원단으로 가볍고 천장 공간이 좁은 곳에도 설치하는 방화셔터.', tags: ['인정제품', '대형'] },
+  { key: 'screen', name: '스크린방화셔터', nameEn: 'Fire Screen Shutter', description: '내화 원단으로 가볍고 천장 공간이 좁은 곳에도 설치하는 방화셔터.', tags: ['인정제품', '대형'] },
   { key: 'smoke', name: '제연스크린', nameEn: 'Smoke Screen', description: '화재 시 연기의 확산을 막아 피난 동선을 확보하는 스크린.', tags: ['차연'] },
   { key: 'wired', name: '망입유리', nameEn: 'Wired Glass', description: '유리 속 철망이 파손 시 비산과 화염 확산을 막는 방화 유리.', tags: ['방화'] },
   { key: 'wind', name: '내풍압셔터', nameEn: 'Wind Resistant Shutter', description: '강풍과 풍압을 견디도록 보강한 셔터. 물류센터·공장 출입구용.', tags: ['산업용'] },
