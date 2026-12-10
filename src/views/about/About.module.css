@@ -201,6 +201,13 @@
   .head, .exec { width: 100%; }
   .siteHead { width: 100%; }
   .tree { padding: var(--space-6) var(--space-4); }
+  /* 사업장별 묶음 상자 (2026-12-09 모바일 개선 1안) — 본사·지사를 각각 상자로 묶고, 상자 사이는 가운데 세로선으로 이음 */
+  .sites { --g: var(--space-8); }
+  .site { padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-lg); background: rgba(255, 255, 255, .7); box-shadow: var(--shadow-card); }
+  .site + .site::before { top: calc(var(--g) * -1 - 1px); height: var(--g); }
+  .siteHead { box-shadow: none; }
+  .units { margin-top: var(--space-5); }
+  .units::before { display: none; } /* 상자로 묶였으니 사업장–부서 사이 선은 없앰 */
 }
 /* 태블릿: 사업장을 세로로 쌓고 부서는 한 줄 (본사 4칸 / 지사 2칸) */
 @media (min-width: 768px) and (max-width: 1024px) {
