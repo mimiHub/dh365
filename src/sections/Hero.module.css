@@ -162,7 +162,7 @@
   .spec { --w: 70vw; left: 0; right: 0; margin-inline: auto; width: var(--w);
     top: calc(72px + var(--space-8)); opacity: .55; } /* 세로는 헤더 바로 아래 — 글자를 피해 위쪽에 (짧은 화면에선 글 뒤로 일부 겹침) */
   .dimLabel { font-size: 13px; }
-  .dimW { display: none; } .dimH { right: -20px; } /* 아래 치수(12,000)는 설명 글과 겹쳐 숨김 */
+  .dimW { display: none; } .dimH { right: -12px; } /* 아래 치수(12,000)는 설명 글과 겹쳐 숨김 */
   .dimH .dimLabel { left: 4px; }
 }
 /* 아주 낮은 화면(가로 모드·작은 폰)은 도면 들어갈 높이가 없음 → 글 뒤의 옅은 배경 무늬로만 (치수선 숨김) */
