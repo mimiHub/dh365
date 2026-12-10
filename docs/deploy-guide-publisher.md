@@ -12,7 +12,7 @@
 | --- | --- |
 | `/srv/dh365/.env` 수정·출력·복사 | 운영 비밀 값 (관리자 초기 비밀번호·SMTP 등). 내용을 화면·대화에 찍지 않는다 |
 | `/srv/dh365/data/` 수정·삭제 | 운영 DB·고객 첨부 파일. 지우면 복구 불가 |
-| Nginx·ufw·certbot·cron 설정 변경, `apt upgrade`, 재부팅 | 사이트 전체가 내려갈 수 있음 — PM 담당 |
+| Nginx·ufw·SSL 인증서·cron 설정 변경, `apt upgrade`, 재부팅 | 사이트 전체가 내려갈 수 있음 — PM 담당 |
 | 서버에서 `npm install` / `npm run build` | 메모리 1GB라 빌드가 서버를 멈출 수 있음. 빌드는 PC에서만 |
 | PC의 `data/admin.db`·`.env`를 서버로 올리기 | 서버 DB는 따로 있음. 덮으면 운영 데이터가 사라짐 |
 | 서버 키(`~/.ssh/dh365`)를 저장소·대화·메모에 붙여 넣기 | 키가 새면 서버 전체 권한이 넘어감 |
@@ -128,8 +128,9 @@ ssh dh365 'set -e
 
 ```bash
 ssh dh365 "pm2 status && pm2 logs dh365 --lines 30 --nostream"
-curl -s -o /dev/null -w "%{http_code}\n" http://139.162.72.176/          # 200
-curl -s -o /dev/null -w "%{http_code}\n" http://139.162.72.176/admin     # 307 (로그인 화면으로 이동)
+curl -s -o /dev/null -w "%{http_code}\n" https://dh365.co.kr/          # 200
+curl -s -o /dev/null -w "%{http_code}\n" https://dh365.co.kr/admin     # 307 (로그인 화면으로 이동)
+curl -s https://dh365.co.kr/robots.txt | grep -i sitemap               # https://dh365.co.kr/sitemap.xml 이어야 함 (localhost면 빌드 문제)
 ```
 
 - `pm2 status`에서 `dh365`가 `online`, 재시작 횟수(↺)가 계속 늘지 않아야 한다 (늘면 시작하자마자 죽는 것 → 6번 되돌리기).

@@ -6,11 +6,12 @@ import { PRODUCT_GALLERY } from '@/views/product/galleryImages';
 /**
  * 검색엔진 최적화(SEO) 공통 값 — 2026-12-09
  * - SITE_URL: 검색에 노출될 대표 주소(canonical·sitemap·OG 이미지 주소의 기준). 운영 서버 .env에 `SITE_URL=https://dh365.co.kr`
- *   없으면 APP_URL, 그것도 없으면 dh365.co.kr
+ *   없으면 https://dh365.co.kr. APP_URL로 대신하지 않는다 — 미리 만들어 두는 정적 화면(robots.txt·제품·회사소개 등)에
+ *   빌드한 PC의 APP_URL(http://localhost…)이 굳어 운영에 올라가기 때문 (2026-12-10 운영에서 확인)
  * - Vercel(포트폴리오·검토용 사본)은 고객 사이트와 같은 내용이 중복 수집되지 않게 기본으로 검색 제외.
  *   Vercel에서도 수집을 원하면 환경변수 SEO_INDEX=1
  */
-export const SITE_URL = (process.env.SITE_URL || process.env.APP_URL || 'https://dh365.co.kr').replace(/\/+$/, '');
+export const SITE_URL = (process.env.SITE_URL || 'https://dh365.co.kr').replace(/\/+$/, '');
 
 export const SEO_INDEXABLE = process.env.SEO_INDEX === '1' || (!process.env.VERCEL && process.env.SEO_NOINDEX !== '1');
 
