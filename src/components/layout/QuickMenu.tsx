@@ -14,9 +14,9 @@ export function QuickMenu() {
   return (
     <div className={s.dock} style={{ ['--dock-lift' as string]: `${lift}px` }}>
       <aside className={cx(s.quick, show && s.show)} aria-label="빠른 메뉴" inert={!show}>
-        <a href={`tel:${COMPANY.mobile}`} className={s.call}>
+        <a href={`tel:${COMPANY.tel}`} className={s.call}>
           <span className={s.callLabel}>견적상담</span>
-          <span className={s.callNum}>{COMPANY.mobile.split('-').slice(0, 1)}<br />{COMPANY.mobile.split('-').slice(1).join('-')}</span>
+          <span className={s.callNum}>{COMPANY.tel.split('-').slice(0, 1)}<br />{COMPANY.tel.split('-').slice(1).join('-')}</span>
         </a>
         <SmartLink href="/quote/write" className={s.btn}>견적문의</SmartLink>
         <a href="#top" className={cx(s.btn, s.top)}>TOP</a>
