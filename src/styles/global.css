@@ -40,8 +40,9 @@ button { font: inherit; color: inherit; }
   .dh-edge-wrap:hover .dh-edge-arrow:not(:disabled),
   .dh-edge-wrap:focus-within .dh-edge-arrow:not(:disabled) { opacity: 1; pointer-events: auto; }
 }
-@media (hover: none) {
-  .dh-edge-wrap .dh-edge-arrow { display: none; } /* 터치 기기: 보이지 않는 버튼이 눌리지 않게 아예 숨김 */
+/* 터치 기기·모바일 폭: 아예 숨김 — 일부 폰 브라우저(네이버 앱 등)는 hover: none을 알려 주지 않아 탭을 누르면 화살표가 떠 버렸음 (2026-12-10) */
+@media (hover: none), (pointer: coarse), (max-width: 767px) {
+  .dh-edge-wrap .dh-edge-arrow { display: none; }
 }
 
 /* 탭 = 칩 한 줄 (PC·모바일 공통). 디자인 시스템의 '알약 트랙' 탭을 이 프로젝트에선 칩형으로 덮어씀 */
