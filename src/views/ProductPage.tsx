@@ -524,11 +524,11 @@ function ProductBody({ product: p }: { product: ProductDetail }) {
               <Button href={`/cases/${CASE_CATEGORY_OF[p.slug]}`} variant="secondary" arrow>시공사례 보기</Button>
             )}
             {/* 모바일에서는 전화 아이콘 버튼으로 줄여 세 버튼이 한 줄에 들어가게 (2026-12-09) */}
-            <Button href={`tel:${COMPANY.mobile}`} variant="secondary" className={s.telBtn} aria-label={`전화 ${COMPANY.mobile}`}>
+            <Button href={`tel:${COMPANY.tel}`} variant="secondary" className={s.telBtn} aria-label={`전화 ${COMPANY.tel}`}>
               <svg className={s.telIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
               </svg>
-              <span className={s.telNum}>{COMPANY.mobile}</span>
+              <span className={s.telNum}>{COMPANY.tel}</span>
             </Button>
           </div>
         </div>

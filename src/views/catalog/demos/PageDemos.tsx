@@ -14,7 +14,7 @@ export function CategoryNavDemo() {
   const items = [
     { key: 'all', name: '전체', to: '/components?demo=all#category-nav', count: 27 },
     { key: 'steel', name: '철재방화셔터', to: '/components?demo=steel#category-nav', count: 5 },
-    { key: 'screen', name: '방화스크린셔터', to: '/components?demo=screen#category-nav', count: 8 },
+    { key: 'screen', name: '스크린방화셔터', to: '/components?demo=screen#category-nav', count: 8 },
     { key: 'wind', name: '내풍압셔터', to: '/components?demo=wind#category-nav', count: 3 },
   ];
   return (

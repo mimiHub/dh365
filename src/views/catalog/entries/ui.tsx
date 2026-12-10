@@ -198,13 +198,13 @@ const [v, setV] = useState('all');
     desc: '사용자 화면의 큰 숫자. 관리자 대시보드는 StatCard를 쓰세요.',
     Demo: () => (
       <div className={s.row}>
-        <StatItem value="12,000" unit="mm" label="방화스크린셔터 인정 폭" />
+        <StatItem value="12,000" unit="mm" label="스크린방화셔터 인정 폭" />
         <StatItem value="3" unit="곳" label="본사 · 부산 · 광주 지사" />
       </div>
     ),
     code: `import { StatItem } from '${FROM}';
 
-<StatItem value="12,000" unit="mm" label="방화스크린셔터 인정 폭" />`,
+<StatItem value="12,000" unit="mm" label="스크린방화셔터 인정 폭" />`,
     props: [
       { name: 'value', type: 'ReactNode', required: true, desc: '숫자' },
       { name: 'unit', type: 'string', desc: '단위' },

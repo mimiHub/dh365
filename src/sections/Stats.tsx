@@ -13,12 +13,12 @@ export function Stats() {
         <div className={cx(s.head, 'reveal')}>
           <p className="dh-eyebrow">CERTIFIED SIZE</p>
           <h2 id="stats-title" className="dh-heading-title">
-            대형 방화스크린셔터,
+            대형 스크린방화셔터,
             <br />
             <em>인정 규격</em>이 넓어졌습니다
           </h2>
           <p className="dh-heading-desc">
-            기존 8,000 × 4,000으로 한정되던 방화스크린셔터 인정 규격이 대폭 상향되었습니다.
+            기존 8,000 × 4,000으로 한정되던 스크린방화셔터 인정 규격이 대폭 상향되었습니다.
             철재방화셔터는 기존 8,000 × 4,000 그대로입니다.
           </p>
           <MoreLink href="#news" className={s.more}>공지 보기</MoreLink>

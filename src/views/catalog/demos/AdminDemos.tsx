@@ -32,7 +32,7 @@ const MENU: AdminMenuItem[] = [
 ];
 
 const ROWS = [
-  { id: 3, title: '대형 방화스크린셔터', state: '노출' },
+  { id: 3, title: '대형 스크린방화셔터', state: '노출' },
   { id: 2, title: '철재방화셔터', state: '노출' },
   { id: 1, title: '내풍압셔터', state: '숨김' },
 ];
@@ -88,7 +88,7 @@ export function FormDemo() {
   return (
     <div className={s.formDemo}>
       <Field label="배너명" required help="40자 이내">
-        <TextInput placeholder="예) 대형 방화스크린셔터" maxLength={40} />
+        <TextInput placeholder="예) 대형 스크린방화셔터" maxLength={40} />
       </Field>
       <Field label="연결 주소" error="'/' 또는 http로 시작해야 합니다.">
         <TextInput defaultValue="products/screen" />
@@ -123,7 +123,7 @@ export function RowFormDemo() {
   return (
     <Panel title="기본 정보">
       <Field label="배너명" layout="row" required>
-        <TextInput placeholder="예) 대형 방화스크린셔터" />
+        <TextInput placeholder="예) 대형 스크린방화셔터" />
       </Field>
       <Field label="노출 기간" layout="row" help="비우면 계속 노출">
         <div className={s.row}>

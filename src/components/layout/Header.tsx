@@ -1,4 +1,6 @@
 const logo = '/images/logo.png';
+/** 투명 헤더(스크롤 전·메뉴 열림)용 — 입체 금속 심볼 + 흰 글씨 (2026-12-10 고객 제공) */
+const logoWhite = '/images/logo-white.png';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation } from '@/lib/router';
 import { NAV, COMPANY, type NavItem } from '../../data/site';
@@ -114,7 +116,8 @@ export function Header() {
 
       <div className={cx('container', s.bar)}>
         <SmartLink href="/" className={s.logo} aria-label={`${COMPANY.name} 홈`}>
-          <img src={logo} alt={COMPANY.name} />
+          <img className={s.logoColor} src={logo} alt={COMPANY.name} />
+          <img className={s.logoWhite} src={logoWhite} alt="" aria-hidden="true" />
         </SmartLink>
 
         <nav className={s.gnb} aria-label="주 메뉴" onMouseEnter={openMegaSoon}
@@ -198,9 +201,9 @@ export function Header() {
             </li>
           ))}
         </ul>
-        <a href={`tel:${COMPANY.mobile}`} className={s.mTel} style={{ ['--i' as string]: NAV.length }}>
+        <a href={`tel:${COMPANY.tel}`} className={s.mTel} style={{ ['--i' as string]: NAV.length }}>
           <span className={s.mTelLabel}>견적상담</span>
-          <strong className={s.mTelNum}>{COMPANY.mobile}</strong>
+          <strong className={s.mTelNum}>{COMPANY.tel}</strong>
           <span className={s.mTelHint}>누르면 바로 전화 연결됩니다</span>
           <span className={s.mTelIcon} aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">

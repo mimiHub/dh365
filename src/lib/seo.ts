@@ -68,7 +68,6 @@ export function organizationJsonLd() {
     areaServed: 'KR',
     contactPoint: [
       { '@type': 'ContactPoint', telephone: COMPANY.tel, contactType: 'customer service', areaServed: 'KR', availableLanguage: 'Korean' },
-      { '@type': 'ContactPoint', telephone: COMPANY.mobile, contactType: 'sales', areaServed: 'KR', availableLanguage: 'Korean' },
     ],
   };
 }

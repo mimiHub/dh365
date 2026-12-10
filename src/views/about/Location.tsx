@@ -52,7 +52,6 @@ export function Location() {
         cols={2}
         rows={[
           { label: '대표전화', value: <a href={`tel:${COMPANY.tel}`}>{COMPANY.tel}</a> },
-          { label: '휴대전화', value: <a href={`tel:${COMPANY.mobile}`}>{COMPANY.mobile}</a> },
           { label: '이메일', value: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> },
           { label: '사업자번호', value: COMPANY.bizNo },
         ]}

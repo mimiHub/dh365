@@ -76,7 +76,7 @@ export function StatusPage({ status, title, message, detail, onRetry, actions }:
         <dl className={s.contact}>
           <div>
             <dt>견적상담</dt>
-            <dd><a href={`tel:${COMPANY.mobile.replace(/-/g, '')}`}>{COMPANY.mobile}</a></dd>
+            <dd><a href={TEL_HREF}>{COMPANY.tel}</a></dd>
           </div>
           <div>
             <dt>E-mail</dt>

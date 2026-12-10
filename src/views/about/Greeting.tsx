@@ -11,7 +11,7 @@ import s from './About.module.css';
 const BUSINESS = NAV.find((n) => n.label === '제품소개')?.children ?? [];
 
 const OVERVIEW = [
-  { label: '회사명', value: `${COMPANY.name} (${COMPANY.nameEn})` },
+  { label: '회사명', value: COMPANY.name },
   { label: '대표이사', value: COMPANY.ceo },
   { label: '사업분야', value: '방화·방범 셔터 설계 및 시공 (금속창호공사)' },
   { label: '사업자번호', value: COMPANY.bizNo },
