@@ -219,6 +219,45 @@ curl -s -o /dev/null -w "%{http_code}\n" -H "X-Geo-Test: 211.234.0.1" http://127
 - 사이트 설정을 고치면 HTTPS(443) 블록의 `location /` 안에 `if ($geo_deny) { return 403; }`와 `error_page 403` 줄이 있는지 확인하고, 위 시험을 다시 한다 (2026-12-10부터 80은 리다이렉트만 하므로 차단은 443 블록에서).
 - 되돌리기: `sudo cp /root/dh365.nginx.bak-20261207 /etc/nginx/sites-available/dh365 && sudo rm /etc/nginx/conf.d/geoip-kr.conf && sudo nginx -t && sudo systemctl reload nginx`
 
+### 2-2. 요청 횟수·동시 연결 제한 — 2026-12-10
+
+악성 봇이나 한 IP에서 몰려오는 요청을 Nginx에서 걸러 Node까지 가지 않게 한다. 한도를 넘으면 **429**를 돌려준다. 앱 안의 IP별 제한(로그인·문의 등록, `rateLimit.ts`)과는 별개이며 그보다 앞에서 동작한다.
+
+| 구분 | 대상 | 한도 (IP 하나 기준) |
+| --- | --- | --- |
+| 페이지·API | 정적 파일이 아닌 요청 | 초당 10, 한 번에 60까지 |
+| 정적 파일 | `/_next/static/`, `/_next/image/`, `/images/`, favicon·robots·sitemap | 초당 30, 한 번에 200까지 |
+| 쓰기 | GET·HEAD가 아닌 요청 (문의 등록, 로그인, 서버 액션) | 초당 2, 한 번에 10까지 |
+| 동시 요청 | 전체 | 60 |
+| 타임아웃 (443 블록) | 헤더 10초, 본문·응답 20초(읽기·쓰기 사이 간격 기준), keepalive 30초 | Slowloris 대비 |
+
+- Next.js는 페이지 하나를 열어도 미리 불러오기·이미지 요청이 수십 개 생기고 회사는 여러 명이 한 IP를 쓰므로, 사람이 닿지 않게 넉넉히 잡았다. 2026-12-10 docker nginx 1.24에서 확인한 결과: 페이지 100건을 한꺼번에 보내면 61건 통과·39건 429, 정적 파일은 250건 중 201건 통과, POST는 20건 중 11건 통과, 페이지 30건은 전부 통과.
+- 서버 안(127.0.0.1)에서 보낸 요청은 세지 않는다. 특정 IP(예: 고객사 사무실)를 빼려면 `ratelimit.conf`의 `geo $rl_exempt { … }`에 `203.0.113.10 1;`처럼 추가한다.
+- 막힌 기록: `sudo grep "limiting" /var/log/nginx/error.log | tail` — 정상 사용자가 막힌다는 연락을 받으면 그 IP가 찍혔는지 보고 burst를 늘린다.
+
+| 저장소 | 서버 |
+| --- | --- |
+| `deploy/nginx/ratelimit.conf` (영역·키·429 설정) | `/etc/nginx/conf.d/ratelimit.conf` |
+| `deploy/nginx/dh365.conf` (443 블록의 타임아웃과 `limit_req`·`limit_conn` 줄) | `/etc/nginx/sites-available/dh365` |
+
+적용 (PC에서 저장소 최상위 폴더 기준):
+
+```bash
+scp deploy/nginx/ratelimit.conf deploy/nginx/dh365.conf dh365:/tmp/
+ssh dh365 'set -e; D=$(date +%Y%m%d-%H%M)
+  sudo cp /etc/nginx/sites-available/dh365 /root/dh365.nginx.bak-$D
+  sudo install -m 644 /tmp/ratelimit.conf /etc/nginx/conf.d/ratelimit.conf
+  sudo install -m 644 /tmp/dh365.conf /etc/nginx/sites-available/dh365
+  rm -f /tmp/ratelimit.conf /tmp/dh365.conf
+  if sudo nginx -t; then sudo systemctl reload nginx; echo "적용됨 (백업 /root/dh365.nginx.bak-$D)";
+  else sudo cp /root/dh365.nginx.bak-$D /etc/nginx/sites-available/dh365; sudo rm -f /etc/nginx/conf.d/ratelimit.conf; echo "문법 오류 → 원래대로 되돌림"; exit 1; fi'
+curl -s -o /dev/null -w "%{http_code}\n" https://dh365.co.kr/   # 200
+```
+
+- 서버의 `sites-available/dh365`가 저장소와 다르면 덮어쓸 때 서버에서만 고친 내용이 사라진다. 적용 전에 `ssh dh365 'sudo cat /etc/nginx/sites-available/dh365' | diff - <(git show b65d1a5:deploy/nginx/dh365.conf)`로 같은지 확인한다 (`b65d1a5` = 이번 변경 직전).
+- 되돌리기: `sudo cp /root/dh365.nginx.bak-<날짜> /etc/nginx/sites-available/dh365 && sudo rm /etc/nginx/conf.d/ratelimit.conf && sudo nginx -t && sudo systemctl reload nginx`
+- 다음 단계(미적용): fail2ban `nginx-limit-req` jail로 429가 반복되는 IP를 방화벽에서 차단, 큰 공격 대비 Cloudflare 등 앞단 보호.
+
 ## 3. 배포 (매번)
 
 ### 작업자 PC
