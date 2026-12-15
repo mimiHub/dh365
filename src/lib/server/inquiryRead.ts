@@ -8,7 +8,7 @@ import { sanitizeAnswerHtml } from './richText';
 /**
  * 견적·설계문의 읽기.
  * - 목록·비밀번호 화면에는 개인정보 없이 (제목 자동 생성, 글쓴이 가운데 가림)
- * - 글 내용은 비밀번호를 서버에서 확인한 뒤에만 돌려줌
+ * - 글 내용은 비밀번호를 서버에서 확인한 뒤에만 돌려줌 (관리자로 로그인했으면 비밀번호 없이 — readInquiryAsAdmin)
  */
 
 export interface Row {
@@ -117,21 +117,33 @@ export async function openInquiry(board: BoardKey, id: number, password: string,
   if (!ok || !r) return { ok: false, message: '비밀번호가 일치하지 않습니다. 다시 입력해 주세요.' };
   unrecord(attempt);
 
-  const files = db.prepare('SELECT kind, original_name FROM inquiry_files WHERE inquiry_id = ? ORDER BY id').all(r.id) as { kind: 'image' | 'video'; original_name: string }[];
+  return { ok: true, detail: toDetail(r) };
+}
+
+/** 글 행 → 화면에 보여 줄 내용 (첨부 이름·답변 포함) */
+function toDetail(r: Row): InquiryDetail {
+  const files = getDb().prepare('SELECT kind, original_name FROM inquiry_files WHERE inquiry_id = ? ORDER BY id').all(r.id) as { kind: 'image' | 'video'; original_name: string }[];
   return {
-    ok: true,
-    detail: {
-      name: r.name,
-      phone: formatPhone(r.phone),
-      email: r.email ?? '',
-      region: [r.sido, r.sigungu].filter(Boolean).join(' '),
-      products: productNames(r.products),
-      size: formatSize(r),
-      files: files.filter((f) => f.kind === 'image').map((f) => f.original_name),
-      video: files.find((f) => f.kind === 'video')?.original_name,
-      message: r.message,
-      // 답변은 에디터 HTML — 보여 주기 직전에 허용 태그만 남기도록 한 번 더 거름
-      answer: r.answer ? { body: sanitizeAnswerHtml(r.answer), at: r.answered_at ?? 0 } : undefined,
-    },
+    name: r.name,
+    phone: formatPhone(r.phone),
+    email: r.email ?? '',
+    region: [r.sido, r.sigungu].filter(Boolean).join(' '),
+    products: productNames(r.products),
+    size: formatSize(r),
+    files: files.filter((f) => f.kind === 'image').map((f) => f.original_name),
+    video: files.find((f) => f.kind === 'video')?.original_name,
+    message: r.message,
+    // 답변은 에디터 HTML — 보여 주기 직전에 허용 태그만 남기도록 한 번 더 거름
+    answer: r.answer ? { body: sanitizeAnswerHtml(r.answer), at: r.answered_at ?? 0 } : undefined,
   };
+}
+
+/**
+ * 비밀번호 없이 글 내용 — 관리자 전용.
+ * 호출하는 쪽(page.tsx)이 getAdmin()으로 로그인을 확인한 뒤에만 부를 것. 없으면 null
+ */
+export function readInquiryAsAdmin(board: BoardKey, id: number): InquiryDetail | null {
+  if (!Number.isSafeInteger(id) || id < 1) return null;
+  const r = getDb().prepare('SELECT * FROM inquiries WHERE board = ? AND id = ?').get(board, id) as Row | undefined;
+  return r ? toDetail(r) : null;
 }
