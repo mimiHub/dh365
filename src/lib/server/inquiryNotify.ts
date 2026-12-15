@@ -4,7 +4,7 @@ import { PRODUCT_LABELS, sanitizeText, type BoardKey } from '@/lib/inquiry/rules
 import { sendMail } from './mail';
 
 /**
- * 새 견적문의 알림 메일 — 고객이 글을 남기면 회사 메일(기본 dh365@dh365.co.kr)로 보냄 (2026-12-04 고객 요청)
+ * 새 견적·설계문의 알림 메일 — 고객이 글을 남기면 회사 메일(기본 dh365@dh365.co.kr)로 보냄 (견적 2026-12-04, 설계 2026-12-15 고객 요청)
  * 받는 주소는 .env의 INQUIRY_NOTIFY_TO로 바꿀 수 있음. 실제 발송은 SMTP_* 설정이 있어야 하고, 없으면 서버 콘솔에 출력(mail.ts)
  * 문의 본문·첨부·비밀번호는 메일에 넣지 않음 — 관리자 화면에서 확인
  */

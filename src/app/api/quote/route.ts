@@ -87,11 +87,9 @@ export async function POST(req: Request) {
       console.error('[inquiry] save failed', err);
       return fail('일시적인 오류로 등록하지 못했습니다. 잠시 후 다시 시도해 주세요.', 500);
     }
-    // 견적문의 알림 메일 — 응답을 보낸 뒤 발송(after)해서 고객이 메일 서버를 기다리지 않게. 실패해도 등록은 그대로
-    if (board === 'quote') {
-      const origin = new URL(req.url).origin;
-      after(() => notifyNewInquiry({ board, id, fd, origin }).catch((err) => console.error('[inquiry] notify mail failed', err)));
-    }
+    // 견적·설계문의 알림 메일 — 응답을 보낸 뒤 발송(after)해서 고객이 메일 서버를 기다리지 않게. 실패해도 등록은 그대로
+    const origin = new URL(req.url).origin;
+    after(() => notifyNewInquiry({ board, id, fd, origin }).catch((err) => console.error('[inquiry] notify mail failed', err)));
     record(`quote-ok:${ip}`);
     pruneRateEvents();
     return json({ ok: true });
