@@ -3,7 +3,7 @@ import { STRENGTHS } from '../data/site';
 import { Media, MoreLink, cx } from '../components/ui';
 import { useReveal } from '../hooks/useReveal';
 const productionImg = '/images/steel-forming-1.jpg';
-const compositeCertImg = '/images/reference-composite-cert.png';
+const compositeCertImg = '/images/composite-cert-sm.jpg'; // 2026-12-16 고객 요청: 세부 사양이 읽히지 않게 저해상도(폭 200px)로
 const caseSamsungOfficeImg = '/images/case-samsung-office.png';
 import s from './About.module.css';
 

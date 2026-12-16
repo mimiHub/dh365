@@ -194,6 +194,9 @@
 .reportHead { display: grid; grid-template-columns: 5fr 7fr; gap: var(--space-10); align-items: center; padding: var(--space-8); background: var(--surface-alt); border-radius: var(--radius-lg); }
 .reportScan { margin: 0; }
 .reportScan .drawingLink { padding: var(--space-4); }
+/* 품질인정서: 작게, 확대·저장해도 세부 글씨가 읽히지 않는 저해상도 파일 (2026-12-16) */
+.certThumb, .certThumb:hover { box-shadow: none; border-color: var(--line); }
+.certThumb img { width: 200px; max-width: 100%; }
 .reportTitle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: 22px; line-height: 32px; font-weight: 700; }
 .reportMeta { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4) var(--space-6); margin: var(--space-5) 0 0; font-size: 14px; line-height: 22px; }
 .reportMeta div { display: flex; flex-direction: column; }

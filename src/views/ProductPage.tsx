@@ -58,7 +58,7 @@ const steelWindInsulatedImg = '/images/product-steel-wind-insulated.jpg'; // 단
 const steelWindSlatImg = '/images/slat-steel-wind-insulated.jpg'; // 단열내풍압셔터 슬랫 단면 (설명자료에서 잘라냄)
 const compareOursImg = '/images/compare-steel-wind-ours.jpg';
 const compareOthersImg = '/images/compare-steel-wind-others.jpg';
-const compositeCertImg = '/images/reference-composite-cert.png'; // 복합셔터 품질인정서(클라이언트 제공)
+const compositeCertImg = '/images/composite-cert-sm.jpg'; // 복합셔터 품질인정서 — 2026-12-16 고객 요청: 세부 사양이 읽히지 않게 저해상도(폭 200px), 원본 보기 없음
 const slatExtrudedSetImg = '/images/slat-al-extruded-set.jpg';
 const partRailRearImg = '/images/part-al-rail-rear.jpg';
 const partRailSideImg = '/images/part-al-rail-side.jpg';
@@ -738,14 +738,12 @@ function ReportBlock({ report: r }: { report: TestReport }) {
   // 모바일에서만 성적서 정보·결과표를 접어 둠 (PC는 CSS에서 항상 펼침) — 핵심(제목·적합·차열 그래프)은 늘 보임
   const [more, setMore] = useState(false);
   const detailId = `report-detail-${r.reportNo}`;
+  // 품질인정서는 핵심만 (2026-12-16 고객 요청 — 인정서 세부 내용은 노출하지 않음)
   const meta: [string, string][] = r.kind === 'cert' ? [
-    ['인정기관', r.lab],
     ['인정번호', r.reportNo],
-    ['인정업체', r.client],
-    ['상품명', r.subject],
+    ['인정기관', r.lab],
     ['인정내용', r.method],
-    ['인정크기', r.specimen],
-    ['인정일', `${r.testDate} (유효 ~${r.issueDate})`],
+    ['유효기간', `${r.issueDate}까지`],
   ] : [
     ['시험기관', r.accreditation ? `${r.lab} · ${r.accreditation}` : r.lab],
     ['성적서 번호', r.reportNo],
@@ -761,10 +759,17 @@ function ReportBlock({ report: r }: { report: TestReport }) {
       <div className={s.reportHead}>
         {img && (
           <figure className={s.reportScan}>
-            <a href={img} target="_blank" rel="noopener noreferrer" className={s.drawingLink}>
-              <img src={img} alt={`${r.kind === 'cert' ? '품질인정서' : '시험성적서'} ${r.reportNo} 원본 스캔 (${r.scanPage ?? '3쪽'})`} loading="lazy" />
-              <span className={s.drawingZoom}>원본 보기<span className="sr-only">(새 창)</span></span>
-            </a>
+            {r.kind === 'cert' ? (
+              // 품질인정서: 원본 보기 없이 작은 저해상도 이미지만 — 양식·로고·직인만 알아볼 정도
+              <div className={cx(s.drawingLink, s.certThumb)}>
+                <img src={img} alt={`품질인정서 ${r.reportNo}`} loading="lazy" />
+              </div>
+            ) : (
+              <a href={img} target="_blank" rel="noopener noreferrer" className={s.drawingLink}>
+                <img src={img} alt={`시험성적서 ${r.reportNo} 원본 스캔 (${r.scanPage ?? '3쪽'})`} loading="lazy" />
+                <span className={s.drawingZoom}>원본 보기<span className="sr-only">(새 창)</span></span>
+              </a>
+            )}
           </figure>
         )}
         <div>
