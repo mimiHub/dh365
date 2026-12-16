@@ -200,7 +200,7 @@
 /* 인정서 칸은 이미지 크기에 맞춰 좁게 — 남는 폭은 정보 쪽으로 (좌우 빈 여백 없앰) */
 .reportHeadCert { grid-template-columns: auto 1fr; }
 .reportHeadCert .certThumb { padding: var(--space-3); }
-@media (max-width: 1024px) { .reportHeadCert .reportScan { width: fit-content; } } /* 한 줄 배치에선 이미지 폭만큼만 */
+@media (max-width: 1024px) { .reportHeadCert .reportScan { width: fit-content; margin-inline: auto; } } /* 한 줄 배치에선 이미지 폭만큼만, 가운데 */
 .reportTitle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: 22px; line-height: 32px; font-weight: 700; }
 .reportMeta { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4) var(--space-6); margin: var(--space-5) 0 0; font-size: 14px; line-height: 22px; }
 .reportMeta div { display: flex; flex-direction: column; }
