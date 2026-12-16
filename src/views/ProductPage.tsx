@@ -756,7 +756,7 @@ function ReportBlock({ report: r }: { report: TestReport }) {
   return (
     <div id={detailId} className={cx(!more && s.reportClosed)}>
       {/* 두 줄 모두 좌우를 채워 균형: [스캔 | 성적서 정보] / [결과표 | 차열 온도] */}
-      <div className={s.reportHead}>
+      <div className={cx(s.reportHead, r.kind === 'cert' && s.reportHeadCert)}>
         {img && (
           <figure className={s.reportScan}>
             {r.kind === 'cert' ? (
