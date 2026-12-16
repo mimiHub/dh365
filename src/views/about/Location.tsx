@@ -51,7 +51,7 @@ export function Location() {
       <InfoList
         cols={2}
         rows={[
-          { label: '대표전화', value: <a href={`tel:${COMPANY.tel}`}>{COMPANY.tel}</a> },
+          { label: '대표전화', value: <><a href={`tel:${COMPANY.tel}`}>{COMPANY.tel}</a>, <a href={`tel:${COMPANY.tel2}`}>{COMPANY.tel2}</a></> },
           { label: '이메일', value: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> },
           { label: '사업자번호', value: COMPANY.bizNo },
         ]}

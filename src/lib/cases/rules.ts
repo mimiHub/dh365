@@ -7,7 +7,8 @@ import { PRODUCTS } from '@/data/site';
 
 export type CaseKey = 'steel' | 'screen' | 'smoke' | 'wired' | 'wind' | 'security';
 
-export const CASE_KEYS: CaseKey[] = ['steel', 'screen', 'smoke', 'wired', 'wind', 'security'];
+// 탭·메뉴 순서 (2026-12-16 고객 요청: 방범셔터 다음에 제연스크린·망입유리)
+export const CASE_KEYS: CaseKey[] = ['steel', 'screen', 'wind', 'security', 'smoke', 'wired'];
 
 /** 분류(탭) — 이름은 제품 소개(PRODUCTS)와 같은 이름 */
 export const CASE_CATEGORIES: { key: CaseKey; name: string }[] = CASE_KEYS.map((key) => ({ key, name: PRODUCTS.find((p) => p.key === key)?.name ?? key }));

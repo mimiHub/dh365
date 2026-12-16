@@ -12,6 +12,7 @@ export function ContactCall({ titleId, className }: { titleId: string; className
       <p className="dh-eyebrow">CONTACT</p>
       <h2 id={titleId} className={s.title}>견적상담</h2>
       <a href={`tel:${COMPANY.tel}`} className={s.tel}>{COMPANY.tel}</a>
+      <a href={`tel:${COMPANY.tel2}`} className={s.tel}>{COMPANY.tel2}</a>
       <dl className={s.meta}>
         <div><dt>E-mail</dt><dd><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></dd></div>
       </dl>

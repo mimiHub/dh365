@@ -16,7 +16,7 @@ const OVERVIEW = [
   { label: '사업분야', value: '방화·방범 셔터 설계 및 시공 (금속창호공사)' },
   { label: '사업자번호', value: COMPANY.bizNo },
   { label: '본사', value: COMPANY.offices[0].address },
-  { label: '대표전화', value: <a href={`tel:${COMPANY.tel}`}>{COMPANY.tel}</a> },
+  { label: '대표전화', value: <><a href={`tel:${COMPANY.tel}`}>{COMPANY.tel}</a>, <a href={`tel:${COMPANY.tel2}`}>{COMPANY.tel2}</a></> },
 ];
 
 /** 회사소개 > 인사말 — 인사말 / 핵심 가치 / 숫자로 보는 대한방화 / 사업 분야 / 문의 */
@@ -114,7 +114,7 @@ export function Greeting() {
           title="현장에 맞는 방화셔터, 대한방화와 상의하세요"
           desc={
             <>
-              견적·설계 문의를 남기시거나 대표번호 <a href={`tel:${COMPANY.tel}`}>{COMPANY.tel}</a>로 연락 주세요.
+              견적·설계 문의를 남기시거나 대표번호 <a href={`tel:${COMPANY.tel}`}>{COMPANY.tel}</a>, <a href={`tel:${COMPANY.tel2}`}>{COMPANY.tel2}</a>로 연락 주세요.
             </>
           }
           actions={

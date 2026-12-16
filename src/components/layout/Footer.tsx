@@ -27,7 +27,7 @@ export function Footer() {
             {COMPANY.offices.map((o) => (
               <p key={o.label}><span className={s.label}>{o.label}</span> {o.address}</p>
             ))}
-            <p><span>TEL {COMPANY.tel}</span> <span>C.P {COMPANY.mobile}</span> <span>E-mail {COMPANY.email}</span></p>
+            <p><span>TEL {COMPANY.tel}, {COMPANY.tel2}</span> <span>C.P {COMPANY.mobile}</span> <span>E-mail {COMPANY.email}</span></p>
           </address>
           <div className={s.side}>
             <ul className={s.policy}>

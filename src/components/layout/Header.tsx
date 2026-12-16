@@ -10,7 +10,7 @@ import s from './Header.module.css';
 
 /**
  * 지금 주소가 어느 대메뉴에 속하는지 — 주소의 첫 마디로 비교 ('/library/spec/11' → 'library')
- * 대메뉴 주소만 보면 고객센터(/notice)에 있는 설계문의(/design)·FAQ(/faq)를 놓치므로 하위 메뉴 주소까지 같이 봄.
+ * 대메뉴 주소만 보면 견적문의(/quote)에 있는 설계문의(/design)나 고객센터(/notice)의 FAQ(/faq)를 놓치므로 하위 메뉴 주소까지 같이 봄.
  * '/#about' 같은 메인 섹션 앵커는 '페이지'가 아니라서 비교하지 않음
  */
 const sectionOf = (href: string) => (href.startsWith('/') && !href.startsWith('/#') ? href.split(/[/?#]/)[1] : '');

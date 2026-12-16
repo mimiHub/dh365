@@ -78,7 +78,7 @@ export function FaqPage({ items }: { items: FaqItem[] }) {
           <div>
             <h2 id="faq-more-title" className={s.moreTitle}>원하는 답을 찾지 못하셨나요?</h2>
             <p className={s.moreDesc}>
-              문의를 남기시거나 대표번호 <a href={`tel:${COMPANY.tel}`}>{COMPANY.tel}</a>로 연락 주세요.
+              문의를 남기시거나 대표번호 <a href={`tel:${COMPANY.tel}`}>{COMPANY.tel}</a>, <a href={`tel:${COMPANY.tel2}`}>{COMPANY.tel2}</a>로 연락 주세요.
             </p>
           </div>
           <div className={s.moreActions}>

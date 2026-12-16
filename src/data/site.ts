@@ -34,12 +34,13 @@ export const NAV: NavItem[] = [
     label: '시공사례',
     href: '/cases',
     children: [
+      // 순서: 철재 → 스크린 → 내풍압 → 방범 → 제연스크린 → 망입유리 (2026-12-16 고객 요청)
       { label: '철재방화셔터', href: '/cases/steel' },
       { label: '스크린방화셔터', href: '/cases/screen' },
-      { label: '제연스크린', href: '/cases/smoke' },
-      { label: '망입유리', href: '/cases/wired' },
       { label: '내풍압셔터', href: '/cases/wind' },
       { label: '방범셔터', href: '/cases/security' },
+      { label: '제연스크린', href: '/cases/smoke' },
+      { label: '망입유리', href: '/cases/wired' },
     ],
   },
   {
@@ -53,14 +54,20 @@ export const NAV: NavItem[] = [
     ],
   },
   // 글쓰기는 목록의 '글쓰기' 버튼·퀵메뉴로 들어가므로 메뉴에는 게시판 하나만
-  { label: '견적문의', href: '/quote', children: [{ label: '견적문의', href: '/quote' }] },
+  // 설계문의는 2026-12-16 고객 요청으로 고객센터 → 견적문의 아래로 옮김
+  {
+    label: '견적문의',
+    href: '/quote',
+    children: [
+      { label: '견적문의', href: '/quote' },
+      { label: '설계문의', href: '/design' },
+    ],
+  },
   {
     label: '고객센터',
     href: '/notice',
     children: [
       { label: '공지사항', href: '/notice' },
-      // 설계문의 — 견적문의와 같은 폼의 별도 게시판
-      { label: '설계문의', href: '/design' },
       { label: 'FAQ', href: '/faq' },
     ],
   },
@@ -72,11 +79,12 @@ export const COMPANY = {
   ceo: '신동원',
   bizNo: '643-81-02594',
   tel: '031-388-0023',
+  tel2: '031-388-0228', // 대표번호 추가 (2026-12-16 고객 요청) — 번호를 나열하는 곳에 tel과 함께 표시
   mobile: '010-2026-2288', // 견적담당 C.P (2026-12-04 변경) — 2026-12-10부터 푸터에만 표시, 나머지는 대표번호(tel)
   email: 'dh365@dh365.co.kr',
   // mapQuery: 지도 검색용 주소 — 표기용 address는 '광주시'라서 그대로 검색하면 경기도 광주시로 잡힘 → 광역시명·도로명까지만
   offices: [
-    { label: '본사', address: '경기도 과천시 관문로 92, 102동 814호(힐스테이트과천중앙)', mapQuery: '경기도 과천시 관문로 92' },
+    { label: '본사', address: '경기도 과천시 관문로 92, 102동 814호(중앙동, 힐스테이트과천중앙)', mapQuery: '경기도 과천시 관문로 92' },
     // 부산·광주지사는 2026-12-04 고객 요청으로 삭제 — 본사만 표기
   ],
 };
