@@ -219,6 +219,45 @@ curl -s -o /dev/null -w "%{http_code}\n" -H "X-Geo-Test: 211.234.0.1" http://127
 - 사이트 설정을 고치면 HTTPS(443) 블록의 `location /` 안에 `if ($geo_deny) { return 403; }`와 `error_page 403` 줄이 있는지 확인하고, 위 시험을 다시 한다 (2026-12-10부터 80은 리다이렉트만 하므로 차단은 443 블록에서).
 - 되돌리기: `sudo cp /root/dh365.nginx.bak-20261207 /etc/nginx/sites-available/dh365 && sudo rm /etc/nginx/conf.d/geoip-kr.conf && sudo nginx -t && sudo systemctl reload nginx`
 
+### 2-2. 요청 횟수·동시 연결 제한 — 2026-12-10
+
+악성 봇이나 한 IP에서 몰려오는 요청을 Nginx에서 걸러 Node까지 가지 않게 한다. 한도를 넘으면 **429**를 돌려준다. 앱 안의 IP별 제한(로그인·문의 등록, `rateLimit.ts`)과는 별개이며 그보다 앞에서 동작한다.
+
+| 구분 | 대상 | 한도 (IP 하나 기준) |
+| --- | --- | --- |
+| 페이지·API | 정적 파일이 아닌 요청 | 초당 10, 한 번에 60까지 |
+| 정적 파일 | `/_next/static/`, `/_next/image/`, `/images/`, favicon·robots·sitemap | 초당 30, 한 번에 200까지 |
+| 쓰기 | GET·HEAD가 아닌 요청 (문의 등록, 로그인, 서버 액션) | 초당 2, 한 번에 10까지 |
+| 동시 요청 | 전체 | 60 |
+| 타임아웃 (443 블록) | 헤더 10초, 본문·응답 20초(읽기·쓰기 사이 간격 기준), keepalive 30초 | Slowloris 대비 |
+
+- Next.js는 페이지 하나를 열어도 미리 불러오기·이미지 요청이 수십 개 생기고 회사는 여러 명이 한 IP를 쓰므로, 사람이 닿지 않게 넉넉히 잡았다. 2026-12-10 docker nginx 1.24에서 확인한 결과: 페이지 100건을 한꺼번에 보내면 61건 통과·39건 429, 정적 파일은 250건 중 201건 통과, POST는 20건 중 11건 통과, 페이지 30건은 전부 통과.
+- 서버 안(127.0.0.1)에서 보낸 요청은 세지 않는다. 특정 IP(예: 고객사 사무실)를 빼려면 `ratelimit.conf`의 `geo $rl_exempt { … }`에 `203.0.113.10 1;`처럼 추가한다.
+- 막힌 기록: `sudo grep "limiting" /var/log/nginx/error.log | tail` — 정상 사용자가 막힌다는 연락을 받으면 그 IP가 찍혔는지 보고 burst를 늘린다.
+
+| 저장소 | 서버 |
+| --- | --- |
+| `deploy/nginx/ratelimit.conf` (영역·키·429 설정) | `/etc/nginx/conf.d/ratelimit.conf` |
+| `deploy/nginx/dh365.conf` (443 블록의 타임아웃과 `limit_req`·`limit_conn` 줄) | `/etc/nginx/sites-available/dh365` |
+
+적용 (PC에서 저장소 최상위 폴더 기준):
+
+```bash
+scp deploy/nginx/ratelimit.conf deploy/nginx/dh365.conf dh365:/tmp/
+ssh dh365 'set -e; D=$(date +%Y%m%d-%H%M)
+  sudo cp /etc/nginx/sites-available/dh365 /root/dh365.nginx.bak-$D
+  sudo install -m 644 /tmp/ratelimit.conf /etc/nginx/conf.d/ratelimit.conf
+  sudo install -m 644 /tmp/dh365.conf /etc/nginx/sites-available/dh365
+  rm -f /tmp/ratelimit.conf /tmp/dh365.conf
+  if sudo nginx -t; then sudo systemctl reload nginx; echo "적용됨 (백업 /root/dh365.nginx.bak-$D)";
+  else sudo cp /root/dh365.nginx.bak-$D /etc/nginx/sites-available/dh365; sudo rm -f /etc/nginx/conf.d/ratelimit.conf; echo "문법 오류 → 원래대로 되돌림"; exit 1; fi'
+curl -s -o /dev/null -w "%{http_code}\n" https://dh365.co.kr/   # 200
+```
+
+- 서버의 `sites-available/dh365`가 저장소와 다르면 덮어쓸 때 서버에서만 고친 내용이 사라진다. 적용 전에 `ssh dh365 'sudo cat /etc/nginx/sites-available/dh365' | diff - <(git show b65d1a5:deploy/nginx/dh365.conf)`로 같은지 확인한다 (`b65d1a5` = 이번 변경 직전).
+- 되돌리기: `sudo cp /root/dh365.nginx.bak-<날짜> /etc/nginx/sites-available/dh365 && sudo rm /etc/nginx/conf.d/ratelimit.conf && sudo nginx -t && sudo systemctl reload nginx`
+- 다음 단계(미적용): fail2ban `nginx-limit-req` jail로 429가 반복되는 IP를 방화벽에서 차단, 큰 공격 대비 Cloudflare 등 앞단 보호.
+
 ## 3. 배포 (매번)
 
 ### 작업자 PC
@@ -275,7 +314,7 @@ curl -I https://dh365.co.kr/admin  # 307 → /admin/login 이면 정상
 | 도메인·DNS | `dh365.co.kr` — 등록 후이즈, 네임서버 카페24. 2026-12-10 카페24 관리 화면에서 **`sdenc365`(웹호스팅)의 도메인 연결을 삭제하고 `dhfire365`(이지업 서버호스팅)에 연결**해 루트가 `139.162.72.176`을 가리키게 함 (www는 `*.dh365.co.kr` CNAME으로 루트를 따름). 메일은 네이버웍스 — 전환 뒤에도 MX 2건·SPF 유지 확인. 예전 웹호스팅(`183.111.242.27`)은 이제 403을 줌 |
 | 메일 발송 | 2026-12-10 설정·발송 확인 — 네이버웍스 SMTP(`smtp.worksmobile.com:587`, 보내는 주소 `dh365@dh365.co.kr`). 값은 서버 `/srv/dh365/.env`의 `SMTP_*`·`MAIL_FROM` (4번 참고) |
 | 관리자 계정 | 아이디는 작업자 PC `.env`와 같음. 이메일은 `dh365@dh365.co.kr` (2026-12-10 예시 주소 `manager@example.com`이던 것을 DB에서 직접 변경 — 관리자 화면에 이메일 변경 메뉴 없음. 백업 `/root/admin.db.bak-20261210-email`). 초기 비밀번호는 서버 `/srv/dh365/.env`의 `ADMIN_INITIAL_PASSWORD`에만 있음 (`ssh dh365 grep ADMIN_INITIAL /srv/dh365/.env`로 확인 → 첫 로그인 후 변경) |
-| 배포 이력 | 2026-12-02 첫 배포 / 2026-12-04 보안 수정(`cce31c1`까지 — 로그인 잠금·업로드 용량 축소·CSP·`__Host-` 쿠키 등) 배포, Nginx `client_max_body_size` 80m. / 2026-12-08 디자이너 수정분 병합·HTTP 임시 로그인 배포. 직전 앱 백업 `/srv/dh365/app.bak-20261208` (문제 시 `app`과 바꾸고 `pm2 restart dh365`) / 2026-12-10 퍼블리셔 배포(`530ba91` — 투명 헤더 입체 로고, 인사말 회사명, 랜딩 배너·제품 슬라이더 순서, '스크린방화셔터' 명칭 통일, 관리자 본문 폭). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1148` / 2026-12-10 퍼블리셔 배포(`884e281` — 헤더 대메뉴 호버 밑줄 제거, 메가메뉴 세부 메뉴 펼침 동기화). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1211` / 2026-12-10 도메인 전환·HTTPS — 카페24 인증서 설치, Nginx 리다이렉트, `.env`의 `APP_URL`·`SITE_URL` 변경 (백업 `/root/dh365.nginx.bak-20261210-https`, `/root/dh365.env.bak-20261210`), 앱 재배포(`7a91a35` — SITE_URL 기본값 수정. ⚠ origin을 받지 않고 빌드해 퍼블리셔 배포분이 빠졌음). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1856` / 2026-12-10 퍼블리셔 배포분(`bf204e8`까지 — 대표번호·퀵메뉴 전화 아이콘 등)과 합쳐 재배포(`9a638ef`). 직전 앱 백업 `/srv/dh365/app.bak-20261210-2002` / 2026-12-10 퍼블리셔 배포(`e3f0b3d` — 모바일 조직도 사업장 상자, 모바일 배너 도면 배경 겹침, 모바일 탭 화살표 숨김). 직전 앱 백업 `/srv/dh365/app.bak-20261210-2034` / 2026-12-10 퍼블리셔 배포(`3e54940` — 모바일 2번 배너 셔터 그림 위치·크기). 직전 앱 백업 `/srv/dh365/app.bak-20261210-2040` / 2026-12-10 퍼블리셔 배포(`784f2c2` — 모바일 2번 배너 세로 치수 잘림 수정). 직전 앱 백업 `/srv/dh365/app.bak-20261210-2044` |
+| 배포 이력 | 2026-12-02 첫 배포 / 2026-12-04 보안 수정(`cce31c1`까지 — 로그인 잠금·업로드 용량 축소·CSP·`__Host-` 쿠키 등) 배포, Nginx `client_max_body_size` 80m. / 2026-12-08 디자이너 수정분 병합·HTTP 임시 로그인 배포. 직전 앱 백업 `/srv/dh365/app.bak-20261208` (문제 시 `app`과 바꾸고 `pm2 restart dh365`) / 2026-12-10 퍼블리셔 배포(`530ba91` — 투명 헤더 입체 로고, 인사말 회사명, 랜딩 배너·제품 슬라이더 순서, '스크린방화셔터' 명칭 통일, 관리자 본문 폭). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1148` / 2026-12-10 퍼블리셔 배포(`884e281` — 헤더 대메뉴 호버 밑줄 제거, 메가메뉴 세부 메뉴 펼침 동기화). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1211` / 2026-12-10 도메인 전환·HTTPS — 카페24 인증서 설치, Nginx 리다이렉트, `.env`의 `APP_URL`·`SITE_URL` 변경 (백업 `/root/dh365.nginx.bak-20261210-https`, `/root/dh365.env.bak-20261210`), 앱 재배포(`7a91a35` — SITE_URL 기본값 수정. ⚠ origin을 받지 않고 빌드해 퍼블리셔 배포분이 빠졌음). 직전 앱 백업 `/srv/dh365/app.bak-20261210-1856` / 2026-12-10 퍼블리셔 배포분(`bf204e8`까지 — 대표번호·퀵메뉴 전화 아이콘 등)과 합쳐 재배포(`9a638ef`). 직전 앱 백업 `/srv/dh365/app.bak-20261210-2002` / 2026-12-10 퍼블리셔 배포(`e3f0b3d` — 모바일 조직도 사업장 상자, 모바일 배너 도면 배경 겹침, 모바일 탭 화살표 숨김). 직전 앱 백업 `/srv/dh365/app.bak-20261210-2034` / 2026-12-10 퍼블리셔 배포(`3e54940` — 모바일 2번 배너 셔터 그림 위치·크기). 직전 앱 백업 `/srv/dh365/app.bak-20261210-2040` / 2026-12-10 20:42 Nginx 요청 횟수·동시 연결 제한·타임아웃 적용(2-2, `conf.d/ratelimit.conf` 추가). 직전 사이트 설정 백업 `/root/dh365.nginx.bak-20261210-2042` / 2026-12-10 퍼블리셔 배포(`784f2c2` — 모바일 2번 배너 세로 치수 잘림 수정). 직전 앱 백업 `/srv/dh365/app.bak-20261210-2044` |
 | 국가별 접근 제한 | 2026-12-07 적용 — 관리자·견적문의·설계문의는 한국에서만 (2-1 참고) |
 | 앱 실행 계정 | root (`pm2-root`) — 전용 계정으로 바꾸는 작업 예정 |
 | 데이터 | 서버 DB를 새로 만들어 기존 공지 8·자료실 12·FAQ 13·시공사례 27건이 자동으로 들어감 (작업자 PC의 DB는 올리지 않음) |
