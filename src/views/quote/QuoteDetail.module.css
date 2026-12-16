@@ -45,7 +45,7 @@
 .answerBadge { padding: 2px 10px; border-radius: var(--radius-pill); background: var(--brand); color: #ffffff; font-size: 12px; font-weight: 700; }
 .waiting { margin-top: var(--space-8); padding: var(--space-5) var(--space-6); border: 1px dashed var(--line-strong); border-radius: var(--radius-md); font-size: 15px; color: var(--ink-muted); word-break: keep-all; }
 
-.actions { display: flex; justify-content: center; margin-top: var(--space-10); padding-top: var(--space-8); border-top: 1px solid var(--line); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; margin-top: var(--space-10); padding-top: var(--space-8); border-top: 1px solid var(--line); }
 .actions :global(.dh-btn) { min-width: 180px; }
 
 @media (max-width: 767px) {

@@ -15,18 +15,19 @@ import s from './QuoteDetail.module.css';
  * 서버(page.tsx)가 DB에서 찾은 글의 요약(제목·가린 글쓴이·상태)만 받아 비밀번호 화면을 그림.
  * 비밀번호를 서버로 보내 맞을 때만 글 내용을 받아 옴 → 화면 코드·페이지 소스에는 글 내용이 없음.
  * 받은 내용은 이 화면의 state에만 둠 (새로고침·다시 방문하면 비밀번호를 다시 물음)
+ * 관리자로 로그인했으면 서버가 adminDetail로 글 내용을 함께 넘겨 비밀번호 없이 바로 보여 줌
  */
-export function QuoteDetailPage({ board, item }: { board: Board; item: InquiryListItem }) {
+export function QuoteDetailPage({ board, item, adminDetail }: { board: Board; item: InquiryListItem; adminDetail?: InquiryDetail }) {
   const location = useLocation();
   // 목록에서 왔으면 보던 검색·페이지로, 주소로 바로 왔으면 목록 첫 페이지로
   const backTo = (location.state as { from?: string } | null)?.from ?? board.path;
-  const [detail, setDetail] = useState<InquiryDetail | null>(null);
+  const [detail, setDetail] = useState<InquiryDetail | null>(adminDetail ?? null);
 
   return (
     <>
       <SubHero en={board.en} title={board.title} desc={board.desc} image={board.hero?.image} position={board.hero?.position} sub="상세" />
       <div className={cx('container', s.body)}>
-        {detail ? <Post item={item} detail={detail} backTo={backTo} /> : <Gate board={board} item={item} backTo={backTo} onOpen={setDetail} />}
+        {detail ? <Post item={item} detail={detail} backTo={backTo} adminPath={adminDetail ? `/admin/${board.key}/${item.id}` : undefined} /> : <Gate board={board} item={item} backTo={backTo} onOpen={setDetail} />}
       </div>
     </>
   );
@@ -113,7 +114,7 @@ function Gate({ board, item, backTo, onOpen }: { board: Board; item: InquiryList
 const dateOf = (ms: number) => new Date(ms).toLocaleDateString('ko-KR');
 
 /** 글 내용 + 답변 — 고객 입력은 모두 React가 문자로 바꿔(이스케이프) 보여 줌 */
-function Post({ item, detail: d, backTo }: { item: InquiryListItem; detail: InquiryDetail; backTo: string }) {
+function Post({ item, detail: d, backTo, adminPath }: { item: InquiryListItem; detail: InquiryDetail; backTo: string; adminPath?: string }) {
   const rows: [string, string][] = [
     ['업체명/이름', d.name],
     ['연락처', d.phone],
@@ -167,6 +168,8 @@ function Post({ item, detail: d, backTo }: { item: InquiryListItem; detail: Inqu
 
       <div className={s.actions}>
         <Button href={backTo} variant="secondary">목록으로</Button>
+        {/* 관리자로 로그인해 비밀번호 없이 연 경우 — 관리자 화면(답변 작성)으로 바로 */}
+        {adminPath && <Button href={adminPath}>관리자 화면에서 보기</Button>}
       </div>
     </article>
   );
