@@ -3,7 +3,7 @@ import { STRENGTHS } from '../data/site';
 import { Media, MoreLink, cx } from '../components/ui';
 import { useReveal } from '../hooks/useReveal';
 const productionImg = '/images/steel-forming-1.jpg';
-const certifiedCaseImg = '/images/case-screen-gwangju-tech-hs.png'; // 시공사례 '광주공고 스크린방화셔터(인정제품)'와 같은 사진
+const certifiedCaseImg = '/images/case-screen-gumi-sagok-es.png'; // 시공사례 '구미 사곡초등학교' 사진 — 광주공고 사진은 같은 페이지 제품 슬라이더와 겹쳐서 쓰지 않음
 const caseSamsungOfficeImg = '/images/case-samsung-office.png';
 import s from './About.module.css';
 
