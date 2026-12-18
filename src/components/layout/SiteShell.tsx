@@ -6,6 +6,7 @@ import { readState } from '@/lib/router';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { QuickMenu } from './QuickMenu';
+import s from './SiteShell.module.css';
 
 /**
  * 모든 페이지 공통 틀 — 페이지 내용은 children(app/(site)/의 각 page.tsx) 자리에 들어옵니다.
@@ -30,12 +31,12 @@ export function SiteShell({ children }: { children: ReactNode }) {
   }, [pathname]);
 
   return (
-    <>
+    <div className={s.shell}>
       <a href="#main" className="skip-link">본문 바로가기</a>
       <Header />
-      <main id="main">{children}</main>
+      <main id="main" className={s.main}>{children}</main>
       <Footer />
       <QuickMenu />
-    </>
+    </div>
   );
 }

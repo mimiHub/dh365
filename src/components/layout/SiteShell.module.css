@@ -1,0 +1,6 @@
+/* 본문이 화면보다 짧아도 푸터가 화면 맨 아래에 붙게 — 남는 높이는 본문이 채움 (2026-12-18) */
+.shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.main { flex: 1 0 auto; display: flex; flex-direction: column; min-width: 0; }
+.main > * { flex: none; min-width: 0; }
+/* 마지막 영역을 늘려 그 배경색이 푸터까지 이어지게 (연회색 목록 아래에 흰 띠가 생기지 않음) */
+.main > :last-child { flex: 1 0 auto; }
