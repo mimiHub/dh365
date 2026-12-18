@@ -10,8 +10,11 @@ export type CaseKey = 'steel' | 'screen' | 'smoke' | 'wired' | 'wind' | 'securit
 // 탭·메뉴 순서 (2026-12-16 고객 요청: 방범셔터 다음에 제연스크린·망입유리)
 export const CASE_KEYS: CaseKey[] = ['steel', 'screen', 'wind', 'security', 'smoke', 'wired'];
 
-/** 분류(탭) — 이름은 제품 소개(PRODUCTS)와 같은 이름 */
-export const CASE_CATEGORIES: { key: CaseKey; name: string }[] = CASE_KEYS.map((key) => ({ key, name: PRODUCTS.find((p) => p.key === key)?.name ?? key }));
+/** 시공사례에서만 다르게 부르는 분류 이름 (2026-12-18 요청) */
+const CASE_NAMES: Partial<Record<CaseKey, string>> = { wind: '단열/내풍압' };
+
+/** 분류(탭) — 이름은 제품 소개(PRODUCTS)와 같은 이름, CASE_NAMES에 있으면 그 이름 */
+export const CASE_CATEGORIES: { key: CaseKey; name: string }[] = CASE_KEYS.map((key) => ({ key, name: CASE_NAMES[key] ?? PRODUCTS.find((p) => p.key === key)?.name ?? key }));
 
 export const isCaseKey = (v: unknown): v is CaseKey => typeof v === 'string' && (CASE_KEYS as string[]).includes(v);
 export const caseCategoryName = (key: string) => CASE_CATEGORIES.find((c) => c.key === key)?.name ?? '';

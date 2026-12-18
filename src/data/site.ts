@@ -37,7 +37,7 @@ export const NAV: NavItem[] = [
       // 순서: 철재 → 스크린 → 내풍압 → 방범 → 제연스크린 → 망입유리 (2026-12-16 고객 요청)
       { label: '철재방화셔터', href: '/cases/steel' },
       { label: '스크린방화셔터', href: '/cases/screen' },
-      { label: '내풍압셔터', href: '/cases/wind' },
+      { label: '단열/내풍압', href: '/cases/wind' },
       { label: '방범셔터', href: '/cases/security' },
       { label: '제연스크린', href: '/cases/smoke' },
       { label: '망입유리', href: '/cases/wired' },
