@@ -26,7 +26,6 @@ const caseWindGeumgokImg = '/images/case-wind-geumgok-foodzone.png';
 const caseSecurityPipeImg = '/images/case-security-pipe.png';
 const waveImg = '/images/product-wave.jpg';
 const wave2Img = '/images/product-wave-2.jpg';
-const steelWindInsulatedImg = '/images/product-steel-wind-insulated.jpg';
 
 export interface GalleryImage {
   src: string;
@@ -83,7 +82,11 @@ export const PRODUCT_GALLERY: Partial<Record<string, GalleryImage[]>> = {
     { src: overheadDoorImg, alt: '오버헤드도어 정면' },
     { src: overheadBannerImg, alt: '물류창고 오버헤드도어 개방 모습' },
   ],
-  'steel-wind-insulated': [{ src: steelWindInsulatedImg, alt: '실내 출입구에 설치된 그레이 단열내풍압셔터' }],
+  // 스틸 단열셔터 실제 사진 2장으로 교체 (2026-12-18 요청)
+  'steel-wind-insulated': [
+    { src: '/images/product-steel-wind-insulated-1.jpg', alt: '목재 외벽 출입구에 설치된 스틸 단열셔터 정면' },
+    { src: '/images/product-steel-wind-insulated-2.jpg', alt: '창고 안에서 본 스틸 단열셔터' },
+  ],
   // 복합셔터 — 시공 완료 현장이 아직 없어 상세도(클라이언트 제공 PDF 3쪽)로 대체 → 시공 사진을 받으면 교체 (2026-12-04)
   composite: [
     { src: '/images/drawing-composite-1.jpg', alt: '복합방화셔터 상세도 — 정면도와 A·B 단면 상세', fit: 'contain' },
