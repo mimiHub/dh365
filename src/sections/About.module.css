@@ -28,10 +28,6 @@
 .media { position: relative; height: 100%; min-height: 460px; animation: fade .6s ease both; }
 @keyframes fade { from { opacity: .3; } to { opacity: 1; } }
 
-/* 지사 지도·시험성적서처럼 사진이 아니라 글자가 있는 문서 이미지는 cover로 자르면 내용이 잘림 → contain + 여백 */
-.docMedia { background: var(--surface-alt); }
-.docMedia :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: var(--space-6); box-sizing: border-box; }
-
 @media (max-width: 1024px) {
   .slogan { font-size: 64px; line-height: 70px; }
   .intro, .strengths { grid-template-columns: 1fr; gap: var(--space-8); }

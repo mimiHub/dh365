@@ -3,22 +3,17 @@ import { STRENGTHS } from '../data/site';
 import { Media, MoreLink, cx } from '../components/ui';
 import { useReveal } from '../hooks/useReveal';
 const productionImg = '/images/steel-forming-1.jpg';
-const compositeCertImg = '/images/composite-cert-sm.jpg'; // 2026-12-16 고객 요청: 세부 사양이 읽히지 않게 저해상도(폭 200px)로
+const certifiedCaseImg = '/images/case-screen-gwangju-tech-hs.png'; // 시공사례 '광주공고 스크린방화셔터(인정제품)'와 같은 사진
 const caseSamsungOfficeImg = '/images/case-samsung-office.png';
 import s from './About.module.css';
 
 // 강점 항목별 사진. 실제 이미지가 있는 항목만 여기 채우고,
 // 나머지는 Media가 라벨(label)만 받아 슬랫 패턴 플레이스홀더로 표시됩니다.
 const STRENGTH_IMAGES: Partial<Record<string, string>> = {
-  // 비상문 일체형 시험성적서 → 비상문 일체형 제거(2026-12-04)로 복합 방화셔터 품질인정서로 교체
-  certified: compositeCertImg,
+  certified: certifiedCaseImg, // 품질인정서 → 인정제품 시공 현장 사진 (2026-12-18 요청)
   partner: caseSamsungOfficeImg, // 삼성 오피스 철제방화셔터 시공 현장 사진
   production: productionImg, // 자체 포밍 라인 (지사 지도 대신, 2026-12-04)
 };
-
-// 문서(인정서)는 cover로 자르면 글자가 잘려 contain 처리가 필요하지만,
-// 이건 실제 현장 '사진'이라 다른 둘처럼 .docMedia(contain)를 쓰지 않고 기본 cover를 그대로 씁니다.
-const DOC_IMAGE_KEYS = new Set(['certified']);
 
 /** 회사소개 — 큰 영문 슬로건 + 인사말 요약 + 강점 3가지(왼쪽 목록 ↔ 오른쪽 이미지 전환) */
 export function About() {
@@ -73,7 +68,7 @@ export function About() {
           <div className={cx(s.figure, 'reveal')}>
             <Media
               key={cur.key}
-              className={cx(s.media, DOC_IMAGE_KEYS.has(cur.key) && s.docMedia)}
+              className={s.media}
               src={STRENGTH_IMAGES[cur.key]}
               alt={STRENGTH_IMAGES[cur.key] ? cur.title : undefined}
               label={`IMAGE — ${cur.title}`}
