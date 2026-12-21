@@ -32,6 +32,8 @@ export interface GalleryImage {
   alt: string; // 사진 설명 — 스크린리더·썸네일 이름으로 사용
   /** 'contain': 칸에 맞춰 자르지 않고 전체를 보여 줌(흰 배경 제품·구조 사진용). 기본은 칸을 꽉 채움(cover) */
   fit?: 'contain';
+  /** 영상 주소(public/videos). 있으면 대표 칸에 재생기로 보여 주고, src는 재생 전 화면·썸네일로 씀 */
+  video?: string;
 }
 
 // 철재방화셔터 사진 — 철재단열방화셔터도 같이 씀 (겉모습이 같고 슬랫 속 충전재만 다름)
@@ -55,7 +57,15 @@ export const PRODUCT_GALLERY: Partial<Record<string, GalleryImage[]>> = {
   // 철재단열방화셔터 사진이 없어 철재방화셔터 사진을 임시로 같이 씀(겉모습 동일) → 받으면 교체
   'steel-insulated': STEEL_GALLERY,
   'al-insulated': [{ src: alInsulatedImg, alt: '건물 출입구 알루미늄 단열셔터' }],
+  // 내풍압셔터 현장 사진 6장 + 영상(받은 2개를 하나로 이음, 소리 없음·작업자가 나오는 뒷부분은 뺌) (2026-12-21 요청)
   'al-wind': [
+    { src: '/images/product-wind-site-1.jpg', alt: '나란히 설치된 내풍압셔터 정면' },
+    { src: '/images/product-wind-site-video.jpg', alt: '내풍압셔터 설치 현장 영상', video: '/videos/product-wind-site.mp4' },
+    { src: '/images/product-wind-site-2.jpg', alt: '점포마다 내풍압셔터를 설치한 건물 안마당 전경' },
+    { src: '/images/product-wind-site-3.jpg', alt: '점포 출입구에 설치된 내풍압셔터 4개소' },
+    { src: '/images/product-wind-site-4.jpg', alt: '가까이에서 본 내풍압셔터' },
+    { src: '/images/product-wind-site-5.jpg', alt: '내풍압셔터가 모두 닫힌 모습' },
+    { src: '/images/product-wind-site-6.jpg', alt: '내풍압셔터가 모두 열린 모습' },
     { src: windShutterImg, alt: '내풍압셔터 설치 모습' },
     { src: caseWindGarageImg, alt: '[시공사례] 차고지 내풍압셔터' },
     { src: caseWindIntakeImg, alt: '[시공사례] 취수장 내풍압셔터' },

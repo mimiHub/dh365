@@ -54,7 +54,6 @@ const overheadGrayImg = '/images/color-overhead-gray.jpg';
 const overheadDrawingImg = '/images/drawing-overhead-door.jpg';
 const openStandardImg = '/images/opentype-standard.jpg';
 const alInsulatedDrawingImg = '/images/drawing-al-insulated.jpg';
-const steelWindInsulatedImg = '/images/product-steel-wind-insulated.jpg'; // 단열내풍압셔터 (와이드)
 const steelWindSlatImg = '/images/slat-steel-wind-insulated.jpg'; // 단열내풍압셔터 슬랫 단면 (설명자료에서 잘라냄)
 const compareOursImg = '/images/compare-steel-wind-ours.jpg';
 const compareOthersImg = '/images/compare-steel-wind-others.jpg';
@@ -86,7 +85,7 @@ import s from './ProductPage.module.css';
 // 상세 상단 갤러리 사진은 product/galleryImages.ts (제품별 여러 장)
 const HERO_IMAGES: Partial<Record<ProductCategory, string>> = {
   fire: steelShutterImg, // 방화셔터 (스크린·철재·복합)
-  'insulated-wind': steelWindInsulatedImg, // 단열내풍압셔터
+  'insulated-wind': '/images/card-wind-shutter.jpg', // 단열/내풍압셔터 — 내풍압셔터 시공 현장 (2026-12-21 요청)
   security: '/images/product-pipe-single.jpg', // 방범셔터 — 지하주차장 스텐파이프셔터 (2026-12-04: 예전 알루미늄셔터 사진이 단열내풍압과 비슷해 교체)
   'speed-door': speedDoorRedImg,
   'overhead-door': overheadDoorImg,
@@ -94,7 +93,7 @@ const HERO_IMAGES: Partial<Record<ProductCategory, string>> = {
 // 히어로 배너 전용 사진 — 가로로 긴 와이드 컷. 없으면 카드 사진(HERO_IMAGES)을 배너로도 씀
 const BANNER_IMAGES: Partial<Record<ProductCategory, string>> = {
   fire: steelBannerImg, // 물류센터 철재방화셔터 (와이드)
-  'insulated-wind': steelWindInsulatedImg, // 단열내풍압셔터 (와이드)
+  'insulated-wind': '/images/banner-wind-shutter.jpg', // 내풍압셔터 시공 현장 전경 (와이드, 2026-12-21 요청)
   security: '/images/product-pipe-double.jpg', // 방범셔터 — 상가 전면 이중 스텐파이프셔터 (와이드)
   'speed-door': speedDoorImg, // 물류센터 외벽 스피드도어 (와이드)
   'overhead-door': overheadBannerImg, // 물류창고 오버헤드도어 개방 (와이드)
@@ -248,6 +247,7 @@ const REPORT_IMAGES: Partial<Record<string, string>> = {
 // 가로로 긴 사진을 정사각형·4:3 칸에 넣을 때 남길 위치 (기본은 가운데)
 const IMAGE_POSITION: Partial<Record<string, string>> = {
   // 'overhead-door': '30% 50%',  ← 예: 왼쪽이 보이게
+  'insulated-wind': '50% 12%', // 모바일(가로로 긴 카드)에서도 셔터가 보이게 위쪽 기준
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');

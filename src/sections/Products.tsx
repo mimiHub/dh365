@@ -6,7 +6,7 @@ const steelShutterImg = '/images/product-steel-shutter.png';
 const screenShutterImg = '/images/product-screen-shutter.png';
 const smokeScreenImg = '/images/product-smoke-screen.png';
 const wiredGlassImg = '/images/product-wired-glass.png';
-const windShutterImg = '/images/product-wind-shutter.png';
+const windShutterImg = '/images/product-wind-site-1.jpg';
 const securityShutterImg = '/images/product-pipe-single.jpg';
 import s from './Products.module.css';
 
@@ -23,7 +23,7 @@ const PRODUCT_IMAGES: Partial<Record<string, string>> = {
   screen: screenShutterImg, // 스크린방화셔터 시공 현장
   smoke: smokeScreenImg, // 구내식당 제연스크린 시공 현장
   wired: wiredGlassImg, // 상가 망입유리 시공 현장
-  wind: windShutterImg, // 내풍압셔터
+  wind: windShutterImg, // 내풍압셔터 시공 현장 (2026-12-21 요청)
   security: securityShutterImg, // 지하주차장 스텐파이프셔터 — 방범셔터 상세 갤러리 첫 사진과 같음 (2026-12-21 요청)
 };
 

@@ -36,7 +36,10 @@ export function ProductGallery({ images, name, placeholder }: { images: GalleryI
   return (
     <div className={s.gallery} role="group" aria-roledescription="갤러리" aria-label={`${name} 사진`}>
       <div className={s.stage} id={stageId}>
-        {cur ? (
+        {cur?.video ? (
+          // 영상: 눌러야 재생(자동 재생·미리 받기 없음). 다른 장으로 넘기면 사라지면서 멈춤
+          <video key={cur.video} src={cur.video} poster={cur.src} aria-label={cur.alt} className={s.photo} controls muted playsInline preload="none" />
+        ) : cur ? (
           // key: 사진이 바뀔 때마다 새로 그려 페이드인
           <img key={cur.src} src={cur.src} alt={cur.alt} className={cx(s.photo, cur.fit === 'contain' && s.contain)} />
         ) : (
@@ -53,10 +56,11 @@ export function ProductGallery({ images, name, placeholder }: { images: GalleryI
                 type="button"
                 className={s.thumb}
                 onClick={() => setIndex(i)}
-                aria-label={`${i + 1}번째 사진 보기${img ? `: ${img.alt}` : ' (사진 준비 중)'}`}
+                aria-label={`${i + 1}번째 ${img?.video ? '영상' : '사진'} 보기${img ? `: ${img.alt}` : ' (사진 준비 중)'}`}
                 aria-current={i === index ? 'true' : undefined}
               >
                 {img ? <img src={img.src} alt="" loading="lazy" className={img.fit === 'contain' ? s.contain : undefined} /> : <span className={cx('dh-media', s.thumbEmpty)} />}
+                {img?.video && <span className={s.play} aria-hidden="true" />}
               </button>
             </li>
           ))}
