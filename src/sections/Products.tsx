@@ -7,7 +7,7 @@ const screenShutterImg = '/images/product-screen-shutter.png';
 const smokeScreenImg = '/images/product-smoke-screen.png';
 const wiredGlassImg = '/images/product-wired-glass.png';
 const windShutterImg = '/images/product-wind-shutter.png';
-const securityShutterImg = '/images/product-security-shutter.png';
+const securityShutterImg = '/images/product-pipe-single.jpg';
 import s from './Products.module.css';
 
 /** 랜딩 슬라이더 순서 — 철재 → 스크린 → 내풍압 → 방범, 나머지는 기존 순서로 뒤에 (2026-12-10 고객 요청) */
@@ -24,7 +24,7 @@ const PRODUCT_IMAGES: Partial<Record<string, string>> = {
   smoke: smokeScreenImg, // 구내식당 제연스크린 시공 현장
   wired: wiredGlassImg, // 상가 망입유리 시공 현장
   wind: windShutterImg, // 내풍압셔터
-  security: securityShutterImg, // 방범셔터 시공 현장
+  security: securityShutterImg, // 지하주차장 스텐파이프셔터 — 방범셔터 상세 갤러리 첫 사진과 같음 (2026-12-21 요청)
 };
 
 /**
